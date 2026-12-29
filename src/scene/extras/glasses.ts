@@ -3,9 +3,9 @@ import { lerp, smooth } from '../../shared/math.ts';
 import { type GlassesId, type LensId } from '../../wardrobe/types.ts';
 import { ITEMS, LENSES } from '../../wardrobe/items.ts';
 import { colorOf, materialOf, S } from '../../wardrobe/state.ts';
-import { B, V } from '../stage.ts';
+import { V } from '../stage.ts';
 import { mat, solid, tube } from '../shapes.ts';
-import { NECK_SHORTEN } from '../figure/head.ts';
+import { headGroup, NECK_SHORTEN } from '../figure/head.ts';
 import { type Geo } from '../cloth/garment.ts';
 import { board, TURN } from '../art/brushes.ts';
 
@@ -17,7 +17,7 @@ const studio = (() => {
 })();
 const METAL = { roughness: 0.13, metalness: 0.9, envMapIntensity: 2.6 }, PLASTIC = { roughness: 0.3, metalness: 0, envMapIntensity: 0 };
 const frameMat = mat('#c79a4a'), rimMat = new THREE.MeshStandardMaterial({ color: '#c9a45a', envMap: studio, ...METAL }), tintedLens = new THREE.MeshStandardMaterial({ roughness: 0.05, transparent: true, side: THREE.DoubleSide }), solidLens = mat('#17161b', 0.12), lensMeshes: InstanceType<typeof THREE.Mesh>[] = []; frameMat.envMap = studio;
-export const glasses = Object.fromEntries((['round', 'shades', 'club', 'aviator', 'wrap'] as const).map(id => { const g = new THREE.Group(); g.position.y = -NECK_SHORTEN; g.visible = false; B.head.add(g); return [id, g]; })) as Record<Exclude<GlassesId, 'none'>, InstanceType<typeof THREE.Group>>;
+export const glasses = Object.fromEntries((['round', 'shades', 'club', 'aviator', 'wrap'] as const).map(id => { const g = new THREE.Group(); g.position.y = -NECK_SHORTEN; g.visible = false; headGroup.add(g); return [id, g]; })) as Record<Exclude<GlassesId, 'none'>, InstanceType<typeof THREE.Group>>;
 {
   type FrameId = keyof typeof glasses;
   const EYE_X = 1.42, LENS_Y = 5.85, LENS_Z = 4.55, WRAP_TURN = 0.2, AROUND = 72;

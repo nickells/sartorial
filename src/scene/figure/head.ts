@@ -1,23 +1,56 @@
 // Head, face and hair, for both pages.
 import { DETAIL, PS2 } from '../../shared/version.ts';
 import { along, clamp, lerp, smooth } from '../../shared/math.ts';
-import { B } from '../stage.ts';
+import { B, V } from '../stage.ts';
 import { type Mat, mat, tube } from '../shapes.ts';
 import { eyeMat, hairMat, skinMat } from './body.ts';
 
 export const NECK_SHORTEN = 0.9;
+/** An oval the size of his head. Hats and hair are made to fit it. */
+const SKULL = { y: 5.7, z: 0.5, rx: 3.35, ry: 4.5, rz: 3.75 };
+/** The lower half of his head: inches from the middle down to the chin, how full it is and how square seen from above (2 is an oval, more is boxier), and how far the cheeks swell, as a share of its width. */
+const JAW = PS2 ? { long: SKULL.ry, full: 2, square: 2, cheeks: 0 } : { long: 3.7, full: 2.3, square: 2.1, cheeks: 0.04 };
+/** The surface of his head: a point at an angle up from its middle and round from his left. At the hat line it is always an oval, so hats fit. */
+const skullAt = (up: number, a: number) => {
+  const OVAL = 2, CHEEK_Y = -1.7, CHEEK_TALL = 1.7, HAT_LOW = 0.6, HAT_HIGH = 1.7; // heights from the middle of the head
+  const rise = Math.sin(up), ry = rise < 0 ? JAW.long : SKULL.ry, y = ry * rise, full = rise < 0 ? JAW.full : OVAL;
+  const square = lerp(JAW.square, OVAL, smooth(HAT_LOW, HAT_HIGH, y)), c = Math.cos(a), s = Math.sin(a), corner = (Math.abs(c) ** square + Math.abs(s) ** square) ** (-1 / square);
+  const wide = Math.max(0, 1 - Math.abs(rise) ** full) ** (1 / full) * corner, swell = 1 + JAW.cheeks * Math.exp(-(((y - CHEEK_Y) / CHEEK_TALL) ** 2));
+  return { x: SKULL.rx * wide * swell * c, y, z: SKULL.rz * wide * lerp(1, swell, 0.5) * s, ry };
+};
+/** Everything on his head, hats and glasses included, so they all change size together. */
+export const headGroup = new THREE.Group(); B.head.add(headGroup);
+if (!PS2) { // sized from the chin, which sits low for a short neck
+  const SIZE = 1.06, CHIN_Y = -0.3; // the chin's height above the neck joint, in inches
+  headGroup.scale.setScalar(SIZE); headGroup.position.set(0, CHIN_Y - (SKULL.y - JAW.long - NECK_SHORTEN) * SIZE, SKULL.z * (1 - SIZE));
+}
 const onHead = (g: InstanceType<typeof THREE.BufferGeometry>, m: Mat, p: number[], s: number[], r = [0, 0, 0]) => {
-  const o = new THREE.Mesh(g, m); o.position.set(p[0], p[1] - NECK_SHORTEN, p[2]); o.scale.set(s[0], s[1], s[2]); o.rotation.set(r[0], r[1], r[2]); o.castShadow = true; B.head.add(o); return o;
+  const o = new THREE.Mesh(g, m); o.position.set(p[0], p[1] - NECK_SHORTEN, p[2]); o.scale.set(s[0], s[1], s[2]); o.rotation.set(r[0], r[1], r[2]); o.castShadow = true; headGroup.add(o); return o;
 };
 export const ball = new THREE.SphereGeometry(1, ...DETAIL.ball);
-for (const s of [1, -1]) onHead(ball, skinMat, [s * 3.35, 5.4, 0.2], [0.45, 1, 0.75]);
-/** The ordinary face, made of balls. Returns the eyes, which blink by being squashed. */
-const roundFace = () => {
-  onHead(ball, skinMat, [0, 5.7, 0.5], [3.35, 4.5, 3.75]);
-  onHead(ball, skinMat, [0, 5.1, 4.2], [0.5, 0.7, 0.65]);
-  for (const s of [1, -1]) onHead(ball, hairMat, [s * 1.35, 7.15, 3.85], [0.75, 0.17, 0.25], [0, 0, s * -0.12]);
-  onHead(ball, eyeMat, [0.15, 3.55, 3.85], [0.75, 0.09, 0.15], [0, 0, 0.08]);
-  return [1, -1].map(s => onHead(ball, eyeMat, [s * 1.3, 5.95, 3.92], [0.34, 0.5, 0.2]));
+if (PS2) for (const s of [1, -1]) onHead(ball, skinMat, [s * 3.35, 5.4, 0.2], [0.45, 1, 0.75]);
+/** The ordinary face: a soft bean with a button nose and a small smile. Returns the eyes, which blink by being squashed. */
+const beanFace = () => {
+  const ROWS = 48, COLS = 64;
+  onHead(tube(ROWS, COLS, (i, a) => { const q = skullAt(lerp(-Math.PI / 2, Math.PI / 2, i / ROWS), a); return { x: q.x, y: SKULL.y + q.y, z: SKULL.z + q.z }; }), skinMat, [0, 0, 0], [1, 1, 1]);
+  const upTo = (y: number) => Math.asin(clamp((y - SKULL.y) / (y < SKULL.y ? JAW.long : SKULL.ry), -1, 1));
+  /** How far forward the face is at a point, found by halving the angle it could be at. */
+  const surface = (x: number, y: number) => { let low = 0, high = Math.PI / 2; const up = upTo(y), HALVINGS = 24; for (let i = 0; i < HALVINGS; i++) { const a = (low + high) / 2; if (skullAt(up, a).x > Math.abs(x)) low = a; else high = a; } return SKULL.z + skullAt(up, high).z; };
+  /** A soft line drawn on the face, with round ends. */
+  const stroke = (x: number, y: number, wide: number, thick: number, rise: (t: number) => number, m: Mat) => {
+    const STEPS = 12, ROUND = 10, PROUD = 0.35 /* share of its thickness that it stands off the face */, pts = Array.from({ length: STEPS + 1 }, (_, i) => { const t = (i / STEPS) * 2 - 1, px = x + t * wide, py = y + rise(t); return V(px, py, surface(px, py) + thick * PROUD); });
+    onHead(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), STEPS * 2, thick, ROUND), m, [0, 0, 0], [1, 1, 1]);
+    for (const end of [pts[0], pts[STEPS]]) onHead(ball, m, [end.x, end.y, end.z], [thick, thick, thick]);
+  };
+  const EAR_Y = 5.3, EAR_X = skullAt(upTo(EAR_Y), 0).x, ARCH = 0.14, TILT = 0.06; // how far the brows curve, and drop towards the outside
+  for (const s of [1, -1]) {
+    onHead(ball, skinMat, [s * EAR_X, EAR_Y, 0.2], [0.5, 0.85, 0.7]);
+    stroke(s * 1.35, 7.05, 0.62, 0.15, t => ARCH * (1 - t * t) - s * t * TILT, hairMat);
+  }
+  onHead(ball, skinMat, [0, 4.8, surface(0, 4.8) + 0.16], [0.46, 0.42, 0.45]);
+  const SMILE = 0.2; stroke(0, 3.65, 0.75, 0.075, t => SMILE * t * t, eyeMat); // inches the corners turn up
+  const EYE_X = 1.35, EYE_Y = 5.7, OPEN = 0.5, EYE_TALL = 0.46, eyeBall = ball.clone().scale(1, EYE_TALL / OPEN, 1); // an open eye stands at half its full height scale
+  return [1, -1].map(s => onHead(eyeBall, eyeMat, [s * EYE_X, EYE_Y, surface(EYE_X, EYE_Y)], [0.33, OPEN, 0.16]));
 };
 /** The PS2 face, after the role-playing games of the time: a narrow jaw and pointed chin in few polygons, with the eyes, brows and mouth painted on small patches that follow the surface. */
 const jrpgFace = () => {
@@ -37,7 +70,7 @@ const jrpgFace = () => {
   const nose = new THREE.BufferGeometry(); nose.setAttribute('position', new THREE.Float32BufferAttribute([bridge, wing(-1), tip, bridge, tip, wing(1), wing(-1), under, tip, tip, under, wing(1)].flat(), 3)); nose.computeVertexNormals();
   onHead(nose, skinMat, [0, 0, 0], [1, 1, 1]);
 
-  const HALF = 0.5; // an open eye stands at half its full height scale, the same as the round face
+  const HALF = 0.5; // an open eye stands at half its full height scale, the same as the bean face
   const patch = (x: number, y: number, wide: number, tall: number, pixels: [number, number], draw: (g: CanvasRenderingContext2D) => void, side = 1) => {
     const c = document.createElement('canvas'); [c.width, c.height] = pixels; draw(c.getContext('2d')!);
     const m = mat('#ffffff', 1), t = new THREE.CanvasTexture(c), CLEAR = 0.05, CELLS = 6; t.encoding = THREE.sRGBEncoding; m.map = t; m.alphaTest = 0.5;
@@ -61,22 +94,23 @@ const jrpgFace = () => {
   patch(0, 2.95, 1.5, 0.42, [128, 36], g => { path(g, 'M22 13Q64 20 106 13', '#6e342c', 5); path(g, 'M50 29Q64 32 78 29', '#a8694f', 4); });
   return [1, -1].map(s => patch(s * 1.42, 5.8, 2.1, 1.85, [128, 128], eye(s), s));
 };
-export const eyes = PS2 ? jrpgFace() : roundFace();
+export const eyes = PS2 ? jrpgFace() : beanFace();
 // Hair: one sculpted shell that follows the skull. Short at the sides and back, side-parted, with a swept-up front.
-const SKULL = { y: 5.7, z: 0.5, rx: 3.35, ry: 4.5, rz: 3.75 }, HAIR_ROWS = 56, HAIR_COLS = 200;
+const HAIR_ROWS = 56, HAIR_COLS = 200;
 /** Height of the hairline, moving round from the middle of the forehead (0) past the temple, sideburn and ear to the nape (half a turn). */
 const HAIRLINE = [[0, 8.35], [0.45, 8.5], [0.78, 8.2], [0.95, 7.1], [1.06, 5.5], [1.12, 5.15], [1.28, 5.15], [1.36, 6.3], [1.5, 6.75], [1.72, 6.6], [1.88, 5.1], [2.1, 3.8], [2.6, 2.9], [3.15, 2.7]];
 const PART_X = 1.7;
 const hairShell = (flat: boolean) => tube(HAIR_ROWS, HAIR_COLS, (i, a) => {
   const fromFront = Math.abs(Math.atan2(Math.cos(a), Math.sin(a))), low = Math.asin(clamp((along(HAIRLINE, fromFront) - SKULL.y) / SKULL.ry, -1, 1));
-  const t = i / HAIR_ROWS, up = lerp(low, Math.PI / 2, t), x = SKULL.rx * Math.cos(up) * Math.cos(a), y = SKULL.ry * Math.sin(up), z = SKULL.rz * Math.cos(up) * Math.sin(a);
-  const nx = x / SKULL.rx ** 2, ny = y / SKULL.ry ** 2, nz = z / SKULL.rz ** 2, len = Math.hypot(nx, ny, nz);
+  const t = i / HAIR_ROWS, up = lerp(low, Math.PI / 2, t), { x, y, z, ry } = skullAt(up, a);
+  const nx = x / SKULL.rx ** 2, ny = y / ry ** 2, nz = z / SKULL.rz ** 2, len = Math.hypot(nx, ny, nz);
   const crown = smooth(2.2, 3.7, y), edge = 0.25 + 0.75 * smooth(0, 0.1, t);
   let thick = 0.2, sweep = 0;
   if (!flat) {
     const front = smooth(-1, 2.6, z), part = Math.exp(-(((x - PART_X) / 0.22) ** 2)) * smooth(-1.6, 0.4, z);
     // Locks run back from the forehead, leaning away from the part; at the sides they are finer and combed down
-    const across = x + 0.32 * z + 0.25 * Math.sin(z * 1.1), locks = 0.1 * Math.abs(Math.sin(across * 2.3)) + 0.05 * Math.sin(across * 7.5 + z * 0.6), fine = 0.025 * Math.sin(a * 46 + y * 1.3);
+    const STRANDS = PS2 ? 1 : 0; // the bean face has plain, smooth hair
+    const across = x + 0.32 * z + 0.25 * Math.sin(z * 1.1), locks = STRANDS * (0.1 * Math.abs(Math.sin(across * 2.3)) + 0.05 * Math.sin(across * 7.5 + z * 0.6)), fine = STRANDS * 0.025 * Math.sin(a * 46 + y * 1.3);
     thick = lerp(0.24 + fine, 0.72 + 0.75 * front * (1 - smooth(PART_X - 1.6, PART_X + 0.4, x)) + locks * 1.5, crown) - 0.5 * part * crown;
     sweep = 0.45 * crown * front;
   }

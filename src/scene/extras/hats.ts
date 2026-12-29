@@ -1,9 +1,8 @@
 // Hats.
 import { clamp, lerp, smooth } from '../../shared/math.ts';
 import { type HatId } from '../../wardrobe/types.ts';
-import { B } from '../stage.ts';
 import { mat, type Mat, tube } from '../shapes.ts';
-import { ball, NECK_SHORTEN } from '../figure/head.ts';
+import { ball, headGroup, NECK_SHORTEN } from '../figure/head.ts';
 import { type Geo } from '../cloth/garment.ts';
 import { area, type Art, BACK, clouds, edgeWear, fillWeave, FRONT, line, rub, seam, type Stage, TURN, type WeaveId } from '../art/brushes.ts';
 import { paintedSheet } from '../art/sheet.ts';
@@ -52,7 +51,7 @@ export const hatSheets = {
 };
 const HAT_Y = 7.35, HAT_Z = 0.2, HAT_TILT = -0.16; // sits just above the brows and lower at the back
 export const hatGroups = Object.fromEntries((Object.keys(hatSheets) as HatStyle[]).map(id => {
-  const g = new THREE.Group(); g.position.set(0, HAT_Y - NECK_SHORTEN, HAT_Z); g.rotation.x = HAT_TILT; g.visible = false; B.head.add(g); return [id, g];
+  const g = new THREE.Group(); g.position.set(0, HAT_Y - NECK_SHORTEN, HAT_Z); g.rotation.x = HAT_TILT; g.visible = false; headGroup.add(g); return [id, g];
 })) as Record<HatStyle, InstanceType<typeof THREE.Group>>;
 const onHat = (id: HatStyle, g: Geo, m: InstanceType<typeof THREE.Material>) => { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; hatGroups[id].add(o); return o; };
 /** Smooth surface spun from a side profile of [share of the head's size, height]. */

@@ -383,18 +383,18 @@ export const dress = () => {
   fringe.visible = scarfOn && !scarfTucked;
   /** Three turns of cloth stacked from the shoulders to the chin. Each fills the space between his neck and its own outer edge, so none stands away from him. */
   const layBundle = () => {
-    const under = outside, held = jacketOn || coatOn || S.mid === 'hoodie', TURN_ROWS = 120, TURN_COLS = 36, NECK = 2.15, NECKLINE = COLLAR_BASE_Y + 0.5, LOOSE_OVER = 0.45, SPILL = 2, CLEAR = 0.08, MOST_PUSH = 0.35;
+    const under = outside, held = jacketOn || coatOn || S.mid === 'hoodie', TURN_ROWS = 120, TURN_COLS = 36, NECK = 2.15, NECKLINE = COLLAR_BASE_Y + 0.5, LOOSE_OVER = 0.45, SPILL = 2, CLEAR = 0.08, MOST_PUSH = 0.35, DEEPEST = 0.29 /* the most a fold stands out */;
     const TALL_COLLAR = 61.1, WOOL_COLLAR = 60.6, FOLDED_COLLAR = 60.1, tall = S.mid === 'hoodie' || S.outer === 'rain' || (S.outer in HIGH_COLLARS && S.outer !== 'shearling'), collarTop = tall ? TALL_COLLAR : S.outer === 'shearling' ? WOOL_COLLAR : FOLDED_COLLAR; // where the tops of the collars that could hold it are
     /** The furthest out cloth can go: inside a collar up to its top edge, then free to spill over it. */
     const most = (a: number, y: number) => held ? 2.35 + roomAt(neckRoom + SCARF_ROOM, a) - CLEAR + SPILL * smooth(collarTop, collarTop + LOOSE_OVER, y) : Infinity;
     // From the bottom up, in inches: height of the middle, half height, how far out it reaches, how much it dips at the throat, and how far and which way it slants
-    const TURNS = [{ y: 59.5, half: 1, out: 1.8, dip: 0.75, slant: 0.16, way: 0.4 }, { y: 60.6, half: 0.95, out: 1.95, dip: 0.5, slant: 0.24, way: 2.6 }, { y: 61.6, half: 0.85, out: 1.65, dip: 0.25, slant: 0.2, way: 5.2 }];
+    const TURNS = [{ y: 59.5, half: 1, out: 1.8, dip: 0.75, slant: 0.16, way: 0.4 }, { y: 60.4, half: 0.9, out: 1.95, dip: 0.7, slant: 0.24, way: 2.6 }, { y: 61.1, half: 0.75, out: 1.65, dip: 0.75, slant: 0.2, way: 5.2 }];
     const turn = (n: number, amount: number) => { const { y, half, out, dip, slant, way } = TURNS[n], base = NECK + (held ? 0.3 : 0); return tube(TURN_ROWS, TURN_COLS, (i, t) => {
       const a = FRONT - (i / TURN_ROWS) * TURN, front = Math.max(0, Math.sin(a)), puff = 1 + 0.1 * Math.sin(a * 2 + n * 2.3) + 0.07 * Math.sin(a * 5 + n);
       const wide = (out * puff + base - NECK) / 2, outer = Math.max(0, Math.cos(t));
       // Folds run round with the cloth, drifting up and down, with a few short creases where it bunches
       const pleat = amount * outer ** 0.5 * (0.2 * ridge(Math.sin(t) * 2.6 + 0.7 * Math.sin(a * 2 + n) + a * (n % 2 ? 1 : -1)) + 0.09 * ridge(a * 4.5 + Math.sin(t) * 1.3 + n * 1.7 + Math.sin(a * 2)));
-      const up = y + slant * Math.sin(a + way) - dip * front ** 2 + Math.sin(t) * (half * puff + pleat * 0.6), far = Math.min(NECK + wide + Math.cos(t) * wide + pleat, most(a, up) + pleat * 0.3), q = { x: Math.cos(a) * far, y: up, z: Math.sin(a) * far };
+      const up = y + slant * Math.sin(a + way) - dip * front ** 2 + Math.sin(t) * (half * puff + pleat * 0.6), far = Math.min(NECK + wide + Math.cos(t) * wide + pleat, most(a, up) + (pleat - amount * DEEPEST) * 0.3), q = { x: Math.cos(a) * far, y: up, z: Math.sin(a) * far };
       if (!held && outer && up < NECKLINE) { const on = restOn(under, { ...q }, CLEAR), pushed = Math.hypot(on.x - q.x, on.y - q.y, on.z - q.z), share = (1 - smooth(COLLAR_BASE_Y, NECKLINE, up)) * Math.min(1, MOST_PUSH / Math.max(pushed, MOST_PUSH)); q.x = lerp(q.x, on.x, share); q.y = lerp(q.y, on.y, share); q.z = lerp(q.z, on.z, share); } // only the shoulders hold it out: a garment's size above its neckline is not real cloth
       return { ...q, w: [['spine', 1]] };
     }); };
