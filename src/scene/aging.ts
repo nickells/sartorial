@@ -1,6 +1,6 @@
 // Colors, cloth and wear of what he has on.
 import { ITEMS } from '../wardrobe/items.ts';
-import { campCollar, colorOf, isShut, materialOf, printOf, S, sleevesOf } from '../wardrobe/state.ts';
+import { campCollar, colorOf, isShut, materialOf, printOf, S, sleevesOf, topSnapUndone } from '../wardrobe/state.ts';
 import { isBoot } from '../wardrobe/fit.ts';
 import { paintedSheet, setShowing } from './art/sheet.ts';
 import { lettering } from './art/patterns.ts';
@@ -21,7 +21,7 @@ export const sheetsWorn = () => {
   if (S.scarf === 'tie') { tieSheet.setLook(colorOf('tie'), materialOf('tie')); worn.push(tieSheet); }
   for (const id of [S.tee, S.shirt, S.mid, S.vest, S.outer, S.coat, S.scarf === 'scarf' ? 'scarf' as const : 'none' as const]) if (id !== 'none') {
     const rough = SHINE[materialOf(id)], collarSheetOf = id in collarSheets ? collarSheets[id as keyof typeof collarSheets] : null;
-    for (const sheet of new Set([tops[id].body, tops[id].arm, collarSheetOf])) if (sheet) { sheet.setLook(colorOf(id), id === 'tee' ? `|${printOf(id)}${sheet === tops.tee.arm ? `|${sleevesOf(id)}` : lettering ? '|set' : ''}` : id === 'oxford' && sheet === tops.oxford.arm ? `${materialOf(id)}|${sleevesOf(id)}` : id === 'oxford' && sheet === collarSheetOf ? `${materialOf(id)}|${campCollar() ? 'camp' : 'down'}` : materialOf(id), rough, undefined, isShut(id)); worn.push(sheet); }
+    for (const sheet of new Set([tops[id].body, tops[id].arm, collarSheetOf])) if (sheet) { sheet.setLook(colorOf(id), id === 'tee' ? `|${printOf(id)}${sheet === tops.tee.arm ? `|${sleevesOf(id)}` : lettering ? '|set' : ''}` : id === 'oxford' && sheet === tops.oxford.arm ? `${materialOf(id)}|${sleevesOf(id)}` : id === 'oxford' && sheet === collarSheetOf ? `${materialOf(id)}|${campCollar() ? 'camp' : 'down'}` : id === 'quilted' && topSnapUndone() ? 'undone' : materialOf(id), rough, undefined, isShut(id)); worn.push(sheet); }
   }
   if (S.hat !== 'none') for (const sheet of hatSheets[S.hat]) { sheet.setLook(colorOf(S.hat), materialOf(S.hat)); worn.push(sheet); }
   if (S.shoe !== 'runner' && S.shoe !== 'sneaker') {

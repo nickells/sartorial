@@ -30,6 +30,8 @@ export const ALL_BUT_ONE = 9; // buttons undone in a Ralph tuck
 export const collarOf = (): CollarId => S.scarf === 'tie' ? 'down' : chosenCollar();
 /** Whether a camp collar shows: no top button, and a front that folds back flat into small lapels. A pullover holds it shut like any other shirt. */
 export const campCollar = () => S.shirt !== 'none' && collarOf() === 'camp' && S.mid !== 'turtleneck' && !inPullover();
+/** A camp collar needs room to fold out, so a quilted vest over one is worn with its top snap undone. */
+export const topSnapUndone = () => S.vest === 'quilted' && isShut('quilted') && campCollar();
 export const shirtsSeen = () => {
   const turtle = S.mid === 'turtleneck', oxford = S.shirt !== 'none' && !turtle, open = oxford && S.front === 'open' && !inPullover();
   const undone = oxford && !inPullover() ? { buttoned: 0, one: 1, two: 2, ralph: ALL_BUT_ONE, open: 0 }[S.front] + (campCollar() && !open && S.front !== 'ralph' ? 1 : 0) : 0; // buttons undone at the neck. A camp collar never has the top one
