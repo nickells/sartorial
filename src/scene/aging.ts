@@ -39,7 +39,7 @@ export const ageAll = () => {
   blazerLining.color.set(colorOf('blazer')).lerp(white, 0.12); blazerButtons.color.set(colorOf('blazer')).multiplyScalar(0.45); choreButtons.color.set(colorOf('chore')).multiplyScalar(0.5); coatButtons.color.set(colorOf('overcoat')).multiplyScalar(0.4); fringeMat.color.set(colorOf('scarf'));
   paintWatch();
   if (S.hat !== 'none') {
-    if (materialOf('fedora') === 'straw') ribbonMat.color.set('#2a2320'); else ribbonMat.color.set(colorOf('fedora')).multiplyScalar(0.4); // a straw one has a dark ribbon
+    if (materialOf(S.hat) === 'straw') ribbonMat.color.set('#2a2320'); else ribbonMat.color.set(colorOf(S.hat)).multiplyScalar(0.4); // a straw one has a dark ribbon
   }
   if (S.shoe === 'runner') {
     const c = new THREE.Color(colorOf('runner')); runnerMesh.color.copy(c); runnerSuede.color.copy(c).multiplyScalar(0.8); runnerLining.color.copy(c).multiplyScalar(0.62); runnerPop.color.set(colorOf('runner') === ITEMS.runner.colors[3].color ? '#26262b' : '#e2602a');

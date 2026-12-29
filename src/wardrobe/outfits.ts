@@ -1,7 +1,7 @@
 // Ready-made outfits, and a randomizer.
 import { rgb } from '../shared/color.ts';
 import { type FabricId, type FitId, type LensId, type Look, type PieceId, type State, type TopId } from './types.ts';
-import { ITEMS, type Option, PRESETS, STYLES } from './items.ts';
+import { FELT_HATS, ITEMS, type Option, PRESETS, STYLES } from './items.ts';
 import { S, tooChunky } from './state.ts';
 import { ROOMY_THIGH } from './fit.ts';
 import { CROP_HEM_Y, RISE_BASE_Y } from '../shared/body.ts';
@@ -99,7 +99,7 @@ export const invent = (): Outfit => {
   if (base === 'shirt' && o.scarf !== 'tie' && (o.front ?? 'buttoned') === 'buttoned') { if (chance(0.4)) o.front = pick(['one', 'one', 'two'] as const); }
   if (o.front === 'open' && !o.mid && length === 'tucked' && chance(0.4)) o.front = 'ralph';
   const extras: (() => void)[] = [
-    () => { o.hat = western && chance(0.6) ? 'cowboy' : dressy && chance(0.5) ? 'fedora' : cold ? pick(['beanie', 'beanie', 'cap'] as const) : pick(['cap', 'bucket'] as const); if (!cold && (o.hat === 'fedora' || o.hat === 'cowboy')) set(o.hat, { material: 'straw', color: tone(o.hat, 'Natural straw') }); },
+    () => { o.hat = western && chance(0.6) ? pick(['cowboy', 'cowboy', 'openroad'] as const) : dressy && chance(0.5) ? pick(['fedora', 'openroad', 'widebrim'] as const) : cold ? pick(['beanie', 'beanie', 'cap'] as const) : pick(['cap', 'bucket'] as const); if (!cold && FELT_HATS[o.hat]) set(o.hat, { material: 'straw', color: tone(o.hat, 'Natural straw') }); },
     () => { o.bag = pick(rough || fabric === 'cargo' ? ['backpack', 'crossbody', 'sling', 'messenger'] as const : dressy ? ['briefcase', 'messenger', 'tote'] as const : ['tote', 'crossbody', 'backpack', 'messenger', 'sling'] as const); },
     () => { o.glasses = fabric === 'cargo' || o.outer === 'shell' ? pick(['wrap', 'wrap', 'shades'] as const) : pick(['round', 'shades', 'club', 'aviator'] as const); const lens: LensId[] = { round: ['clear', 'clear', 'yellow', 'rose', 'blue', 'dark'], shades: ['dark', 'dark', 'green', 'brown'], club: ['green', 'dark', 'brown', 'clear'], aviator: ['green', 'brown', 'yellow', 'rose', 'mirror'], wrap: ['mirror', 'fire', 'dark', 'blue'] }[o.glasses] as LensId[]; set(o.glasses, { material: pick(lens) }); },
     () => { if (cold && o.scarf !== 'tie' && o.mid !== 'hoodie' && o.outer !== 'rain' && o.outer !== 'puffer') { o.scarf = 'scarf'; set('scarf', { material: pick(['lambswool', 'check', 'paisley', 'rib']) }); } else if (o.tee && !o.jacketShut) o.chain = pick(['links', 'pearls'] as const); },
@@ -155,7 +155,7 @@ export const invent = (): Outfit => {
   for (const id of ['shades', 'club']) set(id, { color: tone(id, mood === 'warm' ? 'Tortoise' : 'Black') }); set('wrap', { color: tone('wrap', mood === 'warm' ? 'Black' : 'Silver') });
   // A last look in the mirror. Only the piece that is off gets swapped, and now and then he wears it anyway
   const WEAR_IT_ANYWAY = 0.15, off = (clash: boolean) => clash && !chance(WEAR_IT_ANYWAY), calm = (id: string) => { delete o.looks[id].color; dye(id); };
-  const brim = o.hat === 'fedora' || o.hat === 'cowboy', sporty = (o.hat === 'cowboy' || !o.coat) && o.scarf !== 'tie' && (o.mid === 'hoodie' || o.outer === 'shell' || fabric === 'cargo'); // a coat or a tie carries a fedora
+  const brim = !!o.hat && !!FELT_HATS[o.hat], sporty = (o.hat === 'cowboy' || !o.coat) && o.scarf !== 'tie' && (o.mid === 'hoodie' || o.outer === 'shell' || fabric === 'cargo'); // a coat or a tie carries any but a cowboy hat
   if (off(brim && sporty)) { o.hat = cold ? 'beanie' : 'cap'; dye(o.hat); }
   else if (off(brim && o.glasses === 'wrap')) { o.glasses = 'shades'; set('shades', { material: 'dark' }); }
   const inSleeves = !o.outer && !o.coat && !o.mid; // nothing with sleeves over the shirt or T-shirt

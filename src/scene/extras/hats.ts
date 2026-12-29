@@ -46,6 +46,8 @@ export const hatSheets = {
   cap: [hatSheet('cap', [capPanels, fade('#7c8db0', 0.2)], 0.05, 0.9), hatSheet('cap', [stitchedBrim('cap', '#7587ad'), art => { fade('#7c8db0', 0.2)(art); edgeWear(art, [[0, 0.5], [TURN, 0.5]], '#a9b6d0', 0.9); }], 0.05, 0.9)],
   fedora: [hatSheet('fedora', [hatCloth('fedora')], 0.04, 1), hatSheet('fedora', [hatCloth('fedora')], 0.04, 1)],
   bucket: [hatSheet('bucket', [art => { hatCloth('bucket')(art); for (const at of [0, Math.PI]) seam(art, [[at, 0], [at, 0.66]], BUCKET_THREAD, 1, 0.3); /* side seams */ for (const v of [0.06, 0.64]) line(art, art.c, [[0, v], [TURN, v]], art.tint(BUCKET_THREAD), 1.8, [7, 4]); for (const s of [-1, 1]) for (const a of [-0.13, 0.13]) rub(art, FRONT + s * Math.PI / 2 + a, 0.3, 0.05, 0.02, '#3a3222', 1); /* air holes */ }, fade('#cdb98f', 0.2)], 0.05, 0.95), hatSheet('bucket', [stitchedBrim('bucket', BUCKET_THREAD), fade('#cdb98f', 0.2)], 0.05, 0.95)],
+  openroad: [hatSheet('openroad', [hatCloth('openroad')], 0.04, 1), hatSheet('openroad', [hatCloth('openroad')], 0.04, 1)],
+  widebrim: [hatSheet('widebrim', [hatCloth('widebrim')], 0.04, 1), hatSheet('widebrim', [hatCloth('widebrim')], 0.04, 1)],
   cowboy: [hatSheet('cowboy', [hatCloth('cowboy'), fade('#c9a883', 0.22)], 0.04, 1), hatSheet('cowboy', [hatCloth('cowboy'), fade('#c9a883', 0.22)], 0.04, 1)],
 };
 const HAT_Y = 7.35, HAT_Z = 0.2, HAT_TILT = -0.16; // sits just above the brows and lower at the back
@@ -81,21 +83,44 @@ onHat('bucket', spun([[1.03, 0], [1.02, 0.8], [0.98, 1.7], [0.92, 2.6], [0.87, 3
 const BUCKET_BRIM = 1.75, BUCKET_DROP = 1.3;
 onHat('bucket', brim((t, a) => ({ x: Math.cos(a) * (HAT_RX * 1.02 + BUCKET_BRIM * t), y: 0.05 - BUCKET_DROP * t, z: Math.sin(a) * (HAT_RZ * 1.02 + BUCKET_BRIM * t) }), true), hatSheets.bucket[1].mat);
 
-// Fedora and cowboy hat share a shaped felt crown, a wide brim and a band
-interface FeltPlan { height: number; taper: number; groove: number; pinch: number; pinchAt: number; reach: (a: number) => number; lift: (a: number) => number; bandTop: number }
-const feltHat = (id: 'fedora' | 'cowboy', p: FeltPlan, band: Mat) => {
+// The fedora, open road, wide brim and cowboy hat share a shaped felt crown, a wide brim and a band
+interface FeltPlan { height: number; taper: number; groove: number; pinch: number; pinchAt: number; /** A cattleman crown instead of a pinched one. */ cattleman?: true; /** Pinch front: how much the top narrows towards the front, from 0 to 1. */ wedge?: number; reach: (a: number) => number; lift: (a: number) => number; bandTop: number }
+/** Two ridges run front to back along the top with a trough between them. Outside each one the felt scoops down to a lower shoulder, so three creases show from the front. */
+const cattlemanCrown = (h: number, side: (y: number) => number) => {
+  const RIDGE = 0.34, SHOULDER = 0.98, TROUGH_WIDE = 0.2, HOLLOW_AT = 0.66, HOLLOW_WIDE = 0.17; // across the hat, as a share of half its width
+  const TROUGH = 0.15, SCOOP = 0.26, HOLLOW = 0.09, ROUNDED = 0.12, TURN_IN = 0.09; // drops as a share of the crown's height, and how far the wall curves in at the top
+  const top = (u: number, w: number) => h * (1 - TROUGH * lerp(1, 0.6, w * w) * Math.exp(-((u / TROUGH_WIDE) ** 2)) - SCOOP * smooth(RIDGE, SHOULDER, Math.abs(u)) - HOLLOW * Math.exp(-(((Math.abs(u) - HOLLOW_AT) / HOLLOW_WIDE) ** 2)) - ROUNDED * Math.hypot(u, w) ** 4);
+  const WALL = 20, CAP = 34, rim = 1 - TURN_IN;
+  return tube(WALL + CAP, HAT_COLS, (i, a) => {
+    const across = Math.cos(a), along = Math.sin(a), edge = top(across * rim, along * rim), up = Math.min(1, i / WALL), inward = rim * (1 - Math.max(0, i - WALL) / CAP);
+    const q = side(edge * up) * (i > WALL ? inward : 1 - TURN_IN * up ** 6);
+    return { x: across * q * HAT_RX, y: i > WALL ? top(across * inward, along * inward) : edge * (1 - (1 - up) ** 1.15), z: along * q * HAT_RZ, v: i > WALL ? 0.5 + (0.5 * (i - WALL)) / CAP : 0.5 * up }; // wall and top are about as long as each other, so the weave stays even
+  });
+};
+const feltHat = (id: 'fedora' | 'openroad' | 'widebrim' | 'cowboy', p: FeltPlan, band: Mat) => {
   const { height: h, taper } = p, side = (y: number) => lerp(1.02, taper, clamp(y / (h * 0.86)));
   const dent = (a: number, at: number) => { let d = a - at; d -= Math.round(d / TURN) * TURN; return Math.exp(-((d / 0.36) ** 2)); };
-  onHat(id, spun([[1.02, 0], [side(h * 0.3), h * 0.3], [side(h * 0.6), h * 0.6], [side(h * 0.86), h * 0.86], [taper * 0.93, h * 0.97], [taper * 0.75, h], [taper * 0.4, h], [0, h]], (q, a) => {
+  onHat(id, p.cattleman ? cattlemanCrown(h, side) : spun([[1.02, 0], [side(h * 0.3), h * 0.3], [side(h * 0.6), h * 0.6], [side(h * 0.86), h * 0.86], [taper * 0.93, h * 0.97], [taper * 0.75, h], [taper * 0.4, h], [0, h]], (q, a) => {
     // A groove along the top, and a dent each side of the front where fingers would hold it
     const top = smooth(h * 0.8, h, q.y), squeeze = 1 - p.pinch * (dent(a, FRONT + p.pinchAt) + dent(a, FRONT - p.pinchAt)) * smooth(h * 0.35, h * 0.9, q.y);
-    return { x: q.x * squeeze, y: q.y - p.groove * top * Math.exp(-((q.x / 1.05) ** 2)) + 0.07 * q.z * top, z: q.z * (squeeze + 1) / 2 };
+    const narrow = 1 - (p.wedge ?? 0) * smooth(-0.3, 1, Math.sin(a)) * smooth(h * 0.3, h * 0.95, q.y);
+    return { x: q.x * squeeze * narrow, y: q.y - p.groove * top * Math.exp(-((q.x / 1.05) ** 2)) + 0.07 * q.z * top, z: q.z * (squeeze + 1) / 2 };
   }), hatSheets[id][0].mat);
   onHat(id, brim((t, a) => { const reach = p.reach(a) * t; return { x: Math.cos(a) * (HAT_RX * 1.0 + reach), y: p.lift(a) * t * t, z: Math.sin(a) * (HAT_RZ * 1.0 + reach) }; }, true), hatSheets[id][1].mat);
   onHat(id, spun([[1.0, 0.1], [side(0.1) + 0.03, 0.1], [side(p.bandTop / 2) + 0.03, p.bandTop / 2], [side(p.bandTop) + 0.03, p.bandTop], [side(p.bandTop) - 0.02, p.bandTop + 0.04]]), band);
 };
 export const ribbonMat = mat('#2a2320', 0.55), hatStrapMat = mat('#4a2a18', 0.5);
 feltHat('fedora', { height: 4.5, taper: 0.8, groove: 0.95, pinch: 0.13, pinchAt: 0.62, reach: () => 2.5, lift: a => 0.15 - 0.85 * Math.max(0, Math.sin(a)) + 0.95 * Math.max(0, -Math.sin(a)), bandTop: 1.4 }, ribbonMat);
-const bow = onHat('fedora', new THREE.BoxGeometry(0.16, 1.1, 1.5), ribbonMat); bow.position.set(HAT_RX * 1.04, 0.78, 0.2);
-feltHat('cowboy', { height: 5.2, taper: 0.8, groove: 1.05, pinch: 0.15, pinchAt: 0.75, reach: a => lerp(3.7, 2.9, Math.cos(a) ** 2), lift: a => 2.5 * Math.cos(a) ** 4 - 0.75 * Math.sin(a) ** 2, bandTop: 0.7 }, hatStrapMat);
+/** Flat ribbon bow on the side of the band. */
+const ribbonBow = (id: HatStyle, tall: number, y: number) => { const bow = onHat(id, new THREE.BoxGeometry(0.16, tall, 1.5), ribbonMat); bow.position.set(HAT_RX * 1.04, y, 0.2); };
+ribbonBow('fedora', 1.1, 0.78);
+// Open road: a cattleman crown over a short brim that is flat but for a slight curl at the sides
+feltHat('openroad', { cattleman: true, height: 4.6, taper: 0.9, groove: 0, pinch: 0, pinchAt: 0, reach: () => 2.3, lift: a => 0.45 * Math.cos(a) ** 2 - 0.1, bandTop: 0.6 }, ribbonMat);
+ribbonBow('openroad', 0.5, 0.36);
+// Wide brim: a pinch-front crown, narrowing to a wedge, over a broad, stiff, flat brim
+feltHat('widebrim', { height: 4.4, taper: 0.84, groove: 0.8, pinch: 0.32, pinchAt: 0.62, wedge: 0.3, reach: () => 3.7, lift: () => 0, bandTop: 1.1 }, ribbonMat);
+ribbonBow('widebrim', 0.85, 0.62);
+const LEVEL_TILT = -0.09; // a flat brim looks tipped back at the usual angle
+for (const id of ['openroad', 'widebrim'] as const) hatGroups[id].rotation.x = LEVEL_TILT;
+feltHat('cowboy', { cattleman: true, height: 5.2, taper: 0.86, groove: 0, pinch: 0, pinchAt: 0, reach: a => lerp(3.7, 2.9, Math.cos(a) ** 2), lift: a => 2.5 * Math.cos(a) ** 4 - 0.75 * Math.sin(a) ** 2, bandTop: 0.7 }, hatStrapMat);
 const hatBuckle = onHat('cowboy', buckleShape(0.7, 0.6, 0.12), brass); hatBuckle.position.set(HAT_RX * 1.05, 0.42, 0); hatBuckle.rotation.y = Math.PI / 2;

@@ -61,6 +61,8 @@ export const KINDS: Record<string, Kind> = {
   cap: { words: "baseball cap", must: /\bcap\b|\bhat\b|ballcap|snapback|strapback/i, not: /beanie|bucket|knit|watch/i, wide: 23 },
   fedora: { words: "felt fedora hat", must: /fedora|\bhat\b|trilby/i, not: /beanie|bucket|baseball|\bcap\b/i, wide: 25 },
   cowboy: { words: "western cowboy hat", must: /cowboy|western|\bhat\b|cattleman/i, not: /beanie|bucket|baseball|\bcap\b/i, wide: 26 },
+  openroad: { words: "open road cattleman felt hat short brim", must: /open road|cattleman|\bhat\b/i, not: /beanie|bucket|baseball|\bcap\b/i, wide: 25 },
+  widebrim: { words: "wide flat brim fedora felt hat", must: /fedora|wide brim|\bhat\b/i, not: /beanie|bucket|baseball|\bcap\b/i, wide: 27 },
   bucket: { words: "bucket hat", must: /bucket/i, not: /bag|beanie/i, wide: 23 },
   crossbody: { words: "small crossbody bag", must: /cross ?body|shoulder|sacoche|bag/i, not: /tote|backpack|duffle/i, wide: 22 },
   sling: { words: "sling bag", must: /sling|hip|fanny|waist|bag/i, not: /tote|backpack|duffle/i, wide: 22 },

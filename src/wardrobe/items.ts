@@ -93,6 +93,8 @@ export const ITEMS: Record<string, Item> = {
   beanie: { materials: { rib: 'Chunky rib', fine: 'Fine knit' }, colors: paints('Navy #2f3c5c, Black #262528, Grey #7d7c82, Rust #a5532c, Mustard #bd8f35, Cream #dccfb6') },
   cap: { materials: { cotton: 'Cotton twill', corduroy: 'Corduroy' }, colors: paints('Navy #2d3a5a, Black #262528, Khaki #b39c70, Green #3b5846, Red #a22a2f, Cream #ded3bc') },
   fedora: { materials: { felt: 'Wool felt', straw: 'Straw' }, colors: paints('Grey #6d6b70, Black #28272a, Brown #5d4030, Camel #ab8352, Natural straw #d8c08c') },
+  openroad: { materials: { felt: 'Fur felt', straw: 'Straw' }, colors: paints('Silverbelly #cfc3ae, Black #28272a, Brown #5d4030, Tan #a57e55, Navy #2b3449, Natural straw #d8c08c') },
+  widebrim: { materials: { felt: 'Wool felt', straw: 'Straw' }, colors: paints('Black #28272a, Camel #ab8352, Brown #5d4030, Grey #6d6b70, Cream #ddd0b6, Natural straw #d8c08c') },
   bucket: { materials: { cotton: 'Cotton twill', corduroy: 'Corduroy' }, colors: paints('Khaki #b39c70, Black #262528, Navy #2d3a5a, Olive #5f6146, Cream #ded3bc, Orange #cf5f28') },
   cowboy: { materials: { felt: 'Felt', straw: 'Straw' }, colors: paints('Tan #a57e55, Black #29272a, Brown #5a3c2a, Cream #ddd0b6, Natural straw #d8c08c') },
   raw: { colors: paints('Indigo #26305a, Black #25242a') }, washed: { colors: paints('Blue #6f93bd, Light blue #a3bdd6, Grey #85898f, Dark blue #46628c') },
@@ -105,10 +107,12 @@ export const ITEMS: Record<string, Item> = {
   chelsea: { materials: { leather: 'Smooth leather', suede: 'Suede' }, colors: paints('Black #221e1f, Brown #66301b, Tan #a56b3a, Sand #b89a72') },
   snow: { materials: { leather: 'Waxed leather', suede: 'Suede' }, colors: paints('Tan #96602f, Brown #66301b, Black #252122, Olive #555a3c') },
 };
+/** Hats with a shaped crown and a brim, and the color each takes in felt. */
+export const FELT_HATS: Partial<Record<string, string>> = { fedora: 'Grey', openroad: 'Silverbelly', widebrim: 'Black', cowboy: 'Tan' };
 export const STYLES: Record<PieceId, Record<string, string>> = {
   tee: { tee: 'T-shirt', tank: 'Tank top' }, shirt: { oxford: 'Button-down' }, mid: { cardigan: 'Cardigan', crewneck: 'Crew neck', fisherman: 'Fisherman', turtleneck: 'Turtleneck', hoodie: 'Hoodie' }, outer: { blazer: 'Blazer', trucker: 'Trucker', chore: 'Chore coat', barn: 'Barn coat', field: 'Field jacket', bomber: 'Bomber', leather: 'Leather jacket', shell: 'Shiny shell', fleece: 'Zip fleece', puffer: 'Puffer', rain: 'Rain shell' },
   bag: { crossbody: 'Crossbody', sling: 'Sling', messenger: 'Messenger', tote: 'Tote', backpack: 'Backpack', briefcase: 'Briefcase' }, glasses: { round: 'Round', shades: 'Wayfarer', club: 'Clubmaster', aviator: 'Aviator', wrap: 'Y2K wrap' }, chain: { links: 'Chain', pearls: 'Pearls' }, watch: { dress: 'Leather strap', diver: 'Steel diver', digital: 'Digital' },
-  hat: { beanie: 'Beanie', cap: 'Baseball cap', fedora: 'Fedora', cowboy: 'Cowboy hat', bucket: 'Bucket hat' },
+  hat: { beanie: 'Beanie', cap: 'Baseball cap', fedora: 'Fedora', openroad: 'Open road', widebrim: 'Wide brim', cowboy: 'Cowboy hat', bucket: 'Bucket hat' },
   vest: { quilted: 'Quilted vest', suit: 'Suit vest', fishing: 'Fishing vest' }, coat: { overcoat: 'Overcoat', duster: 'Draped long coat' }, scarf: { scarf: 'Scarf', tie: 'Necktie' },
   pants: Object.fromEntries(Object.entries(FABRICS).map(([k, f]) => [k, f.name])), belt: { strap: 'Leather', web: 'Canvas web' }, shoe: SHOES,
 };

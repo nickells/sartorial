@@ -151,7 +151,7 @@ main{display:block;height:100%}
   });
 
   // src/wardrobe/items.ts
-  var PRESETS, SLIDERS, SLIDER_STEP, FABRICS, SHOES, SHIRTS, MIDS, OUTERS, paints, LENSES, lensesFrom, ITEMS, STYLES;
+  var PRESETS, SLIDERS, SLIDER_STEP, FABRICS, SHOES, SHIRTS, MIDS, OUTERS, paints, LENSES, lensesFrom, ITEMS, FELT_HATS, STYLES;
   var init_items = __esm({
     "src/wardrobe/items.ts"() {
       PRESETS = {
@@ -251,6 +251,8 @@ main{display:block;height:100%}
         beanie: { materials: { rib: "Chunky rib", fine: "Fine knit" }, colors: paints("Navy #2f3c5c, Black #262528, Grey #7d7c82, Rust #a5532c, Mustard #bd8f35, Cream #dccfb6") },
         cap: { materials: { cotton: "Cotton twill", corduroy: "Corduroy" }, colors: paints("Navy #2d3a5a, Black #262528, Khaki #b39c70, Green #3b5846, Red #a22a2f, Cream #ded3bc") },
         fedora: { materials: { felt: "Wool felt", straw: "Straw" }, colors: paints("Grey #6d6b70, Black #28272a, Brown #5d4030, Camel #ab8352, Natural straw #d8c08c") },
+        openroad: { materials: { felt: "Fur felt", straw: "Straw" }, colors: paints("Silverbelly #cfc3ae, Black #28272a, Brown #5d4030, Tan #a57e55, Navy #2b3449, Natural straw #d8c08c") },
+        widebrim: { materials: { felt: "Wool felt", straw: "Straw" }, colors: paints("Black #28272a, Camel #ab8352, Brown #5d4030, Grey #6d6b70, Cream #ddd0b6, Natural straw #d8c08c") },
         bucket: { materials: { cotton: "Cotton twill", corduroy: "Corduroy" }, colors: paints("Khaki #b39c70, Black #262528, Navy #2d3a5a, Olive #5f6146, Cream #ded3bc, Orange #cf5f28") },
         cowboy: { materials: { felt: "Felt", straw: "Straw" }, colors: paints("Tan #a57e55, Black #29272a, Brown #5a3c2a, Cream #ddd0b6, Natural straw #d8c08c") },
         raw: { colors: paints("Indigo #26305a, Black #25242a") },
@@ -266,6 +268,7 @@ main{display:block;height:100%}
         chelsea: { materials: { leather: "Smooth leather", suede: "Suede" }, colors: paints("Black #221e1f, Brown #66301b, Tan #a56b3a, Sand #b89a72") },
         snow: { materials: { leather: "Waxed leather", suede: "Suede" }, colors: paints("Tan #96602f, Brown #66301b, Black #252122, Olive #555a3c") }
       };
+      FELT_HATS = { fedora: "Grey", openroad: "Silverbelly", widebrim: "Black", cowboy: "Tan" };
       STYLES = {
         tee: { tee: "T-shirt", tank: "Tank top" },
         shirt: { oxford: "Button-down" },
@@ -275,7 +278,7 @@ main{display:block;height:100%}
         glasses: { round: "Round", shades: "Wayfarer", club: "Clubmaster", aviator: "Aviator", wrap: "Y2K wrap" },
         chain: { links: "Chain", pearls: "Pearls" },
         watch: { dress: "Leather strap", diver: "Steel diver", digital: "Digital" },
-        hat: { beanie: "Beanie", cap: "Baseball cap", fedora: "Fedora", cowboy: "Cowboy hat", bucket: "Bucket hat" },
+        hat: { beanie: "Beanie", cap: "Baseball cap", fedora: "Fedora", openroad: "Open road", widebrim: "Wide brim", cowboy: "Cowboy hat", bucket: "Bucket hat" },
         vest: { quilted: "Quilted vest", suit: "Suit vest", fishing: "Fishing vest" },
         coat: { overcoat: "Overcoat", duster: "Draped long coat" },
         scarf: { scarf: "Scarf", tie: "Necktie" },
@@ -759,8 +762,8 @@ main{display:block;height:100%}
         if (o.front === "open" && !o.mid && length === "tucked" && chance(0.4)) o.front = "ralph";
         const extras = [
           () => {
-            o.hat = western && chance(0.6) ? "cowboy" : dressy && chance(0.5) ? "fedora" : cold ? pick(["beanie", "beanie", "cap"]) : pick(["cap", "bucket"]);
-            if (!cold && (o.hat === "fedora" || o.hat === "cowboy")) set(o.hat, { material: "straw", color: tone(o.hat, "Natural straw") });
+            o.hat = western && chance(0.6) ? pick(["cowboy", "cowboy", "openroad"]) : dressy && chance(0.5) ? pick(["fedora", "openroad", "widebrim"]) : cold ? pick(["beanie", "beanie", "cap"]) : pick(["cap", "bucket"]);
+            if (!cold && FELT_HATS[o.hat]) set(o.hat, { material: "straw", color: tone(o.hat, "Natural straw") });
           },
           () => {
             o.bag = pick(rough || fabric === "cargo" ? ["backpack", "crossbody", "sling", "messenger"] : dressy ? ["briefcase", "messenger", "tote"] : ["tote", "crossbody", "backpack", "messenger", "sling"]);
@@ -837,7 +840,7 @@ main{display:block;height:100%}
           delete o.looks[id].color;
           dye(id);
         };
-        const brim2 = o.hat === "fedora" || o.hat === "cowboy", sporty = (o.hat === "cowboy" || !o.coat) && o.scarf !== "tie" && (o.mid === "hoodie" || o.outer === "shell" || fabric === "cargo");
+        const brim2 = !!o.hat && !!FELT_HATS[o.hat], sporty = (o.hat === "cowboy" || !o.coat) && o.scarf !== "tie" && (o.mid === "hoodie" || o.outer === "shell" || fabric === "cargo");
         if (off(brim2 && sporty)) {
           o.hat = cold ? "beanie" : "cap";
           dye(o.hat);
@@ -1031,7 +1034,7 @@ main{display:block;height:100%}
           if (d.set === "color" || d.set === "fit" || d.set === "material" || d.set === "top" || d.set === "print" || d.set === "collar" || d.set === "sleeves") {
             const hat = pieceIn(S.tab);
             if (d.set === "material" && pieceIn(S.tab) === "trucker" && to !== materialOf("trucker")) setLook({ color: tone("trucker", to === "suede" ? "Tan" : "Indigo") });
-            if (d.set === "material" && (hat === "fedora" || hat === "cowboy") && to !== materialOf(hat)) setLook({ color: tone(hat, to === "straw" ? "Natural straw" : hat === "fedora" ? "Grey" : "Tan") });
+            if (d.set === "material" && FELT_HATS[hat] && to !== materialOf(hat)) setLook({ color: tone(hat, to === "straw" ? "Natural straw" : FELT_HATS[hat]) });
             setLook({ [d.set]: to });
           } else if (d.set === "jacketfront") {
             if (S.tab === "mid") S.knitOpen = to === "open";
@@ -1832,10 +1835,10 @@ main{display:block;height:100%}
       jrpgFace = () => {
         const RINGS = [[2.15, 2.5, 1, 1.6, -1], [1.5, 2.75, 1.05, 3.45, -1.9], [1.8, 3.2, 1.75, 3.86, -2.7], [2.7, 3.9, 2.6, 3.9, -3], [3.7, 4.6, 2.98, 3.88, -3.1], [4.7, 5.2, 3.16, 3.92, -3.12], [5.6, 5.8, 3.24, 3.78, -3.15], [6.4, 6.4, 3.2, 3.74, -3.12], [7.1, 7.1, 3.12, 4, -3], [8.2, 8.2, 2.72, 3.5, -2.5], [9.3, 9.3, 1.95, 2.62, -1.7], [10, 10, 0.95, 1.5, -0.5], [10.2, 10.2, 0.01, 0.5, 0.49]];
         const SIDES = 20, MIDDLE = 0.4, FLAT = 0.8;
-        const bow2 = (v) => Math.sign(v) * Math.abs(v) ** FLAT;
+        const bow = (v) => Math.sign(v) * Math.abs(v) ** FLAT;
         onHead(tube(RINGS.length - 1, SIDES, (i, a) => {
           const [low, high, wide, front, back] = RINGS[i], z = Math.sin(a), ahead = z > 0;
-          return { x: wide * (ahead ? bow2(Math.cos(a)) : Math.cos(a)), y: lerp(high, low, (1 + z) / 2), z: MIDDLE + (ahead ? (front - MIDDLE) * z ** FLAT : (MIDDLE - back) * z) };
+          return { x: wide * (ahead ? bow(Math.cos(a)) : Math.cos(a)), y: lerp(high, low, (1 + z) / 2), z: MIDDLE + (ahead ? (front - MIDDLE) * z ** FLAT : (MIDDLE - back) * z) };
         }, false, true, true), skinMat, [0, 0, 0], [1, 1, 1]);
         const surface = (x, y) => {
           const at = (k) => along(RINGS.slice(1).map((r) => [r[0], r[k]]), y), c = Math.min(1, Math.abs(x) / at(2)) ** (1 / FLAT);
@@ -2488,8 +2491,8 @@ main{display:block;height:100%}
           }
           draw(lift, "#ffffff", relief, 0);
         };
-        for (const [o, oh, i, ih, bow2, width, strength] of WHISKERS) sliver((t) => {
-          const h = f.crotchY + lerp(oh, ih, t) - bow2 * Math.sin(Math.PI * t) + 0.07 * Math.sin(t * 9 + oh * 3), s = f.section(h);
+        for (const [o, oh, i, ih, bow, width, strength] of WHISKERS) sliver((t) => {
+          const h = f.crotchY + lerp(oh, ih, t) - bow * Math.sin(Math.PI * t) + 0.07 * Math.sin(t * 9 + oh * 3), s = f.section(h);
           return [Math.acos(clamp((lerp(o, i * 0.6, t) * (s.cx + s.rx) - s.cx) / s.rx, -1, 1)), h];
         }, width * 0.62 + 0.06, 1.25 * lines * strength, fabric.crease * strength * lerp(0.15, 1, lines));
         const NET_ROWS = 4, NET_PITCH = 1.5, NET_SPREAD = 1.15;
@@ -5545,7 +5548,7 @@ main{display:block;height:100%}
   });
 
   // src/scene/extras/hats.ts
-  var HAT_SHEET, HAT_RX, HAT_RZ, HAT_COLS, hatCloth, PANELS, STITCH_GAP, capPanels, stitchedBrim, fade, hatSheet, BUCKET_THREAD, hatSheets, HAT_Y, HAT_Z, HAT_TILT, hatGroups, onHat, spun, brim, BILL_HALF, BILL_REACH, capButton, BUCKET_BRIM, BUCKET_DROP, feltHat, ribbonMat, hatStrapMat, bow, hatBuckle;
+  var HAT_SHEET, HAT_RX, HAT_RZ, HAT_COLS, hatCloth, PANELS, STITCH_GAP, capPanels, stitchedBrim, fade, hatSheet, BUCKET_THREAD, hatSheets, HAT_Y, HAT_Z, HAT_TILT, hatGroups, onHat, spun, brim, BILL_HALF, BILL_REACH, capButton, BUCKET_BRIM, BUCKET_DROP, cattlemanCrown, feltHat, ribbonMat, hatStrapMat, ribbonBow, LEVEL_TILT, hatBuckle;
   var init_hats = __esm({
     "src/scene/extras/hats.ts"() {
       init_math();
@@ -5638,6 +5641,8 @@ main{display:block;height:100%}
           for (const v of [0.06, 0.64]) line(art, art.c, [[0, v], [TURN, v]], art.tint(BUCKET_THREAD), 1.8, [7, 4]);
           for (const s of [-1, 1]) for (const a of [-0.13, 0.13]) rub(art, FRONT + s * Math.PI / 2 + a, 0.3, 0.05, 0.02, "#3a3222", 1);
         }, fade("#cdb98f", 0.2)], 0.05, 0.95), hatSheet("bucket", [stitchedBrim("bucket", BUCKET_THREAD), fade("#cdb98f", 0.2)], 0.05, 0.95)],
+        openroad: [hatSheet("openroad", [hatCloth("openroad")], 0.04, 1), hatSheet("openroad", [hatCloth("openroad")], 0.04, 1)],
+        widebrim: [hatSheet("widebrim", [hatCloth("widebrim")], 0.04, 1), hatSheet("widebrim", [hatCloth("widebrim")], 0.04, 1)],
         cowboy: [hatSheet("cowboy", [hatCloth("cowboy"), fade("#c9a883", 0.22)], 0.04, 1), hatSheet("cowboy", [hatCloth("cowboy"), fade("#c9a883", 0.22)], 0.04, 1)]
       };
       HAT_Y = 7.35;
@@ -5686,6 +5691,17 @@ main{display:block;height:100%}
       BUCKET_BRIM = 1.75;
       BUCKET_DROP = 1.3;
       onHat("bucket", brim((t, a) => ({ x: Math.cos(a) * (HAT_RX * 1.02 + BUCKET_BRIM * t), y: 0.05 - BUCKET_DROP * t, z: Math.sin(a) * (HAT_RZ * 1.02 + BUCKET_BRIM * t) }), true), hatSheets.bucket[1].mat);
+      cattlemanCrown = (h, side) => {
+        const RIDGE = 0.34, SHOULDER = 0.98, TROUGH_WIDE = 0.2, HOLLOW_AT = 0.66, HOLLOW_WIDE = 0.17;
+        const TROUGH = 0.15, SCOOP = 0.26, HOLLOW = 0.09, ROUNDED = 0.12, TURN_IN = 0.09;
+        const top = (u, w) => h * (1 - TROUGH * lerp(1, 0.6, w * w) * Math.exp(-((u / TROUGH_WIDE) ** 2)) - SCOOP * smooth(RIDGE, SHOULDER, Math.abs(u)) - HOLLOW * Math.exp(-(((Math.abs(u) - HOLLOW_AT) / HOLLOW_WIDE) ** 2)) - ROUNDED * Math.hypot(u, w) ** 4);
+        const WALL2 = 20, CAP = 34, rim2 = 1 - TURN_IN;
+        return tube(WALL2 + CAP, HAT_COLS, (i, a) => {
+          const across = Math.cos(a), along2 = Math.sin(a), edge = top(across * rim2, along2 * rim2), up = Math.min(1, i / WALL2), inward = rim2 * (1 - Math.max(0, i - WALL2) / CAP);
+          const q = side(edge * up) * (i > WALL2 ? inward : 1 - TURN_IN * up ** 6);
+          return { x: across * q * HAT_RX, y: i > WALL2 ? top(across * inward, along2 * inward) : edge * (1 - (1 - up) ** 1.15), z: along2 * q * HAT_RZ, v: i > WALL2 ? 0.5 + 0.5 * (i - WALL2) / CAP : 0.5 * up };
+        });
+      };
       feltHat = (id, p, band2) => {
         const { height: h, taper } = p, side = (y) => lerp(1.02, taper, clamp(y / (h * 0.86)));
         const dent = (a, at) => {
@@ -5693,9 +5709,10 @@ main{display:block;height:100%}
           d -= Math.round(d / TURN) * TURN;
           return Math.exp(-((d / 0.36) ** 2));
         };
-        onHat(id, spun([[1.02, 0], [side(h * 0.3), h * 0.3], [side(h * 0.6), h * 0.6], [side(h * 0.86), h * 0.86], [taper * 0.93, h * 0.97], [taper * 0.75, h], [taper * 0.4, h], [0, h]], (q, a) => {
+        onHat(id, p.cattleman ? cattlemanCrown(h, side) : spun([[1.02, 0], [side(h * 0.3), h * 0.3], [side(h * 0.6), h * 0.6], [side(h * 0.86), h * 0.86], [taper * 0.93, h * 0.97], [taper * 0.75, h], [taper * 0.4, h], [0, h]], (q, a) => {
           const top = smooth(h * 0.8, h, q.y), squeeze = 1 - p.pinch * (dent(a, FRONT + p.pinchAt) + dent(a, FRONT - p.pinchAt)) * smooth(h * 0.35, h * 0.9, q.y);
-          return { x: q.x * squeeze, y: q.y - p.groove * top * Math.exp(-((q.x / 1.05) ** 2)) + 0.07 * q.z * top, z: q.z * (squeeze + 1) / 2 };
+          const narrow = 1 - (p.wedge ?? 0) * smooth(-0.3, 1, Math.sin(a)) * smooth(h * 0.3, h * 0.95, q.y);
+          return { x: q.x * squeeze * narrow, y: q.y - p.groove * top * Math.exp(-((q.x / 1.05) ** 2)) + 0.07 * q.z * top, z: q.z * (squeeze + 1) / 2 };
         }), hatSheets[id][0].mat);
         onHat(id, brim((t, a) => {
           const reach = p.reach(a) * t;
@@ -5706,9 +5723,18 @@ main{display:block;height:100%}
       ribbonMat = mat("#2a2320", 0.55);
       hatStrapMat = mat("#4a2a18", 0.5);
       feltHat("fedora", { height: 4.5, taper: 0.8, groove: 0.95, pinch: 0.13, pinchAt: 0.62, reach: () => 2.5, lift: (a) => 0.15 - 0.85 * Math.max(0, Math.sin(a)) + 0.95 * Math.max(0, -Math.sin(a)), bandTop: 1.4 }, ribbonMat);
-      bow = onHat("fedora", new THREE.BoxGeometry(0.16, 1.1, 1.5), ribbonMat);
-      bow.position.set(HAT_RX * 1.04, 0.78, 0.2);
-      feltHat("cowboy", { height: 5.2, taper: 0.8, groove: 1.05, pinch: 0.15, pinchAt: 0.75, reach: (a) => lerp(3.7, 2.9, Math.cos(a) ** 2), lift: (a) => 2.5 * Math.cos(a) ** 4 - 0.75 * Math.sin(a) ** 2, bandTop: 0.7 }, hatStrapMat);
+      ribbonBow = (id, tall, y) => {
+        const bow = onHat(id, new THREE.BoxGeometry(0.16, tall, 1.5), ribbonMat);
+        bow.position.set(HAT_RX * 1.04, y, 0.2);
+      };
+      ribbonBow("fedora", 1.1, 0.78);
+      feltHat("openroad", { cattleman: true, height: 4.6, taper: 0.9, groove: 0, pinch: 0, pinchAt: 0, reach: () => 2.3, lift: (a) => 0.45 * Math.cos(a) ** 2 - 0.1, bandTop: 0.6 }, ribbonMat);
+      ribbonBow("openroad", 0.5, 0.36);
+      feltHat("widebrim", { height: 4.4, taper: 0.84, groove: 0.8, pinch: 0.32, pinchAt: 0.62, wedge: 0.3, reach: () => 3.7, lift: () => 0, bandTop: 1.1 }, ribbonMat);
+      ribbonBow("widebrim", 0.85, 0.62);
+      LEVEL_TILT = -0.09;
+      for (const id of ["openroad", "widebrim"]) hatGroups[id].rotation.x = LEVEL_TILT;
+      feltHat("cowboy", { cattleman: true, height: 5.2, taper: 0.86, groove: 0, pinch: 0, pinchAt: 0, reach: (a) => lerp(3.7, 2.9, Math.cos(a) ** 2), lift: (a) => 2.5 * Math.cos(a) ** 4 - 0.75 * Math.sin(a) ** 2, bandTop: 0.7 }, hatStrapMat);
       hatBuckle = onHat("cowboy", buckleShape(0.7, 0.6, 0.12), brass);
       hatBuckle.position.set(HAT_RX * 1.05, 0.42, 0);
       hatBuckle.rotation.y = Math.PI / 2;
@@ -7001,8 +7027,8 @@ main{display:block;height:100%}
         fringeMat.color.set(colorOf("scarf"));
         paintWatch();
         if (S.hat !== "none") {
-          if (materialOf("fedora") === "straw") ribbonMat.color.set("#2a2320");
-          else ribbonMat.color.set(colorOf("fedora")).multiplyScalar(0.4);
+          if (materialOf(S.hat) === "straw") ribbonMat.color.set("#2a2320");
+          else ribbonMat.color.set(colorOf(S.hat)).multiplyScalar(0.4);
         }
         if (S.shoe === "runner") {
           const c = new THREE.Color(colorOf("runner"));
