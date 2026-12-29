@@ -10,6 +10,7 @@ import { box, paintedSheet, ring } from '../art/sheet.ts';
 import { patch, REF } from '../art/patterns.ts';
 import { type Size } from '../tops/shapes.ts';
 
+const FIST_TURNED = 0.6; // as TURNED_IN in hands.ts
 const BAG_SHEET = { w: 1024, h: 512, low: 0, high: 1 };
 const bagCloth = (id: string, draw: (art: Art) => void) => paintedSheet(BAG_SHEET, [art => {
   fillWeave(art, ({ nylon: 'nylon', leather: 'leather', canvas: 'twill' } as Record<string, WeaveId>)[art.material] ?? 'nylon', REF[id]);
@@ -33,6 +34,7 @@ export const bagSheets = {
     const edge = [...box(at(0.025), at(0.975), 0.04, 0.96), [at(0.025), 0.04]]; seam(art, edge, 'rgba(235,210,160,.7)', 1, 0.2);
     const frame = [...box(at(0.06), at(0.94), 0.09, 0.91), [at(0.06), 0.09]]; line(art, art.c, frame, 'rgba(0,0,0,.35)', 5); line(art, art.k, frame, '#000', 7);
   }),
+  umbrella: bagCloth('umbrella', art => { seam(art, ring(0.03), 'rgba(0,0,0,.35)', 1, 0.2); }),
   tote: bagCloth('tote', art => { seam(art, ring(0.93), 'rgba(90,70,45,.6)', 1, 0.2); for (const s of [0, Math.PI]) for (const off of [-0.5, 0.5]) patch(art, box(s + off - 0.1, s + off + 0.1, 0.8, 0.98), 'rgba(90,70,45,.6)', 'rgba(0,0,0,.25)'); }),
   backpack: bagCloth('backpack', art => { zipLine(art, Array.from({ length: 33 }, (_, i) => { const t = (i / 32) * Math.PI; return [BACK + 1.05 * Math.cos(t), 0.42 + 0.46 * Math.sin(t)]; })); patch(art, [[BACK - 0.72, 0.08], [BACK + 0.72, 0.08], [BACK + 0.72, 0.42], [BACK + 0.6, 0.48], [BACK - 0.6, 0.48], [BACK - 0.72, 0.42]], 'rgba(255,255,255,.25)', 'rgba(0,0,0,.4)'); zipLine(art, [[BACK - 0.55, 0.43], [BACK + 0.55, 0.43]]); }),
 };
@@ -96,6 +98,23 @@ export const caseMetal = mat('#c2a162', 0.35), caseHandle = mat('#4a2817', 0.6),
 }
 /** Bags carried in his right hand: their size, how far below the hand they start, how far out he holds them, and how much they may tilt. */
 export const HELD = { tote: { bag: tote, ...TOTE, reach: 2.4, tilt: 0.6 }, briefcase: { bag: briefcase, ...CASE, reach: 0 /* set in dress(), to just clear his clothes */, tilt: 0.12 } };
+/** An open umbrella, measured from where he grips it. His right hand carries it, so it is moved every frame like the held bags. */
+export const umbrella = new THREE.Group(), umbrellaMetal = mat('#b9bcc4', 0.35); umbrella.visible = false; root.add(umbrella); {
+  const PANELS = 8, WIDE = 19, TOP = 35, DEEP = 7, SCALLOP = 0.075, ROWS = 14, add = (g: Geo, m: Mat, shades = true) => { const o = new THREE.Mesh(g, m); o.castShadow = shades; o.receiveShadow = shades; umbrella.add(o); };
+  /** The cloth is pulled tight along each rib and dips in between them, more so towards the edge. */
+  const canopy = (t: number, a: number) => { const between = Math.abs(Math.sin((a * PANELS) / 2)), r = WIDE * Math.sin((t * Math.PI) / 2 * 0.94) * (1 - SCALLOP * between * t * t); return { x: Math.cos(a) * r, y: TOP - DEEP * t ** 2.2 - 0.5 * between * t * (1 - t) * 2, z: Math.sin(a) * r }; };
+  add(tube(ROWS, PANELS * 8, (i, a) => canopy(1 - i / ROWS, a), false, true, true), bagSheets.umbrella.mat, false); // casts no shadow, or his face would always be dark
+  const path = (points: Vec[], thick: number, m: Mat, steps = 24) => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), steps, thick, 8), m);
+  path([V(0, -1, 0), V(0, TOP + 1.8, 0)], 0.2, umbrellaMetal, 1);
+  for (let n = 0; n < PANELS; n++) { const a = (n / PANELS) * TURN, at = (t: number) => { const p = canopy(t, a); return V(p.x, p.y - 0.14, p.z); }; path([0.02, 0.25, 0.5, 0.75, 1].map(at), 0.09, umbrellaMetal, 12); path([V(0, TOP - 9, 0), at(0.42)], 0.08, umbrellaMetal, 1); }
+  path([[0, 1.6], [0, -1], [0, -4], [0.3, -5.6], [1.5, -6.5], [2.7, -5.7], [2.9, -4.6]].map(([z, y]) => V(0, y, z)), 0.42, caseHandle);
+}
+/** How he holds the umbrella: where his wrist goes, which way his fist points, and which way the shaft leans, in towards his head. */
+export const UMBRELLA_HOLD = { wrist: V(-7.6, 46.5, 8), way: V(0, 0.15, 1), side: V(Math.cos(FIST_TURNED), Math.sin(FIST_TURNED), 0) };
+export const holdUmbrella = () => {
+  const PALM = V(0.41, -1.5, -0.28), LEAN_IN = 0.17, LEAN_BACK = 0.12;
+  umbrella.position.copy(PALM.clone().applyQuaternion(B.hand1.quaternion).add(B.hand1.position)); umbrella.rotation.set(-LEAN_BACK, 0, -LEAN_IN);
+};
 /** How far his right hand moves out to rest over a messenger bag on that hip. Set in dress(). */
 export let overSatchel = 0;
 export const setOverSatchel = (to: typeof overSatchel) => { overSatchel = to; };

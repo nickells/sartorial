@@ -38,6 +38,7 @@ export const KINDS: Record<string, Kind> = {
   shell: { words: "lightweight nylon track jacket", must: /jacket|windbreaker|track|coach/i, not: /pant|vest|leather|denim|puffer/i, wide: 27 },
   fleece: { words: "patterned full zip pile fleece jacket", must: /fleece|sherpa|synchilla|deep pile|retro-?x/i, not: /pant|vest|hat|blanket|lined/i, wide: 27 },
   puffer: { words: "down puffer jacket", must: /puffer|down|puffy/i, not: /vest|button/i, wide: 28 },
+  parka: { words: "hooded down parka", must: /parka|down.*coat|puffer.*coat/i, not: /vest|pant|hat/i, wide: 28 },
   rain: { words: "hooded rain jacket", must: /rain|shell|parka|jacket/i, not: /pant|vest|boot|hat/i, wide: 27 },
   overcoat: { words: "wool overcoat topcoat", must: /overcoat|topcoat|top coat|coat/i, not: /rain|chore|sport|barn|waxed/i, wide: 25 },
   duster: { words: "long oversized coat", must: /coat|trench|duster/i, not: /chore|sport|barn/i, wide: 25 },

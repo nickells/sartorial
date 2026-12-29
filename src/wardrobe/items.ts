@@ -66,6 +66,7 @@ export const ITEMS: Record<string, Item> = {
   shell: { fits: true, colors: paints('Silver #a9afb9, Black #1f2025, Cobalt #2446c4, Acid green #a9c92f, Orange #e2602a, Pink #dc7fa6') },
   fleece: { fits: true, materialsTitle: 'Pattern', materials: { mountains: 'Mountains', zigzag: 'Zigzag', nineties: 'Nineties', plain: 'Plain' }, colors: paints('Oatmeal #d9cbb0, Navy #27365c, Forest #2f5746, Purple #57407f, Brick #b04a30, Black #2a292e') },
   puffer: { fits: true, colors: paints('Black #26262b, Cobalt #2748b8, Red #b3282c, Forest #2f4d3c, Mustard #c4912f, Silver #a6abb4, Cream #ddd3c0') },
+  parka: { fits: true, materials: { nylon: 'Nylon', corduroy: 'Corduroy' }, colors: paints('Sage #54604b, Navy #2b3450, Black #29292d, Red #b3222b, Tan #a9743f, Chocolate #5a3826, Rust #8f4a2c, Cream #d8ccb4') },
   rain: { fits: true, colors: paints('Orange #d9622b, Black #28292e, Teal #1f6f74, Yellow #d9ae2f, Olive #5c6142, Grey #85898f') },
   gym: { materials: { mesh: 'Mesh', jersey: 'Cotton jersey' }, colors: paints('Black #25262c, Navy #28365e, Grey #8b8c92, Red #a8262e, Green #2c5a43, Royal blue #2a4fae') },
   sock: { colors: paints('Cream #eeeae1, Grey #8f8e92, Black #222126, Navy #2c3654, Red #b02c30, Green #3f6148, Mustard #c4912f, Pink #dba0ae') },
@@ -78,6 +79,7 @@ export const ITEMS: Record<string, Item> = {
   briefcase: { materials: { leather: 'Leather', aluminum: 'Aluminum' }, colors: paints('Brown #6b3a20, Tan #a8713f, Black #29282b, Oxblood #521a1e, Silver #a9adb6') },
   tote: { materials: { canvas: 'Canvas', leather: 'Leather' }, colors: paints('Natural #dccfb4, Black #29282c, Navy #2c3856, Tan #a06a3c, Red #a8322d') },
   backpack: { materials: { nylon: 'Nylon', canvas: 'Canvas' }, colors: paints('Navy #2b3656, Black #26262b, Olive #575b40, Orange #dd6428, Grey #85868c') },
+  umbrella: { colors: paints('Black #26262b, Navy #2b3656, Yellow #e3b23a, Red #b8322f, Forest #2f4a3a, Sky #8fb4d4') },
   round: { materialsTitle: 'Lens', materials: lensesFrom('clear'), colors: paints('Gold #c79a4a, Silver #b4b8c0, Black #242226, Tortoise #6b3d20') },
   shades: { materialsTitle: 'Lens', materials: lensesFrom('dark'), colors: paints('Black #1d1b1e, Tortoise #6b3d20, Cream #e2d7c1, Red #b3262b, Clear blue #7fa3c4') },
   club: { materialsTitle: 'Lens', materials: lensesFrom('green'), colors: paints('Black #1d1b1e, Tortoise #6b3d20, Oxblood #5a1c24, Cream #e2d7c1') },
@@ -112,8 +114,8 @@ export const ITEMS: Record<string, Item> = {
 export const FELT_HATS: Partial<Record<string, string>> = { fedora: 'Grey', openroad: 'Silverbelly', widebrim: 'Black', cowboy: 'Tan' };
 export const STYLES: Record<PieceId, Record<string, string>> = {
   tee: { tee: 'T-shirt', tank: 'Tank top' }, shirt: { oxford: 'Button-down' }, mid: { cardigan: 'Cardigan', crewneck: 'Crew neck', fisherman: 'Fisherman', turtleneck: 'Turtleneck', hoodie: 'Hoodie' }, outer: { blazer: 'Blazer', trucker: 'Trucker', chore: 'Chore coat', barn: 'Barn coat', field: 'Field jacket', bomber: 'Bomber', leather: 'Leather jacket', shearling: 'Shearling bomber', shell: 'Shiny shell', fleece: 'Zip fleece', puffer: 'Puffer', rain: 'Rain shell' },
-  bag: { crossbody: 'Crossbody', sling: 'Sling', messenger: 'Messenger', tote: 'Tote', backpack: 'Backpack', briefcase: 'Briefcase' }, glasses: { round: 'Round', shades: 'Wayfarer', club: 'Clubmaster', aviator: 'Aviator', wrap: 'Y2K wrap' }, chain: { links: 'Chain', pearls: 'Pearls' }, watch: { dress: 'Leather strap', diver: 'Steel diver', digital: 'Digital' },
+  bag: { crossbody: 'Crossbody', sling: 'Sling', messenger: 'Messenger', tote: 'Tote', backpack: 'Backpack', briefcase: 'Briefcase', umbrella: 'Umbrella' }, glasses: { round: 'Round', shades: 'Wayfarer', club: 'Clubmaster', aviator: 'Aviator', wrap: 'Y2K wrap' }, chain: { links: 'Chain', pearls: 'Pearls' }, watch: { dress: 'Leather strap', diver: 'Steel diver', digital: 'Digital' },
   hat: { beanie: 'Beanie', cap: 'Baseball cap', fedora: 'Fedora', openroad: 'Open road', widebrim: 'Wide brim', cowboy: 'Cowboy hat', bucket: 'Bucket hat' },
-  vest: { quilted: 'Quilted vest', suit: 'Suit vest', fishing: 'Fishing vest' }, coat: { overcoat: 'Overcoat', duster: 'Draped long coat' }, scarf: { scarf: 'Scarf', tie: 'Necktie' },
+  vest: { quilted: 'Quilted vest', suit: 'Suit vest', fishing: 'Fishing vest' }, coat: { overcoat: 'Overcoat', duster: 'Draped long coat', parka: 'Down parka' }, scarf: { scarf: 'Scarf', tie: 'Necktie' },
   pants: Object.fromEntries(Object.entries(FABRICS).map(([k, f]) => [k, f.name])), belt: { strap: 'Leather', web: 'Canvas web' }, shoe: SHOES,
 };

@@ -8,7 +8,7 @@ import { FRONT, TURN } from '../art/brushes.ts';
 import { SCARF_ROOM, type Size, SLUNG, strapPlane } from '../tops/shapes.ts';
 import { type CollarPlan, collarSheets } from '../tops/collars.ts';
 import { cords, hood, layCords, layHood, SCARF_HOOD } from './hood.ts';
-import { backpack, bagSheets, boxed, caseHandle, caseMetal, crossbody, FLAP_V, HELD, messenger, onCloth, pouch, sling, squared, strap, type StrapEnd, strapMat, straps, toteHandle } from './bags.ts';
+import { backpack, bagSheets, boxed, caseHandle, caseMetal, crossbody, FLAP_V, HELD, messenger, onCloth, pouch, sling, squared, strap, type StrapEnd, strapMat, straps, toteHandle, umbrella } from './bags.ts';
 import { fitGlasses, glasses } from './glasses.ts';
 import { type Front, layChain, metal, necklaces, pearlMat } from './chain.ts';
 
@@ -24,18 +24,18 @@ const stretched = (size: Size, low: number, high: number): Size => {
 };
 /** Puts on everything that lies on top of the clothes: the hood, bags, glasses and chain. */
 export const dressExtras = (outside: Size, slungOn: Size, innerRoom: number, outerRoom: number, chainOn: Size, cordsOn: Size, collars: CollarPlan[], chainCollar: CollarPlan | null, overChain: Front[], chainOnKnit: boolean) => {
-  const rainHood = S.outer === 'rain', hooded = S.mid === 'hoodie', chestShows = !isShut(S.outer) && !isShut(S.vest) && S.scarf !== 'scarf';
-  hood.visible = hooded || rainHood; cords.visible = hooded && chestShows; if (hooded) layCords(cordsOn, innerRoom);
+  const ownHood = S.coat === 'parka' ? S.coat : S.outer === 'rain' ? S.outer : null, hooded = S.mid === 'hoodie', chestShows = !isShut(S.outer) && !isShut(S.vest) && S.scarf !== 'scarf';
+  hood.visible = hooded || !!ownHood; cords.visible = hooded && chestShows; if (hooded) layCords(cordsOn, innerRoom);
   if (hood.visible) {
-    // A rain shell's hood goes over any hoodie's, and parts at the front with the jacket
-    const OPEN_HOOD = 0.34, scarfOn = S.scarf === 'scarf', sheet = collarSheets[rainHood ? 'rain' : 'hoodie'].mat; hood.material = sheet; solid.set(hood, sheet);
-    layHood(outside, rainHood ? outerRoom - 0.3 : innerRoom + 0.15 + (scarfOn ? SCARF_ROOM : 0), outerRoom, collars, scarfOn && !isShut(S.outer) ? SCARF_HOOD : rainHood && !isShut('rain') ? OPEN_HOOD : undefined);
+    // A jacket or coat's own hood goes over any hoodie's, and parts at the front with it
+    const OPEN_HOOD = 0.34, scarfOn = S.scarf === 'scarf', sheet = collarSheets[ownHood ?? 'hoodie'].mat; hood.material = sheet; solid.set(hood, sheet);
+    layHood(outside, ownHood ? outerRoom - 0.3 : innerRoom + 0.15 + (scarfOn ? SCARF_ROOM : 0), outerRoom, ownHood === 'parka' ? [] /* it lies outside every collar */ : collars, scarfOn && !isShut(S.outer) ? SCARF_HOOD : ownHood && !isShut(ownHood) ? OPEN_HOOD : undefined, ownHood === 'parka');
   }
   for (const [id, g] of Object.entries(glasses)) g.visible = id === S.glasses;
   for (const [id, m] of Object.entries(necklaces)) m.visible = id === S.chain; if (S.chain !== 'none') layChain(S.chain, chainOn, chainCollar, overChain, chainOnKnit);
   const CLEAR = 0.17;
   const slung = { crossbody, sling, messenger }; for (const [id, m] of Object.entries(slung)) m.visible = id === S.bag;
-  backpack.visible = S.bag === 'backpack'; for (const [id, h] of Object.entries(HELD)) h.bag.visible = id === S.bag; straps[0].visible = S.bag in slung || backpack.visible; straps[1].visible = backpack.visible;
+  backpack.visible = S.bag === 'backpack'; umbrella.visible = S.bag === 'umbrella'; for (const [id, h] of Object.entries(HELD)) h.bag.visible = id === S.bag; straps[0].visible = S.bag in slung || backpack.visible; straps[1].visible = backpack.visible;
   if (S.bag === 'crossbody' || S.bag === 'sling' || S.bag === 'messenger') {
     // The strap lies in one slanted plane, from his left shoulder down to his right hip. Each bag sits somewhere along it: a sling on the chest, a messenger flat against the hip.
     const wornAs = SLUNG[S.bag], { size: [W, H, D] } = wornAs, STEPS = 40, BAG_AT = FRONT + wornAs.at, plane = strapPlane(outside, S.bag), height = (a: number) => { let low = 30, high = 61; for (let i = 0; i < 24; i++) { const y = (low + high) / 2, at = onCloth(slungOn, a, y); if (plane(at.x, y, at.z) > 0) high = y; else low = y; } return low; };

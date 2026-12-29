@@ -100,7 +100,7 @@ export const bodyPiece = (p: BodyPlan) => {
     const across = Math.sin(a), out = p.square ? Math.sign(across) * Math.abs(across) ** p.square(y) : across;
     return { x: Math.cos(a) * (rx + d), y, z: out * (rz + d), w: p.weights?.(Math.cos(a) * rx, y) ?? torsoWeights(y), u: gap ? (p.wholeSheet ? FRONT + turn : painted) / TURN : undefined, v: (y - sheet.low) / (sheet.high - sheet.low) };
   }, false, !gap);
-  const spots = p.buttons?.map(([a, y]) => { const low = hem(a), g = gap ? gap(y) : 0; return { row: clamp(((y - low) / (topY - low)) * rows, 0, rows - 0.01), col: gap ? ((a - FRONT - g) / (TURN - 2 * g)) * cols : (a / TURN) * cols }; });
+  const spots = p.buttons?.map(([a, y]) => { const low = hem(a), g = gap ? gap(y) : 0; return { row: clamp(rowAt(y, low, topY, rows, p.rim), 0, rows - 0.01), col: gap ? ((a - FRONT - g) / (TURN - 2 * g)) * cols : (a / TURN) * cols }; });
   return makePiece(shape(0), shape(1), rows, cols, !gap, { stiff: p.stiff, shade: p.shade, limit: (x, y, z) => {
     // Held still at the neck, and kept close at the armholes where the sleeve covers it.
     const side = Math.abs(Math.cos(Math.atan2(z, x))), hold2 = (1 - smooth(53.5, 57.5, y)) * (1 - 0.7 * smooth(0.8, 0.97, side) * smooth(48, 52, y)) * (p.still?.(y, Math.atan2(z, x)) ?? 1) * (p.shut && z > 0 ? lerp(0.12, 1, smooth(0.3, 2.4, Math.abs(x))) : 1) * facing(Math.abs(Math.atan2(x, z)), y);
@@ -111,6 +111,8 @@ const SLEEVE_RADIUS = [[35, 1.5], [42, 1.95], [47.5, 2.2], [51, 2.15], [SHOULDER
 export interface ArmPlan { end: number; extra: number; cuff: number; /** Room that belongs to the sleeve only. It fades out towards the shoulder, which slopes down instead of getting wider. */ drop?: number; folds: ArmFolds; shape?: (y: number) => number; room: Room; stiff: number; shade?: number; depth?: number; buttons?: number[][]; /** Turns the end back inside with a rounded edge this thick, in inches. */ rim?: number }
 /** Turned-back ends: the first few rows start inside the garment and come round its edge. Gives how far in each row is and how high above the end, or null past the turn. */
 const RIM_ROWS = 7, rimAt = (i: number, thick: number) => { const DEEP = 1.1; if (!thick || i >= RIM_ROWS) return null; const t = ((i - 1) / (RIM_ROWS - 1)) * Math.PI; return i ? { inside: (thick / 2) * (1 + Math.cos(t)), up: (thick / 2) * (1 - Math.sin(t)) } : { inside: thick, up: DEEP }; };
+/** Which row a height falls on, past any that make up a turned-back end. */
+const rowAt = (y: number, low: number, top: number, rows: number, thick = 0) => { const from = thick ? RIM_ROWS : 0, foot = low + thick / 2; return from + ((y - foot) / (top - foot)) * (rows - from); };
 /** Loose cloth folds more. Set for each garment as it is built. */
 let slack = 1;
 export const setSlack = (to: typeof slack) => { slack = to; };
@@ -127,7 +129,7 @@ export const armPiece = (p: ArmPlan, n: number) => {
     const r = Math.max(0.02, (along(SLEEVE_RADIUS, y) + p.extra - drop * smooth(46, 53, y) + puff * Math.exp(-(((y - PUFF_Y) / 2.6) ** 2)) * (0.6 + 0.4 * Math.cos(a)) + (p.shape?.(y) ?? 0)) * Math.cos(rise)) + (amount && folds(a, y, n) * depth * Math.cos(rise)) - (rim?.inside ?? 0);
     return { x: SHOULDER_X + Math.cos(a) * r, y: y - SLOPE * Math.sin(2 * rise) * Math.max(0, Math.cos(a)), z: Math.sin(a) * r, w: armWeights(y, n), v: (y - ARM_SHEET.low) / (ARM_SHEET.high - ARM_SHEET.low) };
   }, n === 1);
-  const spots = p.buttons?.map(([a, y]) => ({ row: ((y - p.end) / (SHOULDER_Y - p.end)) * CAP_START, col: (a / TURN) * ARM_COLS }));
+  const spots = p.buttons?.map(([a, y]) => ({ row: rowAt(y, p.end, SHOULDER_Y, CAP_START, p.rim), col: (a / TURN) * ARM_COLS }));
   return makePiece(shape(0), shape(1), ARM_ROWS, ARM_COLS, true, { stiff: p.stiff, shade: p.shade, limit: (_x, y) => {
     const loose = lerp(0.12, 1, smooth(p.end + p.cuff - 0.3, p.end + p.cuff + 1.5, y)) * (1 - smooth(52.5, 55.5, y));
     return { reach: p.room.reach * loose, inward: p.room.inward, outward: p.room.outward };

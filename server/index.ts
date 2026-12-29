@@ -7,7 +7,7 @@ const PORT = Number(process.env.PORT) || 8741;
 /** Only reachable from this computer. */
 const HOST = "127.0.0.1";
 const page = (file: string) => fileURLToPath(new URL(`../${file}`, import.meta.url));
-const PAGES: Record<string, string> = { "/": page("index.html"), "/index.html": page("index.html"), "/ps2": page("ps2.html"), "/mini": page("mini.html") };
+const PAGES: Record<string, string> = { "/": page("index.html"), "/index.html": page("index.html"), "/ps2": page("ps2.html"), "/mini": page("mini.html"), "/mini.html": page("mini.html"), "/weather": page("weather.html"), "/weather.html": page("weather.html") };
 
 // Only the fitting room and the saved outfits exist, so nothing else in this folder can be fetched
 createServer(async (req, res) => {

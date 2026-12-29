@@ -1,5 +1,6 @@
 // Turning him, and the pose buttons.
 import { $ } from '../page/controls.ts';
+import { type Dragged } from '../shared/handoff.ts';
 import { canvas } from './stage.ts';
 import { play, turnTo, yawGoal } from './motion.ts';
 
@@ -13,6 +14,8 @@ canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, yaw: yawGoa
 canvas.addEventListener('pointermove', e => { if (drag) turnTo(drag.yaw + (e.clientX - drag.x) * DRAG_TURN); });
 for (const t of ['pointerup', 'pointercancel'] as const) canvas.addEventListener(t, () => { drag = null; });
 canvas.addEventListener('keydown', e => { const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0; if (d) { turnTo(yawGoal + d * KEY_TURN); e.preventDefault(); } });
+// In a frame, the page around it can turn him too
+addEventListener('message', e => { const by = (e.data as Partial<Dragged> | null)?.dragged; if (e.origin === location.origin && e.source === parent && typeof by === 'number') turnTo(yawGoal + by * DRAG_TURN); });
 $('bar').addEventListener('click', e => {
   const d = (e.target as Element).closest('button')?.dataset;
   if (d?.view) setView(Number(d.view));

@@ -280,8 +280,24 @@ export const quiltRows = (art: Art) => {
       for (const part of [0.35, 0.65, 1]) for (const [ctx, alpha] of [[art.c, 0.05], [art.k, 0.13]] as const) { line(art, ctx, [[a, y], [a + lean * part, y + up * reach * part]], `rgba(0,0,0,${alpha})`, 7); line(art, ctx, [[a + 0.014, y], [a + 0.014 + lean * part, y + up * reach * part]], `rgba(255,255,255,${alpha * 0.6})`, 6); } }
   }
 };
+/** A parka's shell: matte nylon, or corduroy with wide cords. */
+export const parkaCloth = (art: Art) => { const WIDE_WALE = 16; /* dots: about three cords to the inch, and a whole number of them fits round every sheet */ if (art.material === 'corduroy') { fillWeave(art, 'jersey', REF.parka); wales(art, WIDE_WALE); } else fillWeave(art, 'nylon', REF.parka); };
+/** A piece of the parka's shell sewn on over the rest, such as a pocket. */
+export const parkaPanel = (art: Art, pts: number[][]) => {
+  const { w } = art.size, both = [art.c, art.k];
+  for (const g of both) { g.save(); g.beginPath(); for (const shift of [-w, 0, w]) pts.forEach(([a, y], i) => { const at = [artX(art.size, a) + shift, artY(art.size, y)] as const; if (i) g.lineTo(...at); else g.moveTo(...at); }); g.clip(); }
+  parkaCloth(art); for (const g of both) g.restore();
+  patch(art, pts, '#8b8f74', 'rgba(0,0,0,.5)');
+};
+/** Where the fur lies on a parka's hood, as shares of the way from the neck, over the top and down the back. */
+export const RUFF_FROM = 0.2, RUFF_TO = 0.56;
+/** Russet fur, which keeps its own color whatever the parka is dyed. */
+export const fur = (art: Art, where: number[][]) => {
+  const HAIRS = 9000, tones = ['#c98d4e', '#4a2c17', '#e3b67e', '#7a4a24', '#b07338'], [low, high] = [where[0][1], where[2][1]]; area(art, art.c, where, '#96622f'); area(art, art.k, where, '#808080');
+  for (let i = 0; i < HAIRS; i++) { const a = art.rnd() * TURN, y = lerp(low, high, art.rnd()), hair = [[a, y], [a + (art.rnd() - 0.5) * 0.06, y + (art.rnd() - 0.5) * 0.12]]; line(art, art.c, hair, tones[i % tones.length], 1.6); line(art, art.k, hair, i % 2 ? '#e0e0e0' : '#202020', 1.8); }
+};
 /** A zip up each front edge, done up or not. */
-export const frontZip = (art: Art, edge: (y: number) => number, low: number, tape: string) => { for (const s of [1, -1]) { line(art, art.c, alongEdge(edge, s, 0.02, low, 59), tape, 16); line(art, art.c, alongEdge(edge, s, 0.012, low, 59), 'rgba(255,255,255,.4)', 6, [3, 2.5]); line(art, art.k, alongEdge(edge, s, 0.012, low, 59), '#fff', 7, [3, 2.5]); } };
+export const frontZip = (art: Art, edge: (y: number) => number, low: number, tape: string, teeth = 'rgba(255,255,255,.4)') => { for (const s of [1, -1]) { line(art, art.c, alongEdge(edge, s, 0.02, low, 59), tape, 16); line(art, art.c, alongEdge(edge, s, 0.012, low, 59), teeth, 6, [3, 2.5]); line(art, art.k, alongEdge(edge, s, 0.012, low, 59), '#fff', 7, [3, 2.5]); } };
 export const slitPocket = (art: Art, a0: number, y0: number, a1: number, y1: number, color: string) => { const path = [[a0, y0], [a1, y1]]; line(art, art.c, path, color, 13); line(art, art.c, path, 'rgba(0,0,0,.55)', 4); line(art, art.k, path, '#fff', 14); line(art, art.k, path, '#000', 4); };
 /** What goes with each fleece color: three pattern colors, one pale color, and the nylon used for the zip, pocket and edges. */
 const FLEECE_COLORS: Record<string, string[]> = {

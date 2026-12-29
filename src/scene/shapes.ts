@@ -30,7 +30,7 @@ const lowPoly = (pos: Float32Array, rows: number, cols: number, mirror: boolean,
     }
     return [0, ...spans.map(s => s.to)];
   };
-  const down = choose(rows, cols, 4, mostRows, (line, k) => line * stride + k), round = choose(cols, rows, 8, mostCols, (line, k) => k * stride + line), idx: number[] = [];
+  const down = choose(rows, cols, Math.min(rows, most.even), mostRows, (line, k) => line * stride + k), round = choose(cols, rows, 8, mostCols, (line, k) => k * stride + line), idx: number[] = [];
   for (let i = 1; i < down.length; i++) for (let j = 1; j < round.length; j++) {
     const [a, b, c, d] = [[i - 1, j - 1], [i - 1, j], [i, j - 1], [i, j]].map(([r, q]) => down[r] * stride + round[q]);
     idx.push(...(mirror ? [a, b, c, b, d, c] : [a, c, b, b, c, d]));

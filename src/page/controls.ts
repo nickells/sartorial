@@ -33,8 +33,6 @@ export const wornIn = (tab: PieceId): string => tab === 'pants' ? S.fabric : S[t
 export const isGym = () => S.fabric === 'gym', beltOn = () => S.belt !== 'none' && !isGym();
 /** What was done to the legs, kept when a different cut is chosen. */
 export const legsOf = ({ cuffed, short, shorts, cinched }: Cut) => ({ cuffed, short, shorts, cinched });
-export let longBefore = false; // whether he wore full-length pants before the gym shorts, to go back to
-export const setLongBefore = (to: typeof longBefore) => { longBefore = to; };
 export const pieceIn = (tab: PieceId) => wornIn(tab) !== 'none' ? wornIn(tab) : S.last[tab] ?? Object.keys(STYLES[tab])[0];
 const ALWAYS_ON: TabId[] = ['pants', 'shoe'];
 export const wearPiece = (tab: PieceId, on: boolean) => { if (on === (wornIn(tab) !== 'none')) return; if (!on) S.last = { ...S.last, [tab]: wornIn(tab) }; Object.assign(S, { [tab]: on ? pieceIn(tab) : 'none' }); };

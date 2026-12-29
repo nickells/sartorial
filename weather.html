@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weather</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--stage:light-dark(#f4a6bb,#a34a66);--ink:light-dark(#35101f,#fff)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--stage);color:var(--ink);font:700 16px/1.4 "M PLUS Rounded 1c",ui-rounded,system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr auto;min-height:420px}
+form{display:flex;align-items:center;gap:14px;padding:18px 20px 0;font:400 clamp(26px,3.4vw,44px)/1.2 "Dela Gothic One","Arial Black",sans-serif}
+#temp{min-width:1.6em}
+input{font:inherit;color:inherit;background:none;border:0;padding:0;max-width:100%;field-sizing:content;text-overflow:ellipsis;border-radius:6px}
+button{color:inherit;background:none;border:0;border-radius:50%;width:44px;height:44px;padding:10px;cursor:pointer}
+svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+#men,#wait{grid-area:2/1}
+#men{display:flex;justify-content:center;align-items:center;overflow-x:auto;padding:8px}
+/* Short enough that he is always drawn with the lighter detail, which five at once need */
+#men a{color:inherit;position:relative;-webkit-user-drag:none;-webkit-touch-callout:none;user-select:none;flex:0 1 250px;height:min(100%,470px);border-radius:16px}
+/* Wider than its place in the row, so an elbow or a bag isn't cut off */
+iframe{display:block;width:130%;height:100%;margin-left:-15%;border:0;color-scheme:normal;pointer-events:none}
+/* Where he can be dragged to turn him */
+#men span{position:absolute;inset:0;cursor:grab;touch-action:pan-y}#men span:active{cursor:grabbing}
+#men a{transition:opacity .4s}#men[aria-busy=true] a,#men a:not(.dressed){opacity:0;pointer-events:none}
+#wait{place-self:center;opacity:0;transition:opacity .2s;pointer-events:none}#wait:has(+[aria-busy=true]){opacity:1}
+#wait svg{width:64px;height:64px;stroke-width:1.4;stroke-linejoin:round;transform-origin:50% 12%;animation:swing 1.1s ease-in-out infinite alternate}
+@keyframes swing{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@media(prefers-reduced-motion:reduce){#wait svg{animation:none}}
+small{padding:0 20px 12px;font-size:12px}small a{color:inherit}
+@media(max-width:760px){
+#men{justify-content:flex-start;scroll-snap-type:x mandatory;scrollbar-width:none}
+#men a{flex:0 0 72%;scroll-snap-align:center}#men a:first-child{margin-left:14%}#men a:last-child{margin-right:14%}
+#men span{inset:0 20%} /* beside him, a sideways swipe moves along the row */
+}
+</style>
+</head>
+<body>
+<form id="where"><output id="temp"></output><input id="city" size="10" aria-label="City" autocomplete="off" enterkeyhint="go"><button type="button" id="here" aria-label="Use my location"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></form>
+<div id="wait" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.8 5.2a2.2 2.2 0 1 1 3.2 2c-.7.4-1 .8-1 1.6v.7M12 9.5l9 6.3c1 .7.6 2.2-.7 2.2H3.7c-1.3 0-1.7-1.5-.7-2.2z"/></svg></div>
+<div id="men" aria-busy="true"></div>
+<small><a href="https://open-meteo.com/">Open-Meteo</a></small>
+<script>
+(() => {
+  // src/shared/color.ts
+  var rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+
+  // src/wardrobe/items.ts
+  var PRESETS = {
+    Skinny: { rise: 9, thigh: 11, knee: 7.4, hem: 6, inseam: 32.5 },
+    Slim: { rise: 9.8, thigh: 11.8, knee: 8.2, hem: 6.9, inseam: 31.5 },
+    Straight: { rise: 10.8, thigh: 12.6, knee: 9.2, hem: 8.4, inseam: 31.5 },
+    Tapered: { rise: 11.4, thigh: 13.8, knee: 10, hem: 7.2, inseam: 28.5 },
+    Wide: { rise: 12.2, thigh: 14, knee: 11.8, hem: 11.2, inseam: 29.2 },
+    Barrel: { rise: 11.8, thigh: 14, knee: 13.6, hem: 8, inseam: 28 },
+    Flare: { rise: 10.4, thigh: 11.6, knee: 8.2, hem: 11, inseam: 31 },
+    Baggy: { rise: 9.4, thigh: 15, knee: 12.6, hem: 11, inseam: 33.5 }
+  };
+  var FABRICS = {
+    raw: { name: "Raw denim", color: "#26305a", stitch: "#c98d52", rough: 0.85, drape: 0.25, crinkle: 0.35, crease: 1, fade: 1, stiff: 0.3 },
+    washed: { name: "Washed denim", color: "#6f93bd", stitch: "#d8b27c", rough: 0.95, drape: 0.6, crinkle: 0.3, crease: 1, fade: 1, stiff: 0.16 },
+    chino: { name: "Cotton chino", color: "#c3a273", stitch: "#a98a5d", rough: 0.9, drape: 0.6, crinkle: 0.2, crease: 0.7, fade: 0.5, stiff: 0.14 },
+    wool: { name: "Wool", color: "#66636b", stitch: "#5b5860", rough: 1, drape: 1.3, crinkle: 0, crease: 0.08, fade: 0.15, stiff: 0.05, pleats: true },
+    corduroy: { name: "Corduroy", color: "#9a6b3f", stitch: "#7d5532", rough: 1, drape: 0.5, crinkle: 0.15, crease: 0.35, fade: 0.35, stiff: 0.2 },
+    cargo: { name: "Cargo", color: "#5f6146", stitch: "#4a4c36", rough: 0.95, drape: 0.6, crinkle: 0.35, crease: 0.45, fade: 0.45, stiff: 0.14, pockets: true },
+    gym: { name: "Gym shorts", color: "#25262c", stitch: "#3a3b43", rough: 0.72, drape: 1, crinkle: 0.4, crease: 0.12, fade: 0.12, stiff: 0.04, gym: true }
+  };
+  var SHOES = { sneaker: "Sneakers", runner: "Chunky runners", loafer: "Penny loafers", boot: "Lace-up boots", chelsea: "Chelsea boots", snow: "Snow boots" };
+  var paints = (list) => list.split(", ").map((c) => {
+    const at = c.lastIndexOf(" ");
+    return { name: c.slice(0, at), color: c.slice(at + 1) };
+  });
+  var LENSES = {
+    clear: { name: "Clear", color: "#dfeef5", opacity: 0.22 },
+    dark: { name: "Black", color: "#17161b", opacity: 1 },
+    green: { name: "Bottle green", color: "#1f3a2c", opacity: 0.88 },
+    brown: { name: "Brown", color: "#5a3219", opacity: 0.84 },
+    yellow: { name: "Yellow", color: "#f0b818", opacity: 0.55 },
+    rose: { name: "Rose", color: "#e2607f", opacity: 0.55 },
+    blue: { name: "Blue", color: "#3a7fc8", opacity: 0.55 },
+    mirror: { name: "Silver mirror", color: "#aab4c6", opacity: 1, shine: 0.35 },
+    fire: { name: "Fire mirror", color: "#e8622a", opacity: 1, shine: 0.35 }
+  };
+  var lensesFrom = (first) => Object.fromEntries([first, ...Object.keys(LENSES).filter((k) => k !== first)].map((k) => [k, LENSES[k].name]));
+  var ITEMS = {
+    tank: { colors: paints("White #f4f2ee, Black #252428, Grey #9a9a9e, Navy #2b3350, Olive #5f6146") },
+    tee: { fits: true, colors: paints("Cream #ddd5cb, White #f4f2ee, Grey #9a9a9e, Navy #2b3350, Black #252428, Rust #a4532f") },
+    oxford: { fits: true, materialsTitle: "Fabric", materials: { oxford: "Oxford", linen: "Linen", flannel: "Flannel check", chambray: "Chambray", corduroy: "Corduroy", stripe: "Stripe", wide: "Wide stripe", paisley: "Paisley", hawaiian: "Hawaiian" }, colors: paints("Blue #8fb0d8, White #eef0f2, Pink #e3b4bb, Indigo #41587f, Red #a23a3a, Green #4f6b52, Teal #2c7a80, Black #29282c, Tan #a9743f, Chocolate #5a3826") },
+    cardigan: { fits: true, materials: { shetland: "Shetland wool", merino: "Merino" }, colors: paints("Green #48654f, Oatmeal #c4b498, Grey #76777c, Navy #2f3a56, Burgundy #6b2b38, Mustard #b98a36") },
+    crewneck: { fits: true, materials: { merino: "Merino", lambswool: "Lambswool" }, colors: paints("Navy #2f3a56, Grey #84838a, Camel #a9824f, Burgundy #6b2b38, Green #3f5c48, Cream #ddd2bd, Black #232226") },
+    fisherman: { fits: true, colors: paints("Cream #e0d4bc, Oatmeal #b7a688, Navy #2e3853, Charcoal #45444a, Moss #5d6647, Rust #96522f") },
+    turtleneck: { fits: true, materials: { merino: "Merino", cashmere: "Cashmere" }, colors: paints("Charcoal #3a393e, Black #232226, Cream #ddd2bd, Camel #a9824f, Navy #2b3450, Burgundy #632735") },
+    blazer: { fits: true, materials: { wool: "Wool", tweed: "Tweed", corduroy: "Corduroy" }, colors: paints("Navy #2a3452, Charcoal #3b3b41, Grey #7d7e84, Brown #6b4c38, Camel #a67f52, Forest #35473b") },
+    trucker: { fits: true, materials: { denim: "Denim", suede: "Suede" }, colors: paints("Indigo #2f4170, Light wash #7c9cc2, Black #2a2a2f, Ecru #d8ccb2, Tan #a9743f, Chocolate #5a3826") },
+    chore: { fits: true, colors: paints("Work blue #1a3b92, Navy #28324c, Olive #5b5f3f, Tan #a98555, Black #2a292c") },
+    barn: { fits: true, materials: { duck: "Duck canvas", waxed: "Waxed cotton" }, colors: paints("Brown duck #8f6c43, Dark olive #4c4b33, Navy #2c3448, Black #2b2a2b") },
+    field: { fits: true, colors: paints("Army olive #5a5c3c, Khaki #a08e68, Navy #2d364c, Black #29292b") },
+    bomber: { fits: true, colors: paints("Black #2c2b31, Sage #59614a, Navy #2a3350, Burgundy #552430") },
+    leather: { fits: true, colors: paints("Dark brown #472418, Black #211d1e, Tan #8d5630, Oxblood #521a1e") },
+    shearling: { fits: true, colors: paints("Dark brown #472418, Black #211d1e, Tan #8d5630") },
+    hoodie: { fits: true, colors: paints("Grey #8d8c91, Black #28272b, Cream #ddd3c0, Forest #34503f, Washed purple #6d5a80, Orange #cf5f28") },
+    shell: { fits: true, colors: paints("Silver #a9afb9, Black #1f2025, Cobalt #2446c4, Acid green #a9c92f, Orange #e2602a, Pink #dc7fa6") },
+    fleece: { fits: true, materialsTitle: "Pattern", materials: { mountains: "Mountains", zigzag: "Zigzag", nineties: "Nineties", plain: "Plain" }, colors: paints("Oatmeal #d9cbb0, Navy #27365c, Forest #2f5746, Purple #57407f, Brick #b04a30, Black #2a292e") },
+    puffer: { fits: true, colors: paints("Black #26262b, Cobalt #2748b8, Red #b3282c, Forest #2f4d3c, Mustard #c4912f, Silver #a6abb4, Cream #ddd3c0") },
+    parka: { fits: true, materials: { nylon: "Nylon", corduroy: "Corduroy" }, colors: paints("Sage #54604b, Navy #2b3450, Black #29292d, Red #b3222b, Tan #a9743f, Chocolate #5a3826, Rust #8f4a2c, Cream #d8ccb4") },
+    rain: { fits: true, colors: paints("Orange #d9622b, Black #28292e, Teal #1f6f74, Yellow #d9ae2f, Olive #5c6142, Grey #85898f") },
+    gym: { materials: { mesh: "Mesh", jersey: "Cotton jersey" }, colors: paints("Black #25262c, Navy #28365e, Grey #8b8c92, Red #a8262e, Green #2c5a43, Royal blue #2a4fae") },
+    sock: { colors: paints("Cream #eeeae1, Grey #8f8e92, Black #222126, Navy #2c3654, Red #b02c30, Green #3f6148, Mustard #c4912f, Pink #dba0ae") },
+    cargo: { materials: { cotton: "Cotton ripstop", nylon: "Nylon" }, colors: paints("Olive #5f6146, Black #29292d, Khaki #b39d74, Grey #75777b, Navy #2f3850") },
+    duster: { fits: true, colors: paints("Black #29282c, Bone #cfc6b6, Ink #29324a, Moss #4b523d, Rust #87452b") },
+    runner: { colors: paints("White #e9e7e1, Grey #9b9da2, Black #26262b, Acid green #a9c92f, Blue #3560c8") },
+    crossbody: { materials: { nylon: "Nylon", leather: "Leather" }, colors: paints("Black #27272c, Olive #575b40, Brown #64361f, Orange #dd6428, Silver #a9adb6") },
+    sling: { materials: { nylon: "Nylon", leather: "Leather" }, colors: paints("Black #27272c, Grey #85868c, Olive #575b40, Brown #64361f, Cobalt #2748b8") },
+    messenger: { materials: { canvas: "Waxed canvas", leather: "Leather", nylon: "Nylon" }, colors: paints("Olive #575b40, Tan #a06a3c, Brown #5c331f, Navy #2c3856, Black #27272c") },
+    briefcase: { materials: { leather: "Leather", aluminum: "Aluminum" }, colors: paints("Brown #6b3a20, Tan #a8713f, Black #29282b, Oxblood #521a1e, Silver #a9adb6") },
+    tote: { materials: { canvas: "Canvas", leather: "Leather" }, colors: paints("Natural #dccfb4, Black #29282c, Navy #2c3856, Tan #a06a3c, Red #a8322d") },
+    backpack: { materials: { nylon: "Nylon", canvas: "Canvas" }, colors: paints("Navy #2b3656, Black #26262b, Olive #575b40, Orange #dd6428, Grey #85868c") },
+    umbrella: { colors: paints("Black #26262b, Navy #2b3656, Yellow #e3b23a, Red #b8322f, Forest #2f4a3a, Sky #8fb4d4") },
+    round: { materialsTitle: "Lens", materials: lensesFrom("clear"), colors: paints("Gold #c79a4a, Silver #b4b8c0, Black #242226, Tortoise #6b3d20") },
+    shades: { materialsTitle: "Lens", materials: lensesFrom("dark"), colors: paints("Black #1d1b1e, Tortoise #6b3d20, Cream #e2d7c1, Red #b3262b, Clear blue #7fa3c4") },
+    club: { materialsTitle: "Lens", materials: lensesFrom("green"), colors: paints("Black #1d1b1e, Tortoise #6b3d20, Oxblood #5a1c24, Cream #e2d7c1") },
+    aviator: { materialsTitle: "Lens", materials: lensesFrom("green"), colors: paints("Gold #c79a4a, Silver #b4b8c0, Black #242226, Rose gold #c98a72") },
+    wrap: { materialsTitle: "Lens", materials: lensesFrom("mirror"), colors: paints("Silver #aab4c6, Black #1c1c22, Orange #e2672c, Green #5fae5a, Purple #7a57b8, White #eceae6") },
+    links: { colors: paints("Silver #c3c7ce, Gold #cfa04a, Black #35343a") },
+    pearls: { colors: paints("Pearl #f1ebe0, Pink #e6c3c4, Black #3a3a42") },
+    dress: { colors: paints("Brown #6b3a20, Black #211d1e, Tan #a8713f, Oxblood #521a1e, Green #3b4d3c") },
+    diver: { colors: paints("Black #1b1c20, Blue #1f3f7a, Green #1f5a40, White #ecebe6, Orange #d9622b") },
+    digital: { colors: paints("Black #1d1e22, Navy #26304d, Gray #7d8087, Olive #4d5238, White #e6e4de") },
+    suit: { fits: true, materials: { wool: "Wool", tweed: "Tweed", corduroy: "Corduroy" }, colors: paints("Navy #2a3452, Charcoal #3b3b41, Grey #7d7e84, Brown #6b4c38, Camel #a67f52, Forest #35473b") },
+    fishing: { fits: true, colors: paints("Khaki #ab966b, Olive #5c6144, Black #2b2b2e, Navy #2f3b55, Cream #d3c8b0") },
+    quilted: { fits: true, colors: paints("Olive #565c40, Black #29292d, Navy #2b3450, Rust #8f4a2c, Cream #cfc4ae") },
+    overcoat: { fits: true, materials: { melton: "Plain wool", herringbone: "Herringbone" }, colors: paints("Camel #a67c4e, Charcoal #3b3a3f, Navy #262e45, Grey #7c7a7d, Dark green #34443a") },
+    tie: { materialsTitle: "Pattern", materials: { silk: "Plain", stripe: "Stripe", dot: "Dots", paisley: "Paisley", knit: "Square knit" }, colors: paints("Burgundy #6e1f30, Navy #26304f, Green #2f5140, Gold #c08a35, Black #232228, Pink #d59aa6") },
+    scarf: { materials: { lambswool: "Plain wool", check: "Check", paisley: "Paisley", rib: "Chunky rib" }, colors: paints("Red #a8322d, Camel #b88f5c, Grey #84838a, Navy #2c3654, Cream #dccfb8, Green #3f5c48") },
+    beanie: { materials: { rib: "Chunky rib", fine: "Fine knit" }, colors: paints("Navy #2f3c5c, Black #262528, Grey #7d7c82, Rust #a5532c, Mustard #bd8f35, Cream #dccfb6") },
+    cap: { materials: { cotton: "Cotton twill", corduroy: "Corduroy" }, colors: paints("Navy #2d3a5a, Black #262528, Khaki #b39c70, Green #3b5846, Red #a22a2f, Cream #ded3bc") },
+    fedora: { materials: { felt: "Wool felt", straw: "Straw" }, colors: paints("Grey #6d6b70, Black #28272a, Brown #5d4030, Camel #ab8352, Natural straw #d8c08c") },
+    openroad: { materials: { felt: "Fur felt", straw: "Straw" }, colors: paints("Silverbelly #cfc3ae, Black #28272a, Brown #5d4030, Tan #a57e55, Navy #2b3449, Natural straw #d8c08c") },
+    widebrim: { materials: { felt: "Wool felt", straw: "Straw" }, colors: paints("Black #28272a, Camel #ab8352, Brown #5d4030, Grey #6d6b70, Cream #ddd0b6, Natural straw #d8c08c") },
+    bucket: { materials: { cotton: "Cotton twill", corduroy: "Corduroy" }, colors: paints("Khaki #b39c70, Black #262528, Navy #2d3a5a, Olive #5f6146, Cream #ded3bc, Orange #cf5f28") },
+    cowboy: { materials: { felt: "Felt", straw: "Straw" }, colors: paints("Tan #a57e55, Black #29272a, Brown #5a3c2a, Cream #ddd0b6, Natural straw #d8c08c") },
+    raw: { colors: paints("Indigo #26305a, Black #25242a") },
+    washed: { colors: paints("Blue #6f93bd, Light blue #a3bdd6, Grey #85898f, Dark blue #46628c") },
+    chino: { colors: paints("Khaki #c3a273, Stone #d6cab5, Olive #696a48, Navy #343e5c, Black #2c2b2e") },
+    wool: { colors: paints("Grey #66636b, Charcoal #3c3b41, Navy #2e364c, Brown #5f4a3b, Cream #d5c9b4") },
+    corduroy: { colors: paints("Tan #9a6b3f, Chocolate #53382a, Olive #62633f, Navy #2f3a58, Rust #96502c, Cream #d6c8ab, Black #2b292c") },
+    strap: { colors: paints("Brown #6e3a1f, Black #1d1a1c, Tan #a8703e, Oxblood #5a2024") },
+    web: { colors: paints("Olive #5f6544, Khaki #b39b6d, Navy #2e3957, Black #232226") },
+    sneaker: { materials: { canvas: "Canvas", leather: "Leather", suede: "Suede" }, colors: paints("Red #d3122f, White #f2efe8, Black #242226, Navy #2b3a66, Green #3f6a4c") },
+    boot: { materials: { leather: "Smooth leather", suede: "Suede" }, colors: paints("Brown #66301b, Black #1f1b1c, Tan #a56b3a, Oxblood #58181c") },
+    loafer: { materials: { leather: "Smooth leather", suede: "Suede" }, colors: paints("Burgundy #571a20, Black #211d1e, Brown #66301b, Tan #a56b3a") },
+    chelsea: { materials: { leather: "Smooth leather", suede: "Suede" }, colors: paints("Black #221e1f, Brown #66301b, Tan #a56b3a, Sand #b89a72") },
+    snow: { materials: { leather: "Waxed leather", suede: "Suede" }, colors: paints("Tan #96602f, Brown #66301b, Black #252122, Olive #555a3c") }
+  };
+  var FELT_HATS = { fedora: "Grey", openroad: "Silverbelly", widebrim: "Black", cowboy: "Tan" };
+  var STYLES = {
+    tee: { tee: "T-shirt", tank: "Tank top" },
+    shirt: { oxford: "Button-down" },
+    mid: { cardigan: "Cardigan", crewneck: "Crew neck", fisherman: "Fisherman", turtleneck: "Turtleneck", hoodie: "Hoodie" },
+    outer: { blazer: "Blazer", trucker: "Trucker", chore: "Chore coat", barn: "Barn coat", field: "Field jacket", bomber: "Bomber", leather: "Leather jacket", shearling: "Shearling bomber", shell: "Shiny shell", fleece: "Zip fleece", puffer: "Puffer", rain: "Rain shell" },
+    bag: { crossbody: "Crossbody", sling: "Sling", messenger: "Messenger", tote: "Tote", backpack: "Backpack", briefcase: "Briefcase", umbrella: "Umbrella" },
+    glasses: { round: "Round", shades: "Wayfarer", club: "Clubmaster", aviator: "Aviator", wrap: "Y2K wrap" },
+    chain: { links: "Chain", pearls: "Pearls" },
+    watch: { dress: "Leather strap", diver: "Steel diver", digital: "Digital" },
+    hat: { beanie: "Beanie", cap: "Baseball cap", fedora: "Fedora", openroad: "Open road", widebrim: "Wide brim", cowboy: "Cowboy hat", bucket: "Bucket hat" },
+    vest: { quilted: "Quilted vest", suit: "Suit vest", fishing: "Fishing vest" },
+    coat: { overcoat: "Overcoat", duster: "Draped long coat", parka: "Down parka" },
+    scarf: { scarf: "Scarf", tie: "Necktie" },
+    pants: Object.fromEntries(Object.entries(FABRICS).map(([k, f]) => [k, f.name])),
+    belt: { strap: "Leather", web: "Canvas web" },
+    shoe: SHOES
+  };
+
+  // src/shared/body.ts
+  var RISE_BASE_Y = 29.8;
+  var CROP_HEM_Y = 40.8;
+
+  // src/wardrobe/state.ts
+  var HIGH_COLLARS = { shearling: true, shell: true, fleece: true, puffer: true };
+  var HOODED = { rain: true, parka: true };
+  var S = { cut: { ...PRESETS.Wide }, preset: "Wide", fabric: "raw", shoe: "sneaker", belt: "strap", tee: "none", shirt: "oxford", front: "buttoned", jacketShut: false, vestShut: false, knitOpen: false, mid: "none", vest: "none", outer: "none", coat: "none", scarf: "none", hat: "none", bag: "none", glasses: "none", chain: "none", watch: "none", dark: false, live: true, close: false, tab: "shirt", last: {}, looks: {}, wear: 0.55, pinned: null, outfit: "", scheme: "", sockless: false };
+  var tooChunky = (mid) => mid === "crewneck" || mid === "fisherman" || mid === "hoodie";
+
+  // src/wardrobe/weather.ts
+  var HOT = 75;
+  var SHORTS_FROM = 68;
+  var WARM = 60;
+  var COLD = 45;
+  var FREEZING = 32;
+  var SEASON_COLORS = {
+    spring: ["Pink", "White", "Cream", "Stone", "Bone", "Ecru", "Sand", "Natural", "Blue", "Light blue", "Light wash", "Green", "Sage", "Yellow", "Washed purple"],
+    fall: ["Rust", "Mustard", "Burgundy", "Oxblood", "Brick", "Orange", "Camel", "Tan", "Brown", "Dark brown", "Chocolate", "Brown duck", "Moss", "Olive", "Dark olive", "Army olive", "Forest", "Dark green"]
+  };
+  var seasonAt = (date, latitude) => {
+    const TROPICS = 23.4, DAY_MS = 864e5, YEAR = 365.25, SPRING_PEAK = 110, FALL_PEAK = 293, REACH = 55;
+    if (Math.abs(latitude) < TROPICS) return void 0;
+    const day = (date.getTime() - new Date(date.getFullYear(), 0, 1).getTime()) / DAY_MS + 1, away = (peak) => {
+      const d = Math.abs(day - peak);
+      return Math.min(d, YEAR - d);
+    };
+    const near = (peak) => Math.max(0, 1 - away(peak) / REACH), [early, late] = [near(SPRING_PEAK), near(FALL_PEAK)], strength = Math.max(early, late);
+    return strength ? { season: early > late === latitude > 0 ? "spring" : "fall", strength } : void 0;
+  };
+  var dayFrom = (h, date, latitude) => {
+    const LIKELY = 50, SOME_RAIN = 0.5, SOME_SNOW = 0.3, CLEAR = 45, SUNNY_HOURS = 2;
+    const sum = (all) => all.reduce((a, b) => a + b, 0), snow = sum(h.snowfall) >= SOME_SNOW;
+    const falls = sum(h.precipitation) >= SOME_RAIN && Math.max(...h.precipitation_probability.map((p) => p ?? 100)) >= LIKELY;
+    return { low: Math.min(...h.apparent_temperature), snow, wet: falls && !snow, sunny: h.is_day.filter((up, i) => up && h.cloud_cover[i] < CLEAR).length >= SUNNY_HOURS, lean: seasonAt(date, latitude) };
+  };
+
+  // src/wardrobe/fit.ts
+  var ROOMY_THIGH = 13.8;
+
+  // src/wardrobe/outfits.ts
+  var tone = (id, name) => ITEMS[id].colors.find((c) => c.name === name).color;
+  var look = (id, name, more = {}) => ({ [id]: { ...more, color: tone(id, name) } });
+  var OUTFITS = {
+    Heritage: {
+      cut: "Straight",
+      cuffed: true,
+      fabric: "raw",
+      shoe: "boot",
+      belt: "strap",
+      shirt: "oxford",
+      outer: "chore",
+      hat: "beanie",
+      wear: 0.75,
+      looks: { ...look("raw", "Indigo"), ...look("boot", "Brown"), ...look("strap", "Brown"), ...look("oxford", "White", { material: "chambray" }), ...look("chore", "Tan"), ...look("beanie", "Rust") }
+    },
+    Streetwear: {
+      cut: "Baggy",
+      fabric: "washed",
+      shoe: "runner",
+      tee: "tee",
+      outer: "puffer",
+      hat: "cap",
+      chain: "links",
+      wear: 0.4,
+      looks: { ...look("washed", "Grey"), ...look("runner", "White"), ...look("tee", "White", { fit: "boxy", top: "regular", print: "daisy" }), ...look("puffer", "Black", { fit: "boxy" }), ...look("cap", "Green"), ...look("links", "Silver") }
+    },
+    Gorpcore: {
+      cut: "Tapered",
+      fabric: "cargo",
+      shoe: "runner",
+      belt: "web",
+      tee: "tee",
+      vest: "quilted",
+      outer: "rain",
+      hat: "beanie",
+      bag: "backpack",
+      glasses: "wrap",
+      wear: 0.35,
+      looks: { ...look("cargo", "Khaki", { material: "nylon" }), ...look("runner", "Grey"), ...look("web", "Olive"), ...look("tee", "Cream", { top: "tucked" }), ...look("quilted", "Olive"), ...look("rain", "Orange"), ...look("beanie", "Mustard"), ...look("backpack", "Olive"), ...look("wrap", "Silver") }
+    },
+    Techwear: {
+      cut: "Tapered",
+      cinched: true,
+      fabric: "cargo",
+      shoe: "runner",
+      mid: "turtleneck",
+      outer: "rain",
+      jacketShut: true,
+      bag: "crossbody",
+      glasses: "wrap",
+      wear: 0.05,
+      looks: { ...look("cargo", "Black", { material: "nylon" }), ...look("runner", "Black"), ...look("turtleneck", "Black"), ...look("rain", "Black"), ...look("crossbody", "Black"), ...look("wrap", "Black", { material: "dark" }) }
+    },
+    Cityboy: {
+      cut: "Wide",
+      fabric: "chino",
+      shoe: "loafer",
+      shirt: "oxford",
+      mid: "cardigan",
+      hat: "cap",
+      bag: "tote",
+      glasses: "round",
+      wear: 0.3,
+      looks: { ...look("chino", "Khaki"), ...look("loafer", "Black"), ...look("oxford", "Blue", { fit: "boxy", top: "long" }), ...look("cardigan", "Navy", { fit: "boxy" }), ...look("cap", "Cream"), ...look("tote", "Natural"), ...look("round", "Gold") }
+    }
+  };
+  var BARE = { belt: "none", tee: "none", shirt: "none", front: "buttoned", jacketShut: false, vestShut: false, knitOpen: false, mid: "none", vest: "none", outer: "none", coat: "none", scarf: "none", hat: "none", bag: "none", glasses: "none", chain: "none", watch: "none", pinned: null, outfit: "", scheme: "" };
+  var stateOf = ({ cut, cuffed, short, shorts, cinched, rise, looks, ...rest }) => ({ ...BARE, sockless: rest.shoe === "loafer", ...rest, cut: { ...PRESETS[cut], cuffed, short, shorts, cinched, ...rise && { rise } }, preset: rise ? "" : cut, looks, close: false });
+  var pick = (all) => all[Math.floor(Math.random() * all.length)];
+  var chance = (odds) => Math.random() < odds;
+  var hueOf = (hex) => {
+    const [red, green, blue] = rgb(hex).map((v) => v / 255), high = Math.max(red, green, blue), strong = high - Math.min(red, green, blue);
+    const hue = !strong ? 0 : high === red ? ((green - blue) / strong + 6) % 6 : high === green ? (blue - red) / strong + 2 : (red - green) / strong + 4;
+    return { hue: hue * 60, strong, light: 0.3 * red + 0.59 * green + 0.11 * blue };
+  };
+  var hueGap = (a, b) => {
+    const d = Math.abs(a - b) % 360;
+    return Math.min(d, 360 - d);
+  };
+  var isNeutral = (hex) => {
+    const { hue, strong, light } = hueOf(hex);
+    if (hue > 80 && hue < 200 && strong > 0.07 && light > 0.13) return false;
+    return strong < 0.14 || light < 0.17 || hue > 18 && hue < 75 && strong < 0.34 && light < 0.85 || hue > 205 && hue < 240 && strong < 0.24;
+  };
+  var BOLD = { tee: ["stripe", "sun", "words", "daisy", "varsity", "mushroom", "wave"], oxford: ["flannel", "wide", "paisley", "hawaiian"], tie: ["paisley"], scarf: ["check", "paisley"], fleece: ["mountains", "zigzag", "nineties"] };
+  var CALM = { tee: { print: "none" }, oxford: { material: "oxford" }, tie: { material: "silk" }, scarf: { material: "lambswool" }, fleece: { material: "plain" } };
+  var invent = (day) => {
+    const cold = day ? day.low < COLD || day.low < WARM && chance(0.5) : chance(0.6), wild = chance(0.35);
+    const short = !cold && (day ? day.low >= SHORTS_FROM && !day.snow && chance(day.low >= HOT ? 0.65 : 0.3) : chance(0.4)), fabric = pick(["raw", "washed", "chino", "cargo", ...short ? ["gym", "gym"] : day && day.low >= HOT ? [] : ["wool"], ...cold ? ["corduroy"] : []]);
+    const cut = short ? pick(["Straight", "Wide", "Baggy"]) : pick(fabric === "cargo" ? ["Straight", "Tapered", "Wide", "Baggy"] : fabric === "wool" ? ["Straight", "Tapered", "Wide", "Barrel"] : Object.keys(PRESETS)), roomy = PRESETS[cut].thigh > ROOMY_THIGH - 0.1;
+    const o = { cut, short, shorts: short ? pick(fabric === "gym" ? [5, 7, 9] : [5.5, 7, 8.5, 10]) : void 0, fabric, shoe: "sneaker", looks: {}, wear: 0.1 + Math.random() * 0.75 };
+    const set = (id, change) => {
+      o.looks[id] = { ...o.looks[id], ...change };
+    };
+    const base = pick(cold ? ["tee", "shirt", "shirt", "turtleneck"] : ["tee", "tee", "shirt", "open"]);
+    if (base === "tee" || base === "open") {
+      o.tee = "tee";
+      set("tee", { print: chance(wild ? 0.6 : 0.2) ? pick(["stripe", "ringer", "pocket", "sun", "words", "daisy", "varsity", "mushroom", "wave"]) : chance(0.3) ? pick(["stripe", "pocket"]) : "none", sleeves: chance(cold ? 0.4 : 0.12) ? "long" : "short" });
+      if (!cold && chance(0.25)) o.tee = "tank";
+    }
+    if (base === "shirt" || base === "open") {
+      o.shirt = "oxford";
+      o.front = base === "open" ? "open" : "buttoned";
+      set("oxford", { material: pick(cold ? ["oxford", "flannel", "flannel", "chambray", "stripe", "wide", "paisley", ...fabric === "corduroy" ? [] : ["corduroy"]] : ["oxford", "linen", "chambray", "stripe", "wide", "paisley", "hawaiian", "hawaiian"]) });
+      if (o.looks.oxford.material !== "hawaiian") set("oxford", pick(cold ? [{}, {}, {}, { sleeves: "cuffed" }] : [{}, { sleeves: "cuffed" }, { sleeves: "cuffed" }, { sleeves: "short" }, { sleeves: "short", collar: "camp" }]));
+    }
+    if (base === "turtleneck") {
+      o.mid = "turtleneck";
+      set("turtleneck", { material: pick(["merino", "cashmere"]) });
+    } else if (base !== "open" && chance(cold ? 0.6 : 0.15)) o.mid = pick(base === "tee" ? ["hoodie", "hoodie", "cardigan", "crewneck", "fisherman"] : ["cardigan", "crewneck", "fisherman", "hoodie"]);
+    if (chance(cold ? 0.85 : 0.2)) {
+      const layer = pick(cold ? ["jacket", "jacket", "jacket", "coat", "both", "vest"] : ["jacket", "vest"]);
+      const tailored = fabric !== "cargo" && fabric !== "gym" ? ["blazer", "blazer"] : [];
+      if (layer === "jacket") o.outer = pick([...tailored, ...cold ? ["trucker", "chore", "barn", "field", "bomber", "leather", "shearling", "shell", "fleece", "fleece", "puffer", "rain"] : ["trucker", "chore", "bomber", "shell", "rain"]]);
+      if (layer === "both") o.outer = pick([...tailored, "trucker", "bomber", "leather"]);
+      if (o.outer === "trucker" && chance(0.35)) set("trucker", { material: "suede", color: tone("trucker", pick(["Tan", "Chocolate"])) });
+      if (o.outer === "fleece") set("fleece", { material: pick(["mountains", "zigzag", "nineties"]) });
+      if (o.outer === "blazer") set("blazer", { material: pick(["wool", "wool", "tweed", ...fabric === "corduroy" || o.looks.oxford?.material === "corduroy" ? [] : ["corduroy"]]) });
+      if (layer === "coat" || layer === "both") {
+        o.coat = pick(["overcoat", "duster", "parka"]);
+        set("overcoat", { material: pick(["melton", "melton", "herringbone"]) });
+      }
+      if (layer === "vest") {
+        o.vest = pick(["quilted", "fishing", ...tooChunky(o.mid) ? [] : tailored.slice(1).map(() => "suit")]);
+        o.vestShut = o.vest === "suit" || chance(0.4);
+      }
+      if (layer === "jacket" && o.outer === "blazer" && base === "shirt" && !o.mid && chance(0.4)) {
+        const cloth = { material: o.looks.blazer.material, color: tone("blazer", pick(["Navy", "Charcoal", "Grey", "Brown"])) };
+        o.vest = "suit";
+        o.vestShut = true;
+        set("suit", cloth);
+        set("blazer", cloth);
+      }
+      o.jacketShut = layer === "jacket" && chance(0.25);
+    }
+    if (day) dressFor(day);
+    if (o.coat === "parka") set("parka", { material: day?.wet || day?.snow || fabric === "corduroy" || o.looks.oxford?.material === "corduroy" ? "nylon" : pick(["nylon", "corduroy"]) });
+    function dressFor({ low, wet, snow }) {
+      const jacket = (id) => {
+        if (o.vest === "suit") {
+          delete o.vest;
+          delete o.looks.suit;
+        }
+        delete o.looks[o.outer];
+        o.outer = id;
+        if (id === "fleece") set("fleece", { material: pick(["mountains", "zigzag", "nineties"]) });
+        if (id === "barn" && wet) set("barn", { material: "waxed" });
+      };
+      if (low >= HOT) {
+        delete o.mid;
+        delete o.outer;
+        delete o.coat;
+        delete o.vest;
+        o.jacketShut = false;
+        if (o.tee === "tee") set("tee", { sleeves: "short" });
+        if (o.shirt) set("oxford", { sleeves: pick(["cuffed", "short"]) });
+      } else if (low >= WARM) {
+        delete o.coat;
+        if (o.outer && o.mid) delete o.mid;
+        if (o.mid === "fisherman") o.mid = "cardigan";
+      } else if (low >= COLD) {
+        const TOO_WARM = { puffer: true, shearling: true };
+        if (o.coat === "parka") o.coat = "overcoat";
+        if (o.outer && o.outer in TOO_WARM) jacket(pick(["bomber", "leather", "field"]));
+        if (!o.mid && !o.outer && !o.coat && !o.vest) jacket(pick(["trucker", "chore", "bomber", "field", "leather", "fleece"]));
+      } else {
+        const WARM_JACKETS = ["puffer", "shearling", "barn", "fleece"], freezing = low < FREEZING, warmOn = () => !!o.coat || WARM_JACKETS.includes(o.outer);
+        if (o.coat === "duster" && freezing) o.coat = "overcoat";
+        if (!warmOn() && (freezing || !o.outer)) {
+          if (o.outer === "blazer") o.coat = "overcoat";
+          else if (chance(freezing ? 0.4 : 0.15)) o.coat = "parka";
+          else jacket(pick(freezing ? ["puffer", "shearling", "barn"] : [...WARM_JACKETS, "field", "leather"]));
+        }
+        if (!o.mid && (freezing || !warmOn())) o.mid = pick(o.vest === "suit" ? ["cardigan"] : o.shirt ? ["cardigan", "crewneck", "fisherman"] : ["hoodie", "crewneck", "fisherman"]);
+        o.jacketShut = !o.coat && chance(freezing ? 0.75 : 0.4);
+      }
+      if (wet && !snow && (low < HOT || chance(0.5))) {
+        delete o.coat;
+        jacket(pick(["rain", "rain", "rain", low < WARM ? "barn" : "shell", low < COLD ? "puffer" : "shell"]));
+        o.jacketShut = chance(0.6);
+      }
+    }
+    const topFit = wild || !roomy && chance(0.35) ? "boxy" : !roomy && chance(0.2) ? "slim" : "regular";
+    for (const id of [o.tee, o.shirt, o.mid]) if (id && id !== "none" && ITEMS[id].fits) set(id, { fit: topFit });
+    for (const id of [o.vest, o.outer, o.coat]) if (id && id !== "none") set(id, { fit: topFit === "boxy" && chance(0.6) ? "boxy" : "regular" });
+    const length = fabric === "cargo" || fabric === "gym" || !roomy && chance(0.5) ? "regular" : topFit === "boxy" && chance(0.4) ? "cropped" : "tucked";
+    for (const id of ["tee", "tank", "oxford", "turtleneck"]) set(id, { top: id === "oxford" && o.front === "open" ? pick(["regular", "long"]) : length });
+    if (length === "tucked") o.belt = fabric === "cargo" ? "web" : chance(0.75) ? "strap" : "none";
+    const rough = o.outer === "rain" || o.outer === "puffer" || o.coat === "parka" || o.outer === "barn";
+    o.shoe = fabric === "gym" ? pick(["runner", "runner", "sneaker"]) : short ? pick(["sneaker", "runner", "loafer"]) : fabric === "cargo" ? pick(["runner", "runner", "sneaker", "boot"]) : fabric === "wool" ? pick(["loafer", "chelsea", "sneaker", "runner"]) : cut === "Skinny" || cut === "Flare" ? pick(["chelsea", "chelsea", "boot"]) : cold && rough && chance(0.3) ? "snow" : pick(["sneaker", "runner", "loafer", "boot", "boot", "chelsea"]);
+    if (day?.snow) o.shoe = pick(["snow", "snow", "boot"]);
+    else if (day && o.shoe === "snow") o.shoe = "boot";
+    if (day?.wet) o.shoe = short ? "runner" : pick(["boot", "chelsea", "runner"]);
+    if (o.shoe !== "runner" && o.shoe !== "sneaker") set(o.shoe, { material: pick(["leather", "leather", "suede"]) });
+    if ((day?.wet || day?.snow) && o.looks[o.shoe]?.material) set(o.shoe, { material: "leather" });
+    o.cinched = fabric === "cargo" && !short && o.shoe === "runner" && chance(0.4);
+    o.cuffed = !o.cinched && fabric !== "wool" && fabric !== "cargo" && fabric !== "gym" && cut !== "Flare" && chance(o.shoe === "boot" || o.shoe === "loafer" ? 0.5 : 0.2);
+    if (fabric === "cargo") set("cargo", { material: pick(["cotton", "nylon"]) });
+    const western = o.shoe === "boot" && (o.outer === "trucker" || o.outer === "leather" || o.looks.oxford?.material === "flannel"), dressy = o.coat === "overcoat" || o.outer === "blazer" || fabric === "wool";
+    if (base === "shirt" && dressy && o.mid !== "hoodie" && chance(0.5)) {
+      o.scarf = "tie";
+      set("tie", { material: pick(["silk", "stripe", "dot", "paisley", "knit"]) });
+      set("oxford", { top: "tucked", material: pick(["oxford", "oxford", "chambray", "stripe"]), sleeves: "long" });
+    }
+    if (base === "shirt" && o.scarf !== "tie" && (o.front ?? "buttoned") === "buttoned") {
+      if (chance(0.4)) o.front = pick(["one", "one", "two"]);
+    }
+    if (o.front === "open" && !o.mid && length === "tucked" && chance(0.4)) o.front = "ralph";
+    const hatOn = () => {
+      o.hat = western && chance(0.6) ? pick(["cowboy", "cowboy", "openroad"]) : dressy && chance(0.5) ? pick(["fedora", "openroad", "widebrim"]) : cold ? pick(["beanie", "beanie", "cap"]) : pick(["cap", "bucket"]);
+      if (!cold && FELT_HATS[o.hat]) set(o.hat, { material: "straw", color: tone(o.hat, "Natural straw") });
+    };
+    const bagOn = () => {
+      o.bag = pick(rough || fabric === "cargo" ? ["backpack", "crossbody", "sling", "messenger"] : dressy ? ["briefcase", "messenger", "tote"] : ["tote", "crossbody", "backpack", "messenger", "sling"]);
+    };
+    const glassesOn = () => {
+      o.glasses = fabric === "cargo" || o.outer === "shell" ? pick(["wrap", "wrap", "shades"]) : pick(["round", "shades", "club", "aviator"]);
+      const lens = { round: ["clear", "clear", "yellow", "rose", "blue", "dark"], shades: ["dark", "dark", "green", "brown"], club: ["green", "dark", "brown", "clear"], aviator: ["green", "brown", "yellow", "rose", "mirror"], wrap: ["mirror", "fire", "dark", "blue"] }[o.glasses];
+      set(o.glasses, { material: pick(lens) });
+    };
+    const neckOn = () => {
+      if (cold && o.scarf !== "tie") {
+        const snug = o.mid === "hoodie" || (o.outer ?? "none") in HOODED || (o.coat ?? "none") in HOODED || (o.outer ?? "none") in HIGH_COLLARS;
+        o.scarf = "scarf";
+        set("scarf", { material: pick(["lambswool", "check", "paisley", "rib"]), wrap: snug ? "bundled" : pick(["loose", "bundled"]) });
+      } else if (o.tee && !o.jacketShut) o.chain = pick(["links", "pearls"]);
+    };
+    const extras = [hatOn, bagOn, glassesOn, neckOn];
+    for (let left = wild ? 3 : pick([1, 2, 2]); left > 0; left--) extras.splice(Math.floor(Math.random() * extras.length), 1)[0]();
+    if (day) {
+      const { low, wet, snow, sunny } = day, SCARF_BELOW = 50;
+      if (!o.hat && !wet && !snow && (low < COLD ? chance(low < FREEZING ? 0.7 : 0.4) : sunny && low >= WARM ? chance(0.4) : false)) hatOn();
+      if (o.hat && (wet || snow || low < WARM) && o.looks[o.hat]?.material === "straw") {
+        if (wet || snow) o.hat = "cap";
+        else delete o.looks[o.hat];
+      }
+      const RAIN_HATS = low < COLD ? ["beanie", "cap"] : ["bucket", "bucket", "cap"], HAT_IN_RAIN = 0.4, HAT_IN_SNOW = 0.75;
+      if (wet && o.hat && FELT_HATS[o.hat]) {
+        delete o.looks[o.hat];
+        o.hat = pick(RAIN_HATS);
+      }
+      if ((wet || snow) && !o.hat) {
+        if (chance(snow ? HAT_IN_SNOW : HAT_IN_RAIN)) o.hat = snow ? "beanie" : pick(RAIN_HATS);
+        else o.bag = "umbrella";
+      }
+      if (o.scarf === "scarf" && low >= SCARF_BELOW) delete o.scarf;
+      if (!o.scarf && low < COLD && chance(low < FREEZING ? 0.65 : 0.35)) neckOn();
+      if (sunny) {
+        if (!o.glasses && chance(0.45)) glassesOn();
+        if (o.glasses && (o.looks[o.glasses]?.material ?? "clear") === "clear") set(o.glasses, { material: "dark" });
+      } else if (o.glasses) {
+        if (chance(0.4)) {
+          o.glasses = "round";
+          set("round", { material: "clear" });
+        } else delete o.glasses;
+      }
+    }
+    if (chance(0.3)) o.watch = dressy ? "dress" : pick(["dress", "diver", "digital"]);
+    const MIX_ANYWAY = 0.07, teeHidden = o.mid === "turtleneck" || tooChunky(o.mid), bold = [o.tee, o.shirt, o.scarf, o.outer].filter((id) => !!id && id in BOLD && !(id === "tee" && teeHidden) && BOLD[id].includes((id === "tee" ? o.looks[id].print : o.looks[id].material) ?? ""));
+    if (bold.length > 1 && !chance(MIX_ANYWAY)) {
+      const star = bold.find((id) => id === "fleece") ?? pick(bold);
+      for (const id of bold) if (id !== star) set(id, CALM[id]);
+    }
+    if (o.tee && o.shirt && o.looks[o.tee].print === "stripe" && ["stripe", "wide"].includes(o.looks[o.shirt].material ?? "")) set(o.tee, CALM.tee);
+    const { mood, rule } = { mood: pick(["warm", "cool"]), rule: pick(["quiet", "quiet", "pop", "pop", "pop", "near", "opposite"]) };
+    const lean = day?.lean, inSeason = (c) => !!lean && SEASON_COLORS[lean.season].includes(c.name), SEASON_ODDS = 0.6, SEASON_BONUS = 0.2;
+    const worn = [o.tee, o.shirt, o.mid, o.vest, o.outer, o.coat, o.scarf, o.fabric, o.shoe, o.hat, o.bag].filter((id) => !!id && id !== "none");
+    const DENIM = ["raw", "washed", "trucker"], CLASSICS = ["Brown", "Tan", "Camel"], BROWNS = ["Tan", "Chocolate"], SMALL = ["tee", "scarf", "tie", "beanie", "cap", "bucket", "crossbody", "sling", "tote", "backpack", "umbrella", "sneaker", "runner", "cardigan", "crewneck", "hoodie"];
+    const brights = (id) => DENIM.includes(id) ? [] : ITEMS[id].colors.filter((c) => !isNeutral(c.color) && !CLASSICS.includes(c.name));
+    const accents = [];
+    if (rule !== "quiet") {
+      const lead = pick(worn.filter((id) => brights(id).length && !o.looks[id]?.color));
+      if (lead) {
+        const seasonal = brights(lead).filter(inSeason), option = pick(lean && seasonal.length && chance(SEASON_ODDS * lean.strength) ? seasonal : brights(lead)), { hue } = hueOf(option.color);
+        accents.push({ id: lead, option });
+        const [low, high] = { pop: [0, 0], near: [12, 50], opposite: [145, 180] }[rule] ?? [0, 0];
+        const partners = high ? worn.filter((id) => id !== lead && SMALL.includes(id)).flatMap((id) => brights(id).filter((c) => {
+          const gap = hueGap(hue, hueOf(c.color).hue);
+          return gap >= low && gap <= high;
+        }).map((c) => ({ id, option: c }))) : [];
+        if (partners.length) accents.push(pick(partners));
+      }
+    }
+    for (const { id, option } of accents) set(id, { color: option.color });
+    const suits = (color, beside) => {
+      const { hue, strong, light } = hueOf(color), brown = strong > 0.12 && hue > 10 && hue < 60, black = light < 0.17 && strong < 0.08;
+      let score = Math.random() * 0.5 + (mood === "warm" ? brown ? 0.25 : black ? -0.2 : 0 : brown ? -0.25 : 0.1);
+      for (const other of beside) {
+        const gap = Math.abs(light - hueOf(other).light);
+        score += gap < 0.06 ? color === other ? 0 : -0.5 : gap < 0.12 ? -0.1 : Math.min(gap, 0.4) * 0.8;
+      }
+      return score;
+    };
+    const layered = worn.filter((id) => id !== o.shoe && id !== o.hat && id !== o.bag);
+    const dye = (id) => {
+      const at = layered.indexOf(id), beside = (at < 0 ? [o.fabric] : [layered[at - 1], layered[at + 1]]).map((k) => k && o.looks[k]?.color).filter((c) => !!c);
+      const quiet = DENIM.includes(id) ? ITEMS[id].colors.filter((c) => !BROWNS.includes(c.name)) : ITEMS[id].colors.filter((c) => (isNeutral(c.color) || CLASSICS.includes(c.name)) && !(id === "oxford" && BROWNS.includes(c.name) && o.looks.oxford.material !== "corduroy")), from = quiet.length ? quiet : [...ITEMS[id].colors].sort((a, b) => hueOf(a.color).strong - hueOf(b.color).strong).slice(0, 1);
+      set(id, { color: from.map((c) => ({ c, score: suits(c.color, beside) + (lean && inSeason(c) ? SEASON_BONUS * lean.strength : 0) })).sort((a, b) => b.score - a.score)[0].c.color });
+    };
+    for (const id of worn) if (!o.looks[id]?.color) dye(id);
+    if (o.shoe === "loafer") o.sockless = short || chance(0.5) && !(day && day.low < WARM);
+    const echo = accents.length && chance(0.3) ? ITEMS.sock.colors.filter((c) => !isNeutral(c.color) && hueGap(hueOf(c.color).hue, hueOf(accents[0].option.color).hue) < 25)[0] : void 0;
+    set("sock", { color: (echo ?? pick(ITEMS.sock.colors.filter((c) => isNeutral(c.color)))).color });
+    const brownShoe = o.shoe !== "sneaker" && o.shoe !== "runner" && hueOf(o.looks[o.shoe].color).light > 0.16;
+    set("strap", { color: tone("strap", brownShoe ? "Brown" : "Black") });
+    set("dress", { color: tone("dress", brownShoe ? "Brown" : "Black") });
+    set("web", { color: tone("web", mood === "warm" ? "Olive" : "Black") });
+    const metal = mood === "warm" ? "Gold" : "Silver";
+    for (const id of ["round", "aviator"]) set(id, { color: tone(id, metal) });
+    set("links", { color: tone("links", metal) });
+    set("pearls", { color: tone("pearls", "Pearl") });
+    for (const id of ["shades", "club"]) set(id, { color: tone(id, mood === "warm" ? "Tortoise" : "Black") });
+    set("wrap", { color: tone("wrap", mood === "warm" ? "Black" : "Silver") });
+    const WEAR_IT_ANYWAY = 0.15, off = (clash) => clash && !chance(WEAR_IT_ANYWAY), calm = (id) => {
+      delete o.looks[id].color;
+      dye(id);
+    };
+    const brim = !!o.hat && !!FELT_HATS[o.hat], sporty = (o.hat === "cowboy" || !o.coat) && o.scarf !== "tie" && (o.mid === "hoodie" || o.outer === "shell" || fabric === "cargo");
+    if (off(brim && sporty)) {
+      o.hat = cold ? "beanie" : "cap";
+      dye(o.hat);
+    } else if (off(brim && o.glasses === "wrap")) {
+      o.glasses = "shades";
+      set("shades", { material: "dark" });
+    }
+    const inSleeves = !o.outer && !o.coat && !o.mid;
+    if (off(o.scarf === "scarf" && inSleeves)) set(o.shirt ?? "tee", { sleeves: "long" });
+    const isAccent = (id) => !!id && accents.some((a) => a.id === id);
+    if (o.shoe === "runner" && off(o.looks.runner.color === tone("runner", "Acid green") && (fabric === "wool" || isAccent(o.bag)))) calm("runner");
+    if (short && !o.sockless && echo && isAccent(o.shoe)) set("sock", { color: tone("sock", "Cream") });
+    const OVERLAP = 0.4, highRise = CROP_HEM_Y + OVERLAP - RISE_BASE_Y, cropped = [o.tee, o.shirt, o.mid].some((id) => !!id && o.looks[id]?.top === "cropped");
+    if (off(cropped && PRESETS[cut].rise < highRise)) o.rise = highRise;
+    const shown = accents.filter(({ id, option }) => o.looks[id].color === option.color && [...Object.values(o)].includes(id));
+    const named = shown.map(({ id, option }) => {
+      const tab = Object.keys(STYLES).find((t) => id in STYLES[t]), what = STYLES[tab][id].toLowerCase();
+      return `${option.name.toLowerCase()} ${tab !== "pants" ? what : short ? what.replace(" shorts", "") + " shorts" : what + " pants"}`;
+    });
+    o.scheme = !named.length ? mood === "warm" ? "All neutrals, on the warm side" : "All neutrals, on the cool side" : named.length === 1 ? `Neutrals and one pop: ${named[0]}` : `Neutrals, with ${named.join(" and ")}: ${rule === "near" ? "neighbors" : "opposites"} on the color wheel`;
+    return o;
+  };
+  var several = (count, day) => {
+    const TRIES = 14, all = [], partsOf = (o) => [o.outer ?? o.coat, o.coat, o.mid, o.shirt && "shirt-" + o.looks.oxford.material, o.tee, o.hat, o.fabric, o.shoe, o.outer && o.looks[o.outer]?.color].filter((k) => k && k !== "none");
+    while (all.length < count) {
+      const shared = (o) => {
+        const mine = partsOf(o);
+        return all.reduce((sum, other) => sum + partsOf(other).filter((k) => mine.includes(k)).length, 0);
+      };
+      all.push(Array.from({ length: TRIES }, () => invent(day)).map((o) => ({ o, score: shared(o) })).sort((a, b) => a.score - b.score)[0].o);
+    }
+    return all;
+  };
+
+  // src/shared/handoff.ts
+  var keyOf = (name) => `wear:${name}`;
+  var handOver = (name, outfit) => {
+    sessionStorage.setItem(keyOf(name), JSON.stringify(outfit));
+    return `?wear=${name}`;
+  };
+  var DRESSED = "dressed";
+
+  // src/weather/main.ts
+  var $ = (id) => document.getElementById(id);
+  var PLACE_KEY = "place";
+  var POSES = ["pockets", "crossed", "hips", "cuff", ""];
+  var HOURS = 8;
+  var temp = $("temp");
+  var city = $("city");
+  var men = $("men");
+  var fahrenheit = /-US\b/.test(navigator.language);
+  var degrees = (f) => `${Math.round(fahrenheit ? f : (f - 32) / 1.8)}°`;
+  var getJson = async (url) => {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`${r.status} from ${new URL(url).host}`);
+    return r.json();
+  };
+  var find = async (name, timezone) => {
+    const all = (await getJson(`https://geocoding-api.open-meteo.com/v1/search?count=10&name=${encodeURIComponent(name)}`)).results ?? [];
+    return all.find((p) => p.timezone === timezone) ?? all[0];
+  };
+  var starter = new IntersectionObserver((seen) => {
+    for (const { target, isIntersecting } of seen) if (isIntersecting) {
+      const f = target;
+      f.src = f.dataset.src;
+      starter.unobserve(f);
+    }
+  }, { root: men, rootMargin: "0px 60%" });
+  var busy = (on) => men.setAttribute("aria-busy", String(on));
+  var reveal = () => {
+    const { left, right } = men.getBoundingClientRect();
+    if ([...men.children].every((a) => {
+      const at = a.getBoundingClientRect();
+      return a.classList.contains("dressed") || at.right <= left || at.left >= right;
+    })) busy(false);
+  };
+  addEventListener("message", (e) => {
+    if (e.origin !== location.origin || e.data !== DRESSED) return;
+    [...men.querySelectorAll("iframe")].find((f) => f.contentWindow === e.source)?.parentElement.classList.add("dressed");
+    reveal();
+  });
+  var LONGEST_WAIT_MS = 2e4;
+  var asked = 0;
+  var show = async (place) => {
+    const turn = ++asked, NEARBY = 1;
+    city.value = place.name;
+    temp.textContent = "";
+    men.replaceChildren();
+    busy(true);
+    const { current, hourly } = await getJson(`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude.toFixed(NEARBY)}&longitude=${place.longitude.toFixed(NEARBY)}&current=temperature_2m&hourly=apparent_temperature,precipitation_probability,precipitation,snowfall,cloud_cover,is_day&temperature_unit=fahrenheit&forecast_hours=${HOURS}&timezone=auto`);
+    if (turn !== asked) return;
+    temp.textContent = degrees(current.temperature_2m);
+    men.replaceChildren(...several(POSES.length, dayFrom(hourly, /* @__PURE__ */ new Date(), place.latitude)).map((o, i) => {
+      const query = handOver(String(i), { wear: stateOf(o), pose: POSES[i] }), link = document.createElement("a"), frame = document.createElement("iframe"), grip = document.createElement("span");
+      link.href = `./${query}`;
+      link.setAttribute("aria-label", `Outfit ${i + 1}`);
+      frame.dataset.src = `mini.html${query}`;
+      frame.tabIndex = -1;
+      frame.title = `Outfit ${i + 1}`;
+      frame.inert = true;
+      link.draggable = false;
+      link.append(frame, grip);
+      starter.observe(frame);
+      return link;
+    }));
+    setTimeout(() => {
+      if (turn === asked) {
+        busy(false);
+        for (const a of men.children) a.classList.add("dressed");
+      }
+    }, LONGEST_WAIT_MS);
+  };
+  var TAP_WOBBLE = 6;
+  var KEY_DRAG = 27;
+  var drag = null;
+  var turned = false;
+  var turnBy = (frame, dragged) => frame.contentWindow?.postMessage({ dragged }, location.origin);
+  var manAt = (e) => e.target.closest("a")?.querySelector("iframe");
+  men.addEventListener("pointerdown", (e) => {
+    turned = false;
+    const frame = manAt(e);
+    if (!frame || e.button || drag || !e.target.matches("span")) return;
+    drag = { frame, id: e.pointerId, from: e.clientX, x: e.clientX };
+  });
+  men.addEventListener("pointermove", (e) => {
+    if (e.pointerId !== drag?.id) return;
+    if (!turned && Math.abs(e.clientX - drag.from) > TAP_WOBBLE) {
+      turned = true;
+      e.target.setPointerCapture(e.pointerId);
+    }
+    if (turned) {
+      turnBy(drag.frame, e.clientX - drag.x);
+      drag.x = e.clientX;
+    }
+  });
+  for (const t of ["pointerup", "pointercancel"]) addEventListener(t, (e) => {
+    if (e.pointerId === drag?.id) drag = null;
+  });
+  men.addEventListener("click", (e) => {
+    if (turned) e.preventDefault();
+    turned = false;
+  });
+  men.addEventListener("keydown", (e) => {
+    const way = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0, frame = manAt(e);
+    if (way && frame) {
+      turnBy(frame, way * KEY_DRAG);
+      e.preventDefault();
+    }
+  });
+  var keep = (place) => {
+    localStorage.setItem(PLACE_KEY, JSON.stringify(place));
+    return show(place);
+  };
+  var trying = (work) => work.catch((e) => {
+    console.error(e);
+    temp.textContent = "–";
+    busy(false);
+  });
+  $("where").addEventListener("submit", (e) => {
+    e.preventDefault();
+    city.blur();
+    if (!city.value.trim()) return;
+    trying(find(city.value.trim()).then((p) => {
+      if (p) return keep(p);
+      city.setCustomValidity("Not found");
+      city.reportValidity();
+    }));
+  });
+  city.addEventListener("input", () => city.setCustomValidity(""));
+  city.addEventListener("focus", () => city.select());
+  $("here").addEventListener("click", () => navigator.geolocation.getCurrentPosition(({ coords }) => {
+    trying(keep({ name: "Here", latitude: coords.latitude, longitude: coords.longitude }));
+  }, (e) => console.error(e)));
+  var guess = () => {
+    const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
+    return find(timeZone.split("/").pop().replaceAll("_", " "), timeZone);
+  };
+  var saved = localStorage.getItem(PLACE_KEY);
+  trying(saved ? show(JSON.parse(saved)) : guess().then((p) => {
+    if (p) return show(p);
+    busy(false);
+    city.focus();
+  }));
+})();
+
+</script>
+</body>
+</html>

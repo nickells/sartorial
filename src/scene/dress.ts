@@ -1,10 +1,10 @@
 // Dressing: fits every layer over the one beneath it.
 import { DETAIL, PS2 } from '../shared/version.ts';
 import { along, clamp, lerp, smooth } from '../shared/math.ts';
-import { BOMBER_HEM_Y, CARDIGAN_HEM_Y, CHORE_HEM_Y, COAT_HEM_Y, CROP_HEM_Y, CROTCH_Y, DUSTER_HEM_Y, FISHERMAN_HEM_Y, FISHING_HEM_Y, HIP_X, HIP_Y, LONG_HEM_Y, PELVIS_Y, RAIN_HEM_Y, REGULAR_HEM_Y, SHOULDER_X, SPINE_Y, SUIT_VEST_HEM_Y, TRUCKER_HEM_Y, VEST_HEM_Y, WRIST_Y } from '../shared/body.ts';
+import { BOMBER_HEM_Y, CARDIGAN_HEM_Y, CHORE_HEM_Y, COAT_HEM_Y, CROP_HEM_Y, CROTCH_Y, DUSTER_HEM_Y, FISHERMAN_HEM_Y, FISHING_HEM_Y, HIP_X, HIP_Y, LONG_HEM_Y, PARKA_HEM_Y, PELVIS_Y, RAIN_HEM_Y, REGULAR_HEM_Y, SHOULDER_X, SPINE_Y, SUIT_VEST_HEM_Y, TRUCKER_HEM_Y, VEST_HEM_Y, WRIST_Y } from '../shared/body.ts';
 import { type FitId } from '../wardrobe/types.ts';
 import { STYLES } from '../wardrobe/items.ts';
-import { ALL_BUT_ONE, campCollar, colorOf, creased, fitOf, FITS, HIGH_COLLARS, inPullover, isShut, materialOf, S, shirtsSeen, sleevesOf, topOf, topSnapUndone, turtleneckEnd, vestInside, wrapOf } from '../wardrobe/state.ts';
+import { ALL_BUT_ONE, campCollar, colorOf, creased, fitOf, FITS, HIGH_COLLARS, HOODED, inPullover, isShut, materialOf, S, shirtsSeen, sleevesOf, topOf, topSnapUndone, turtleneckEnd, vestInside, wrapOf } from '../wardrobe/state.ts';
 import { BODY_HALF_DEPTH, BODY_HALF_WIDTH, fit, isBoot, LEG_RADIUS } from '../wardrobe/fit.ts';
 import { beltOn } from '../page/controls.ts';
 import { J, root, V, type Vec } from './stage.ts';
@@ -17,7 +17,7 @@ import { bandMat, legMats, paintFades, showFades } from './pants/fades.ts';
 import { type AnyMesh, makePiece, type Piece } from './cloth/garment.ts';
 import { band, bareLegs, ghosts, instepMat, layDrawstring, pants, pantsLeg, pantsPiece, sockMat, socks, torso } from './pants/pants.ts';
 import { BACK, COAT_SHEET, DUSTER_SHEET, FRONT, TURN } from './art/brushes.ts';
-import { BLAZER_HEM_Y, blazerOpen, blazerShut, BOMBER_END_Y, bomberGap, BUTTON_ANGLE, buttonedGap, choreGap, coatGap, FIRST_BUTTON_Y, FISHING_POCKETS, fishingGap, INNER_OPEN, INNER_V_BOTTOM, knitFront, knitGap, LAPEL_LOW_Y, NECK_HALF, NECK_JOIN_Y, QUILTED_TOP, quiltedGap, quiltedTop, RALPH_BUTTON, SHIRT_BUTTON_GAP, SHIRT_COLLAR_GAP, shirtGap, SNAP_GAP, TRUCKER_CUFF_Y, undoneTo, undoneWide, V_BOTTOM, VEST_V_BOTTOM, vestGap, zippedGap, WOOL_CUFF_Y, WOOL_HEM_Y } from './art/fronts.ts';
+import { BLAZER_HEM_Y, blazerOpen, blazerShut, BOMBER_END_Y, bomberGap, BUTTON_ANGLE, buttonedGap, choreGap, coatGap, FIRST_BUTTON_Y, FISHING_POCKETS, fishingGap, INNER_OPEN, INNER_V_BOTTOM, knitFront, knitGap, LAPEL_LOW_Y, NECK_HALF, NECK_JOIN_Y, PARKA_POCKET, QUILTED_TOP, quiltedGap, quiltedTop, RALPH_BUTTON, SHIRT_BUTTON_GAP, SHIRT_COLLAR_GAP, shirtGap, SNAP_GAP, STORM_FLAP, TRUCKER_CUFF_Y, undoneTo, undoneWide, V_BOTTOM, VEST_V_BOTTOM, vestGap, zippedGap, WOOL_CUFF_Y, WOOL_HEM_Y } from './art/fronts.ts';
 import { CUFFED_SLEEVE_Y, FIELD_WAIST_Y, insideTank, padding, plump, QUILT, ROLL_HIGH, SHELL_SHUT, SHIRT_COLLAR_INCHES, SHORT_SLEEVE_Y, TEE_CUFF_Y } from './art/patterns.ts';
 import { armPiece, type ArmPlan, bodyFolds, bodyPiece, COLLAR_BASE_Y, ridge, type Room, SCARF_NUDGE, SCARF_NUDGE_OVER, SCARF_ROOM, setShoulderSlope, setSlack, type Size, SLUNG, WRAPPED_OVER } from './tops/shapes.ts';
 import { fringe, fringeMat, layTie, tie, type TopItem, tops } from './tops/tops.ts';
@@ -29,7 +29,7 @@ import { besideTote, CASE, COAT_AIR, HELD, LEG_AIR, setBesideTote, setCollarUnde
 import { type Front } from './extras/chain.ts';
 import { strapWatch } from './extras/watches.ts';
 import { dressExtras } from './extras/extras.ts';
-import { SHAFT_HIGH, SHAFT_LOW, SHAFT_TOP, shaftLeather, shafts } from './shoes/leather.ts';
+import { noise, SHAFT_HIGH, SHAFT_LOW, SHAFT_TOP, shaftLeather, shafts } from './shoes/leather.ts';
 import { BOOT_LIFT, cuffs, hasLugs, shoes } from './shoes/shoes.ts';
 import { ageAll } from './aging.ts';
 import { applyLook, setFrame } from './view.ts';
@@ -41,7 +41,9 @@ export let pocketAt: { wrist: Vec; mouth: Vec; into: Vec; out: Vec }[] = [];
 /** How far his chest and his back stick out in what he has on, and how thick his sleeves are, in inches. */
 export let chestOut = 5, backOut = 5, sleeveThick = 2;
 /** Where each garment's pockets open: how far round from the middle of the front, in radians, the height, and how far the fingers turn in towards the middle. */
-const POCKETS: Record<string, [number, number, number]> = { hoodie: [0.52, 44, 0.9], blazer: [1, 40.4, 0], chore: [1, 40, 0], barn: [0.92, 45, 0.45], field: [1, 40.6, 0], rain: [1.05, 42, 0.2], bomber: [0.92, 43.4, 0.45], leather: [0.92, 45.4, 0], shearling: [0.94, 43.8, 0.45], shell: [0.94, 43.4, 0.45], fleece: [0.94, 43.4, 0.45], puffer: [0.94, 43.4, 0.45], overcoat: [1.18, 38, 0], duster: [1.22, 40, 0] };
+/** How thick each jacket's and coat's hem and cuffs look, in inches. Thin cloth, such as a rain shell's, has none. */
+const THICK_ENDS: Record<string, number> = { shearling: 0.55, puffer: 0.5, parka: 0.5, fleece: 0.45, overcoat: 0.4, barn: 0.32, leather: 0.28, bomber: 0.28, trucker: 0.26, chore: 0.24, field: 0.24, blazer: 0.22 };
+const POCKETS: Record<string, [number, number, number]> = { hoodie: [0.52, 44, 0.9], blazer: [1, 40.4, 0], chore: [1, 40, 0], barn: [0.92, 45, 0.45], field: [1, 40.6, 0], rain: [1.05, 42, 0.2], bomber: [0.92, 43.4, 0.45], leather: [0.92, 45.4, 0], shearling: [0.94, 43.8, 0.45], shell: [0.94, 43.4, 0.45], fleece: [0.94, 43.4, 0.45], puffer: [0.94, 43.4, 0.45], parka: [0.94, 43.4, 0.45], overcoat: [1.18, 38, 0], duster: [1.22, 40, 0] };
 const findPockets = (f: ReturnType<typeof fit>, outside: Size, hem: number) => {
   const top = [S.coat, S.outer, S.vest, S.mid].find(id => id !== 'none') ?? 'none', LOW_HEM = 35, HIP_POCKET = 1.12;
   // His own pants pockets, if the clothes above have none. The wrist goes in below the hem of a jacket or sweater that would be in the way
@@ -371,7 +373,7 @@ export const dress = () => {
   const RIDES_UP = 0.12; setCollarUnderStrap(camp && !jacketOn && !coatOn && !scarfOn && underCollar.length ? RIDES_UP + Math.max(...underCollar.map(l => l.padded ?? 0)) : 0);
   if (camp) tailor(campCut, oxfordSize, shirtFront!, campNeck, jacketOn || coatOn || scarfOn, campLapels, shirtCollar, collarSheets.oxford, [1 / SHIRT_COLLAR_INCHES[0], 1 / SHIRT_COLLAR_INCHES[1]], scarfOn ? [] : underCollar);
   else if (oxford) {
-    const underRib = S.outer === 'bomber' || S.outer === 'shell' || S.outer === 'fleece' || S.outer === 'puffer' || (S.outer === 'rain' && isShut('rain')); // a collar that stands up goes round the outside of the shirt's
+    const underRib = S.outer === 'bomber' || S.outer === 'shell' || S.outer === 'fleece' || S.outer === 'puffer' || (S.outer in HOODED && isShut(S.outer)); // a collar that stands up goes round the outside of the shirt's
     const crew = inPullover() || scarfOn; // a crew neck or a scarf holds the collar points inside
     const plan: CollarPlan = { extra: crew ? 0 : 0.1, gap: open ? SHIRT_COLLAR_GAP : tieOn ? 0.24 : undone ? 0.13 + 0.12 * Math.min(undone, 3) : 0.13, stand: 1.25, fall: crew ? 0.95 : 1.75, point: crew ? 0.2 : 1.35, spread: crew ? 0.3 : underRib ? 0.12 : covered ? 0.55 : 1, on: crew ? undefined : oxfordSize, flat: jacketOn || coatOn, close: jacketOn || coatOn, over: crew ? undefined : underCollar }; if (shirtFront && !tieOn && !crew) Object.assign(plan, sewnOn(oxfordSize, shirtFront, plan.extra)); shirtCollarPlan = plan; swap(shirtCollar, collar(plan));
     collarButtons.forEach((b, n) => { const q = collarPoint(plan, 6.6, n ? 0.985 : 0.015); b.position.set(q.x * 1.02, q.y - SPINE_Y, q.z + 0.06); });
@@ -384,7 +386,7 @@ export const dress = () => {
   /** Three turns of cloth stacked from the shoulders to the chin. Each fills the space between his neck and its own outer edge, so none stands away from him. */
   const layBundle = () => {
     const under = outside, held = jacketOn || coatOn || S.mid === 'hoodie', TURN_ROWS = 120, TURN_COLS = 36, NECK = 2.15, NECKLINE = COLLAR_BASE_Y + 0.5, LOOSE_OVER = 0.45, SPILL = 2, CLEAR = 0.08, MOST_PUSH = 0.35, DEEPEST = 0.29 /* the most a fold stands out */;
-    const TALL_COLLAR = 61.1, WOOL_COLLAR = 60.6, FOLDED_COLLAR = 60.1, tall = S.mid === 'hoodie' || S.outer === 'rain' || (S.outer in HIGH_COLLARS && S.outer !== 'shearling'), collarTop = tall ? TALL_COLLAR : S.outer === 'shearling' ? WOOL_COLLAR : FOLDED_COLLAR; // where the tops of the collars that could hold it are
+    const TALL_COLLAR = 61.1, WOOL_COLLAR = 60.6, FOLDED_COLLAR = 60.1, tall = S.mid === 'hoodie' || S.outer in HOODED || S.coat in HOODED || (S.outer in HIGH_COLLARS && S.outer !== 'shearling'), collarTop = tall ? TALL_COLLAR : S.outer === 'shearling' ? WOOL_COLLAR : FOLDED_COLLAR; // where the tops of the collars that could hold it are
     /** The furthest out cloth can go: inside a collar up to its top edge, then free to spill over it. */
     const most = (a: number, y: number) => held ? 2.35 + roomAt(neckRoom + SCARF_ROOM, a) - CLEAR + SPILL * smooth(collarTop, collarTop + LOOSE_OVER, y) : Infinity;
     // From the bottom up, in inches: height of the middle, half height, how far out it reaches, how much it dips at the throat, and how far and which way it slants
@@ -449,65 +451,79 @@ export const dress = () => {
     const t = LEG_FOLLOW * (1 - smooth(CROTCH_Y - 3, PELVIS_Y, y)), left = smooth(-3, 3, x); return [['pelvis', 1 - t], ['thigh0', t * left], ['thigh1', t * (1 - left)]];
   };
   const FOLDED = 0.4; let foldRoom = 0; // a coat's collar stands this much further out to clear a jacket collar folded over inside it
-  // Jacket, open or done up
-  const jacket = S.outer; outerCollar.visible = jacket !== 'none'; for (const { mesh } of [...jacketLapels, ...coatLapels]) mesh.visible = false;
-  if (jacket !== 'none') {
-    const rainOn = jacket === 'rain', puffy = jacket === 'puffer', straight = jacket === 'chore' || jacket === 'barn' || jacket === 'field' || jacket === 'blazer' || rainOn, tailoredOn = jacket === 'blazer', funnel = jacket === 'shell' || jacket === 'fleece' || rainOn || puffy, woolly = jacket === 'shearling', leatherOn = jacket === 'leather' || woolly, denimOn = jacket === 'trucker', end = rainOn ? RAIN_HEM_Y : tailoredOn ? BLAZER_HEM_Y : straight ? CHORE_HEM_Y : denimOn ? TRUCKER_HEM_Y : BOMBER_END_Y, base = layerOver(outside, outsideHem, puffy || woolly ? 0.85 : straight || denimOn ? 0.55 : 0.7, tailoredOn ? 0.6 : straight ? 1 : denimOn ? 0.5 : 0.9, jacket), arm = sleeveRoom + sleeveAir(puffy || woolly ? 0.75 : straight || denimOn ? 0.5 : 0.6, coatOn) + armFit(jacket); drop += roomyArm(jacket); const dropNow = drop;
-    const RIM = 0.55, WOOL_THICK = 0.36, woolEnd = (y: number, top: number) => { const ROUND = 0.9; return WOOL_THICK * Math.sqrt(1 - clamp((y - top + ROUND) / ROUND) ** 2); }; // a shearling's hem and cuffs turn back, wool side out, instead of pulling in
+  outerCollar.visible = false; for (const { mesh } of [...jacketLapels, ...coatLapels]) mesh.visible = false;
+  /** A jacket, open or done up. A parka is cut the same way, though it goes on over one. */
+  const putOnJacket = (jacket: Exclude<typeof S.outer, 'none'> | 'parka') => {
+    const hidden = jacket !== 'parka' && coatOn, rainOn = jacket === 'rain', parkaOn = jacket === 'parka', ownHood = jacket in HOODED, puffy = jacket === 'puffer' || parkaOn, straight = jacket === 'chore' || jacket === 'barn' || jacket === 'field' || jacket === 'blazer' || rainOn, tailoredOn = jacket === 'blazer', funnel = jacket === 'shell' || jacket === 'fleece' || rainOn || puffy, woolly = jacket === 'shearling', leatherOn = jacket === 'leather' || woolly, denimOn = jacket === 'trucker', hangs = straight || parkaOn /* falls past the hips without pulling in */, end = rainOn ? RAIN_HEM_Y : parkaOn ? PARKA_HEM_Y : tailoredOn ? BLAZER_HEM_Y : straight ? CHORE_HEM_Y : denimOn ? TRUCKER_HEM_Y : BOMBER_END_Y, base = layerOver(outside, outsideHem, puffy || woolly ? 0.85 : straight || denimOn ? 0.55 : 0.7, tailoredOn ? 0.6 : hangs ? 1 : denimOn ? 0.5 : 0.9, jacket), arm = sleeveRoom + sleeveAir(puffy || woolly ? 0.75 : straight || denimOn ? 0.5 : 0.6, hidden) + armFit(jacket); drop += roomyArm(jacket); const dropNow = drop;
+    const WOOL_THICK = 0.36, woolEnd = (y: number, top: number) => { const ROUND = 0.9; return WOOL_THICK * Math.sqrt(1 - clamp((y - top + ROUND) / ROUND) ** 2); }; // a shearling's hem and cuffs turn back, wool side out, instead of pulling in
     // Bombers balloon out above a snug ribbed hem
     const inside = outside, innerHem = outsideHem, CINCH_ROOM = 0.55; // the drawcord pulls in only as far as the layer underneath allows
-    const puff = (denimOn ? 0.12 : puffy ? 0 : leatherOn ? 0.35 : 0.7) * puffOf(jacket), shape: Size = overBoxy(jacket) ? base : jacket === 'field' || tailoredOn ? y => { const b = base(y), pull = tailoredOn ? 0.5 * Math.exp(-(((y - LAPEL_LOW_Y) / 3.4) ** 2)) : 0.45 * Math.exp(-(((y - FIELD_WAIST_Y) / 1.6) ** 2)), u = y >= innerHem || tailoredOn ? inside(Math.max(y, innerHem)) : null; return { rx: Math.max(b.rx - pull, u ? Math.min(b.rx, u.rx + CINCH_ROOM) : 0), rz: Math.max(b.rz - pull, u ? Math.min(b.rz, u.rz + CINCH_ROOM) : 0) }; } : straight ? base : y => { const b = base(y), d = puff * Math.exp(-(((y - BOMBER_HEM_Y - 2.4) / 2.2) ** 2)) + (woolly ? woolEnd(y, WOOL_HEM_Y) : -0.15 * (1 - smooth(BOMBER_HEM_Y, BOMBER_HEM_Y + 1, y))); return { rx: b.rx + d, rz: b.rz + d }; };
+    const puff = (denimOn ? 0.12 : puffy ? 0 : leatherOn ? 0.35 : 0.7) * puffOf(jacket), shape: Size = overBoxy(jacket) ? base : jacket === 'field' || tailoredOn ? y => { const b = base(y), pull = tailoredOn ? 0.5 * Math.exp(-(((y - LAPEL_LOW_Y) / 3.4) ** 2)) : 0.45 * Math.exp(-(((y - FIELD_WAIST_Y) / 1.6) ** 2)), u = y >= innerHem || tailoredOn ? inside(Math.max(y, innerHem)) : null; return { rx: Math.max(b.rx - pull, u ? Math.min(b.rx, u.rx + CINCH_ROOM) : 0), rz: Math.max(b.rz - pull, u ? Math.min(b.rz, u.rz + CINCH_ROOM) : 0) }; } : hangs ? base : y => { const b = base(y), d = puff * Math.exp(-(((y - BOMBER_HEM_Y - 2.4) / 2.2) ** 2)) + (woolly ? woolEnd(y, WOOL_HEM_Y) : -0.15 * (1 - smooth(BOMBER_HEM_Y, BOMBER_HEM_Y + 1, y))); return { rx: b.rx + d, rz: b.rz + d }; };
     const neck = Math.max(2.4 + neckRoom - (S.shirt === 'none' && S.mid === 'none' && !scarfOn ? 0.4 : 0), inside(59).rx + 0.2), neckDepth = Math.max(2.4 + roomAt(neckRoom, FRONT), inside(59).rz + 0.2), EVEN = [-3, -2, -1, 0, 1, 2, 3], evened: Size = y => { let rx = 0, rz = 0; for (const d of EVEN) { const at = shape(y + d); rx += at.rx / EVEN.length; rz += at.rz / EVEN.length; } return { rx, rz }; }, // a blazer is pressed smooth, so it never shows where the shirt is tucked in
       size = settled(tailoredOn ? necked(y => { if (y > 52) return shape(y); const even = evened(y), own = shape(y), t = smooth(49, 52, y); return { rx: lerp(even.rx, own.rx, t), rz: lerp(even.rz, own.rz, t) }; }, neck, neckDepth, inside) : shape);
     const SCARF_PARTS = 0.17; // an open blazer parts further for a scarf's ends
-    const DOWN = 0.62, quilt = (y: number) => DOWN * plump(y) * (1 - smooth(55, 58, y)), bodySize: Size = puffy ? y => { const b = size(y), d = quilt(y); return { rx: b.rx + d, rz: b.rz + d }; } : size;
-    const drawnOpen = straight ? choreGap : bomberGap; // where the artwork has the open front's edges
+    const DOWN = parkaOn ? 1.05 : 0.62, HEM_ROUND = 2.5, quilt = (y: number) => DOWN * (parkaOn ? smooth(end - 1, end + HEM_ROUND, y) : plump(y)) * (1 - smooth(55, 58, y)), bodySize: Size = puffy ? y => { const b = size(y), d = quilt(y); return { rx: b.rx + d, rz: b.rz + d }; } : size;
+    const padded: Size = y => { const b = size(y), d = DOWN * (1 - smooth(55, 58, y)); return { rx: b.rx + d, rz: b.rz + d }; }; // out to where the down is fullest
+    const drawnOpen = hangs ? choreGap : bomberGap; // where the artwork has the open front's edges
     const shut = isShut(jacket), zips = leatherOn || jacket === 'bomber' || funnel, gap = tailoredOn ? foldLine(TAILORED.blazer, size, neck, shut ? blazerShut : y => blazerOpen(y) + (scarfOn ? SCARF_PARTS : 0)) : shut ? (funnel ? () => SHELL_SHUT : zips ? zippedGap : buttonedGap) : hung(bodySize, end, NECK_JOIN_Y, drawnOpen), buttonAt = (y: number) => FRONT + (shut ? 0.005 : gap(y) + BUTTON_ANGLE);
+    /** The parka's pockets and storm flap stand out from it, and its down fills it in big soft lumps, with no stitching to hold it flat. */
+    const panels = (a: number, y: number) => {
+      const away = Math.atan2(Math.cos(a), Math.sin(a)), off = Math.abs(away), SOFT = 0.05, { from, to, low, top } = PARKA_POCKET, PROUD = 0.22, LUMPS = 0.85, WIDE = 2.4 /* lumps from front to back */, TALL = 0.36 /* and per inch up */;
+      const pocket = Math.sin(a) > 0 ? smooth(from - SOFT, from + SOFT, off) * (1 - smooth(to - SOFT, to + SOFT, off)) * smooth(low - 0.3, low + 0.3, y) * (1 - smooth(top, top + 0.6, y)) : 0;
+      const past = off - Math.max(0, gap(y)), flap = away < 0 ? 1 - smooth(STORM_FLAP - SOFT, STORM_FLAP + SOFT, past) : 0;
+      const raised = Math.max(pocket, flap * smooth(end, end + 1, y) * (1 - smooth(55, 58, y)));
+      return raised * PROUD + LUMPS * (1 - 0.6 * raised) * (noise(Math.cos(a) * WIDE, y * TALL, Math.sin(a) * WIDE) - 0.5) * smooth(end, end + HEM_ROUND, y) * (1 - smooth(53, 57, y));
+    };
     overChain.push({ size, gap });
     wear(jacket, () => {
       const buttons: number[][] = []; if (tailoredOn) buttons.push([buttonAt(LAPEL_LOW_Y - 1), LAPEL_LOW_Y - 1], [buttonAt(LAPEL_LOW_Y - 4.6) + (shut ? gap(LAPEL_LOW_Y - 4.6) + 0.03 : 0), LAPEL_LOW_Y - 4.6]); else if (straight && !rainOn) for (let y = 35.5; y < 56; y += 4.6) buttons.push([buttonAt(y), y]);
+      if (parkaOn) for (let y = 30; y < 57; y += 4.6) buttons.push([FRONT + Math.max(0, gap(y)) + STORM_FLAP / 2 + 0.04, y]);
       if (denimOn) for (let y = TRUCKER_HEM_Y + 0.8; y < 56; y += 2.9) buttons.push([buttonAt(y), y]);
-      const stiff = rainOn ? 0.12 : puffy ? 0.3 : straight || denimOn ? 0.2 : leatherOn ? 0.24 : 0.07, depth = coatOn ? UNDER : undefined, room = coatOn ? under : tailoredOn ? { reach: 0.4, inward: 0.25, outward: 0.35 } : puffy ? { reach: 0.32, inward: 0.15, outward: 0.35 } : { reach: straight || denimOn ? 0.6 : leatherOn ? 0.55 : 0.8, inward: 0.3, outward: 0.9 };
-      const folds = bodyFolds(tailoredOn ? { fan: 0.12, drape: 0.1, crumple: 0.05, gather: 0, gatherY: 0 } : straight ? { fan: 0.22, drape: 0.2, crumple: 0.12, gather: 0, gatherY: 0 } : denimOn ? { fan: 0.2, drape: 0.06, crumple: 0.12, gather: 0, gatherY: 0 } : puffy ? { fan: 0.12, drape: 0.05, crumple: 0.14, gather: 0, gatherY: 0 } : leatherOn ? { fan: 0.24, drape: 0.08, crumple: 0.2, gather: 0.05, gatherY: BOMBER_HEM_Y + 1 } : { fan: 0.26, drape: 0.1, crumple: 0.26, gather: 0.12, gatherY: BOMBER_HEM_Y + 1.2 });
+      const stiff = rainOn ? 0.12 : puffy ? 0.3 : straight || denimOn ? 0.2 : leatherOn ? 0.24 : 0.07, depth = hidden ? UNDER : undefined, room = hidden ? under : tailoredOn ? { reach: 0.4, inward: 0.25, outward: 0.35 } : puffy ? { reach: 0.32, inward: 0.15, outward: 0.35 } : { reach: straight || denimOn ? 0.6 : leatherOn ? 0.55 : 0.8, inward: 0.3, outward: 0.9 };
+      const folds = bodyFolds(tailoredOn ? { fan: 0.12, drape: 0.1, crumple: 0.05, gather: 0, gatherY: 0 } : straight ? { fan: 0.22, drape: 0.2, crumple: 0.12, gather: 0, gatherY: 0 } : denimOn ? { fan: 0.2, drape: 0.06, crumple: 0.12, gather: 0, gatherY: 0 } : parkaOn ? { fan: 0.24, drape: 0.08, crumple: 0.2, gather: 0, gatherY: 0 } : puffy ? { fan: 0.12, drape: 0.05, crumple: 0.14, gather: 0, gatherY: 0 } : leatherOn ? { fan: 0.24, drape: 0.08, crumple: 0.2, gather: 0.05, gatherY: BOMBER_HEM_Y + 1 } : { fan: 0.26, drape: 0.1, crumple: 0.26, gather: 0.12, gatherY: BOMBER_HEM_Y + 1.2 });
       const sleeve: ArmPlan = straight ? { drop: dropNow, end: 36, extra: arm, cuff: 1.2, folds: { elbow: 0.32, stack: 0.18, roll: 0.08, hang: 0.16 }, room, stiff, depth }
         : denimOn ? { drop: dropNow, end: 35.8, extra: arm, cuff: 2.1, folds: { elbow: 0.34, stack: 0.2, roll: 0.1, hang: 0.14 }, shape: y => -(0.25 + roomyArm(jacket)) * (1 - smooth(TRUCKER_CUFF_Y - 0.4, TRUCKER_CUFF_Y + 0.5, y)), room, stiff, depth }
+        : parkaOn ? { drop: dropNow, end: 35.6, extra: arm, cuff: 0.9, folds: { elbow: 0.42, stack: 0.3, roll: 0.22, hang: 0.16 }, shape: y => 0.8 * smooth(36.4, 39.5, y) * (1 - smooth(51, 54.5, y)), room, stiff, depth }
         : puffy ? { drop: dropNow, end: 35.8, extra: arm, cuff: 0.8, folds: { elbow: 0.2, stack: 0.05, roll: 0.05, hang: 0.08 }, shape: y => 0.5 * plump(y) * smooth(36, 38, y) * (1 - smooth(52, 54.5, y)) - 0.35 * (1 - smooth(36, 37.4, y)), room, stiff, depth }
-        : { drop: dropNow, end: 35.6, extra: arm, cuff: 2.4, folds: leatherOn ? { elbow: 0.36, stack: 0.28, roll: 0.14, hang: 0.16 } : { elbow: 0.34, stack: 0.3, roll: 0.3, hang: 0.18 }, shape: y => (woolly ? woolEnd(y, WOOL_CUFF_Y) : -(0.4 + Math.max(0, arm - sleeveRoom - 0.6)) * (1 - smooth(37.9, 38.8, y))) + (leatherOn ? 0.1 : 0.3) * smooth(38, 40.5, y) * (1 - smooth(50, 55, y)), room, stiff, depth, rim: woolly ? RIM : 0 };
+        : { drop: dropNow, end: 35.6, extra: arm, cuff: 2.4, folds: leatherOn ? { elbow: 0.36, stack: 0.28, roll: 0.14, hang: 0.16 } : { elbow: 0.34, stack: 0.3, roll: 0.3, hang: 0.18 }, shape: y => (woolly ? woolEnd(y, WOOL_CUFF_Y) : -(0.4 + Math.max(0, arm - sleeveRoom - 0.6)) * (1 - smooth(37.9, 38.8, y))) + (leatherOn ? 0.1 : 0.3) * smooth(38, 40.5, y) * (1 - smooth(50, 55, y)), room, stiff, depth }; sleeve.rim = THICK_ENDS[jacket];
       const ROUNDED = 2.4, CORNER_WIDE = 0.34, hem = (a: number) => tailoredOn ? end + ROUNDED * (1 - Math.min(1, Math.max(0, Math.abs(Math.atan2(Math.cos(a), Math.sin(a))) - gap(end)) / CORNER_WIDE)) ** 2.4 : end;
-      return [bodyPiece({ size: bodySize, hem, weights: straight ? withLegs : undefined, folds: (a, y) => folds(a, y) * (straight ? 1 : smooth(BOMBER_HEM_Y, BOMBER_HEM_Y + 0.8, y)), gap, drawnGap: shut || tailoredOn ? undefined : drawnOpen, shut, faced: tailoredOn, swing: shut || tailoredOn ? 0 : coatOn ? 0.1 : 0.5, stiff, depth, shade: straight ? 0.5 : 0.35, room, still: straight ? undefined : y => lerp(0.15, 1, smooth(BOMBER_HEM_Y, BOMBER_HEM_Y + 1.5, y)), buttons, buttonSize: 0.36, lift: 0.06, rim: woolly ? RIM : 0 }), armPiece(sleeve, 0), armPiece(sleeve, 1)];
+      return [bodyPiece({ size: bodySize, hem, weights: hangs ? withLegs : undefined, folds: (a, y) => (parkaOn ? panels(a, y) / (depth ?? (fitOf(jacket) === 'boxy' ? BOXY_SLACK : 1)) /* full size, however loosely the cloth folds */ : 0) + folds(a, y) * (hangs ? 1 : smooth(BOMBER_HEM_Y, BOMBER_HEM_Y + 0.8, y)), sheet: parkaOn ? COAT_SHEET : undefined, gap, drawnGap: shut || tailoredOn ? undefined : drawnOpen, shut, faced: tailoredOn, swing: shut || tailoredOn ? 0 : hidden ? 0.1 : 0.5, stiff, depth, shade: straight ? 0.5 : 0.35, room, still: hangs ? undefined : y => lerp(0.15, 1, smooth(BOMBER_HEM_Y, BOMBER_HEM_Y + 1.5, y)), buttons, buttonSize: 0.36, lift: 0.06, rim: THICK_ENDS[jacket] }), armPiece(sleeve, 0), armPiece(sleeve, 1)];
     });
+    if (parkaOn) { outside = padded; outsideHem = end; sleeveRoom = arm + 0.8; neckRoom += 0.7 + foldRoom; return; } // its hood is its only collar
     // The bomber has a short standing ribbed collar; the other two fold over.
-    const underHood = S.mid === 'hoodie' && !rainOn, NECK_STAND = underHood ? (puffy ? 1.5 : 1.1) : puffy ? 2.6 : funnel ? 2.3 : scarfOver ? 0.8 : 1.5, NECK_ROWS = puffy ? 20 : 8; // the shell zips up into a funnel neck, but a hood pulled out over it presses it down
+    const underHood = S.mid === 'hoodie' && !ownHood, NECK_STAND = underHood ? (puffy ? 1.5 : 1.1) : puffy ? 2.6 : funnel ? 2.3 : scarfOver ? 0.8 : 1.5, NECK_ROWS = puffy ? 20 : 8; // the shell zips up into a funnel neck, but a hood pulled out over it presses it down
     const OPEN_SLOPE = 0.55, PRESSED_STAND = 0.4 /* a scarf round the outside holds the collar down */, UNDER_ENDS = 0.3 /* and its points part for the scarf's ends */, OVER_SHIRT = 0.3; const upright: CollarPlan = { upright: puffy ? 'padded' : 'thin', extra: neckRoom + (oxford && !scarfOn && !inPullover() ? OVER_SHIRT : 0), gap: shut ? (funnel ? 0.012 : 0.12) : underHood && scarfOn ? SCARF_HOOD + 0.12 : 0.36, stand: NECK_STAND, fall: 0, point: 0, spread: 0, on: size };
     if (underHood && (jacket === 'bomber' || funnel)) noted(upright);
     for (const { mesh } of jacketLapels) mesh.visible = false;
-    if (tailoredOn) { noted({ extra: neckRoom, gap: 0.62, stand: 0.7, fall: 1.9, point: 0.9, spread: 1, on: size }); tailor(TAILORED.blazer, size, gap, neck, coatOn, jacketLapels, outerCollar, collarSheets.blazer);
-      if (camp && !coatOn && !scarfOn) { // a camp collar folds out over the blazer's
+    if (tailoredOn) { noted({ extra: neckRoom, gap: 0.62, stand: 0.7, fall: 1.9, point: 0.9, spread: 1, on: size }); tailor(TAILORED.blazer, size, gap, neck, hidden, jacketLapels, outerCollar, collarSheets.blazer);
+      if (camp && !hidden && !scarfOn) { // a camp collar folds out over the blazer's
         tailor({ ...campCut, stand: CAMP_STAND_OVER }, oxfordSize, shirtFront!, campNeck, false, campLapels, shirtCollar, collarSheets.oxford, [1 / SHIRT_COLLAR_INCHES[0], 1 / SHIRT_COLLAR_INCHES[1]], [...underCollar, { size, gap, padded: OVER_LAPELS }]);
         setCollarUnderStrap(RIDES_UP + OVER_LAPELS);
       } }
-    else if (woolly && !coatOn) { const { outline, gap: from, shape } = woolCollar(size, gap, neckRoom, underHood); noted({ extra: neckRoom, gap: from, stand: 1, fall: 2.5, point: 1.5, spread: 0.6, on: size, outline }); swap(outerCollar, shape); }
+    else if (woolly && !hidden) { const { outline, gap: from, shape } = woolCollar(size, gap, neckRoom, underHood); noted({ extra: neckRoom, gap: from, stand: 1, fall: 2.5, point: 1.5, spread: 0.6, on: size, outline }); swap(outerCollar, shape); }
     else swap(outerCollar, jacket === 'bomber' || funnel
       ? tube(NECK_ROWS, 60, (row, turn) => collarPoint(upright, (COLLAR_STEPS * row) / NECK_ROWS, turn / TURN), false, false)
-      : collar(noted({ ...(PS2 && coatOn ? { extra: neckRoom, gap: straight ? 0.46 : 0.44, stand: 0.7, fall: 0.6, point: 0.2, spread: 0.3, on: size, flat: true } /* turned down short, so a scarf cannot push it out through the coat's collar */ : straight ? { extra: neckRoom, gap: shut ? (scarfOver ? UNDER_ENDS : 0.2) : 0.46, stand: scarfOver ? PRESSED_STAND : 0.85, fall: scarfOver ? 1.7 : 2.1, point: 1.7, spread: coatOn ? 0.2 : 0.85, on: size, flat: coatOn, close: true, slope: shut ? 0 : OPEN_SLOPE }  : { extra: neckRoom, gap: shut ? (scarfOver ? UNDER_ENDS : 0.2) : 0.44, stand: scarfOver ? PRESSED_STAND : 0.8, fall: scarfOver ? 1.6 : 1.9, point: 1.9, spread: coatOn ? 0.2 : 0.85, on: size, flat: coatOn, close: true, slope: shut ? 0 : OPEN_SLOPE }), ...(shut ? {} : sewnOn(size, gap, neckRoom)) })));
-    outerCollar.visible = !rainOn; // the rain shell's hood is its only collar
+      : collar(noted({ ...(PS2 && hidden ? { extra: neckRoom, gap: straight ? 0.46 : 0.44, stand: 0.7, fall: 0.6, point: 0.2, spread: 0.3, on: size, flat: true } /* turned down short, so a scarf cannot push it out through the coat's collar */ : straight ? { extra: neckRoom, gap: shut ? (scarfOver ? UNDER_ENDS : 0.2) : 0.46, stand: scarfOver ? PRESSED_STAND : 0.85, fall: scarfOver ? 1.7 : 2.1, point: 1.7, spread: hidden ? 0.2 : 0.85, on: size, flat: hidden, close: true, slope: shut ? 0 : OPEN_SLOPE }  : { extra: neckRoom, gap: shut ? (scarfOver ? UNDER_ENDS : 0.2) : 0.44, stand: scarfOver ? PRESSED_STAND : 0.8, fall: scarfOver ? 1.6 : 1.9, point: 1.9, spread: hidden ? 0.2 : 0.85, on: size, flat: hidden, close: true, slope: shut ? 0 : OPEN_SLOPE }), ...(shut ? {} : sewnOn(size, gap, neckRoom)) })));
+    outerCollar.visible = !ownHood; // a jacket's own hood is its only collar
     outerCollar.material = collarSheets[jacket].mat; solid.set(outerCollar, outerCollar.material);
-    outside = puffy ? y => { const b = size(y), d = DOWN * (1 - smooth(55, 58, y)); return { rx: b.rx + d, rz: b.rz + d }; } : size; outsideHem = end; sleeveRoom = arm + (straight ? 0 : puffy ? 0.5 : 0.2); neckRoom += puffy ? 0.7 : 0.45; if (!tailoredOn && !funnel && jacket !== 'bomber') foldRoom = FOLDED;
+    outside = puffy ? padded : size; outsideHem = end; sleeveRoom = arm + (straight ? 0 : puffy ? 0.5 : 0.2); neckRoom += puffy ? 0.7 : 0.45; if (!tailoredOn && !funnel && jacket !== 'bomber') foldRoom = FOLDED;
     if (scarfOver) layScarf();
-  }
-  // Overcoat, over everything and worn open. Below the hips it follows the legs, so a raised knee moves it aside.
-  coatCollar.visible = coatOn;
-  if (S.coat !== 'none') {
+  };
+  if (S.outer !== 'none') putOnJacket(S.outer);
+  if (S.coat === 'parka') putOnJacket('parka');
+  // Overcoats go over everything and are worn open. Below the hips it follows the legs, so a raised knee moves it aside.
+  coatCollar.visible = coatOn && S.coat !== 'parka';
+  if (S.coat !== 'none' && S.coat !== 'parka') {
     const id = S.coat, long = id === 'duster', end = long ? DUSTER_HEM_Y : COAT_HEM_Y, base = layerOver(outside, outsideHem, 0.6, 1, id), sweep = (y: number) => (long ? 0.6 : 0.35) * (1 - smooth(end, 40, y));
     // Coats hang straight from their fullest point, so they never pinch at the hip and flare out again below.
     const hang: Size = y => { let b = base(y); for (let h = FULLEST_Y; h > y; h--) { const above = base(h); b = { rx: Math.max(b.rx, above.rx), rz: Math.max(b.rz, above.rz) }; } return { rx: b.rx + sweep(y), rz: b.rz + sweep(y) }; };
     const stiff = long ? 0.05 : 0.2, room = { reach: long ? 0.9 : 0.7, inward: 0.25, outward: 1 }, neck = Math.max(2.4 + neckRoom + foldRoom, outside(59).rx + 0.2), neckDepth = Math.max(2.4 + roomAt(neckRoom, FRONT) + foldRoom, outside(59).rz + 0.2), size = settled(necked(hang, neck, neckDepth, outside)), gap = foldLine(TAILORED[id], size, neck, hung(size, end, TAILORED[id].low, coatGap)), arm = sleeveRoom + (long ? 0.6 : 0.45) + armFit(id); drop += roomyArm(id);
-    const sleeve: ArmPlan = { drop, end: long ? 34.6 : 35.4, extra: arm, cuff: 0.8, folds: long ? { elbow: 0.3, stack: 0.24, roll: 0.16, hang: 0.24 } : { elbow: 0.26, stack: 0.12, roll: 0.06, hang: 0.18 }, room, stiff };
+    const sleeve: ArmPlan = { drop, end: long ? 34.6 : 35.4, extra: arm, cuff: 0.8, folds: long ? { elbow: 0.3, stack: 0.24, roll: 0.16, hang: 0.24 } : { elbow: 0.26, stack: 0.12, roll: 0.06, hang: 0.18 }, room, stiff, rim: THICK_ENDS[id] };
     // The draped coat's hem dips to a point either side of the front and rises at the back
     const hem = (a: number) => long ? end + 4.5 * (0.5 - 0.5 * Math.cos(2 * (a - FRONT) - Math.PI)) ** 0.8 * (Math.sin(a) > 0 ? 0.35 : 1) : end;
     const flow = bodyFolds({ fan: 0.18, drape: long ? 0.42 : 0.3, crumple: 0.05, gather: 0, gatherY: 0 }), folds = (a: number, y: number) => flow(a, y) + (long ? 0.55 * Math.cos(a * 9 + 0.6 * Math.sin(a * 2 + y * 0.05)) * (1 - smooth(18, 46, y)) : 0);
     overChain.push({ size, gap });
-    wear(id, () => [bodyPiece({ size, hem, folds, gap, stiff, shade: 0.4, room, buttons: long ? [] : [38.5, 42, 45.5].map(y => [FRONT + gap(y) + BUTTON_ANGLE, y]), buttonSize: 0.45, lift: 0.06, sheet: long ? DUSTER_SHEET : COAT_SHEET, weights: withLegs, faced: true }), armPiece(sleeve, 0), armPiece(sleeve, 1)]);
+    wear(id, () => [bodyPiece({ size, hem, folds, gap, stiff, shade: 0.4, room, buttons: long ? [] : [38.5, 42, 45.5].map(y => [FRONT + gap(y) + BUTTON_ANGLE, y]), buttonSize: 0.45, lift: 0.06, sheet: long ? DUSTER_SHEET : COAT_SHEET, weights: withLegs, faced: true, rim: THICK_ENDS[id] }), armPiece(sleeve, 0), armPiece(sleeve, 1)]);
     noted(long ? { extra: neckRoom, gap: 0.52, stand: 1.1, fall: 3, point: 0.5, spread: 1.25, on: size } : { extra: neckRoom, gap: 0.6, stand: 0.7, fall: 2.3, point: 1.1, spread: 1, on: size });
     tailor(TAILORED[id], size, gap, neck, false, coatLapels, coatCollar, collarSheets[id]);
     outside = size; outsideHem = end; neckRoom += 0.45;

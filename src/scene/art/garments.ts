@@ -1,11 +1,11 @@
 // The artwork of each top.
-import { BOMBER_HEM_Y, CARDIGAN_HEM_Y, CHORE_HEM_Y, COAT_HEM_Y, DUSTER_HEM_Y, FISHERMAN_HEM_Y, FISHING_HEM_Y, LONG_HEM_Y, RAIN_HEM_Y, TRUCKER_HEM_Y, TURTLENECK_HEM_Y, VEST_HEM_Y } from '../../shared/body.ts';
+import { BOMBER_HEM_Y, CARDIGAN_HEM_Y, CHORE_HEM_Y, COAT_HEM_Y, DUSTER_HEM_Y, FISHERMAN_HEM_Y, FISHING_HEM_Y, LONG_HEM_Y, PARKA_HEM_Y, RAIN_HEM_Y, TRUCKER_HEM_Y, TURTLENECK_HEM_Y, VEST_HEM_Y } from '../../shared/body.ts';
 import { type PrintId } from '../../wardrobe/types.ts';
 import { MIDS, OUTERS, SHIRTS } from '../../wardrobe/items.ts';
 import { area, type Art, BACK, clouds, crinkle, edgeWear, fillWeave, FRONT, line, rub, seam, type Stage, TURN, weaveTiles } from './brushes.ts';
 import { alongEdge, box, fadedIn, ring, SEAM_SIDES } from './sheet.ts';
-import { BOMBER_END_Y, bomberGap, buttonedEdge, choreGap, coatGap, COPPER, FISHING_POCKETS, fishingGap, knitGap, PANEL_PULL, quiltedGap, RIB_HEIGHT, SHIRT_BUTTON_GAP, TRUCKER_CUFF_Y, TRUCKER_FLAPS, TRUCKER_SEAMS, vestGap, WOOL_CUFF_Y, WOOL_HEM_Y, zippedEdge } from './fronts.ts';
-import { aran, armRib, CHORE_POCKETS, CUFFED_SLEEVE_Y, cutTank, drape, dyeTee, FIELD_WAIST_Y, FLAP_POCKETS, fleeceColors, fluff, frontZip, hide, melton, nylonOn, patch, pileFleece, pilling, printOn, quilt, QUILT, quiltRows, REF, ribAndZip, ROLL_HIGH, scuffs, SHELL_SHUT, SHELL_ZIPS, shetland, shirting, SHORT_SLEEVE_Y, slitPocket, splash, suede, suedeWear, suiting, sweatCloth, TEE_CUFF_Y, truckerThread, wool } from './patterns.ts';
+import { BOMBER_END_Y, bomberGap, buttonedEdge, choreGap, coatGap, COPPER, FISHING_POCKETS, fishingGap, knitGap, PANEL_PULL, PARKA_POCKET, quiltedGap, RIB_HEIGHT, SHIRT_BUTTON_GAP, STORM_FLAP, TRUCKER_CUFF_Y, TRUCKER_FLAPS, TRUCKER_SEAMS, vestGap, WOOL_CUFF_Y, WOOL_HEM_Y, zippedEdge } from './fronts.ts';
+import { aran, armRib, CHORE_POCKETS, CUFFED_SLEEVE_Y, cutTank, drape, dyeTee, FIELD_WAIST_Y, FLAP_POCKETS, fleeceColors, fluff, frontZip, hide, melton, nylonOn, parkaPanel, parkaCloth, patch, pileFleece, pilling, printOn, quilt, QUILT, quiltRows, REF, ribAndZip, ROLL_HIGH, scuffs, SHELL_SHUT, SHELL_ZIPS, shetland, shirting, SHORT_SLEEVE_Y, slitPocket, splash, suede, suedeWear, suiting, sweatCloth, TEE_CUFF_Y, truckerThread, wool } from './patterns.ts';
 
 /** Wide strips of darker leather sewn over the seams of a shearling, which is too thick to fold under. */
 const BINDING_WIDE = 30, binding = (art: Art, path: number[][]) => { line(art, art.c, path, 'rgba(0,0,0,.35)', BINDING_WIDE + 5); line(art, art.c, path, art.tint('#2c160e'), BINDING_WIDE); line(art, art.k, path, '#b4b4b4', BINDING_WIDE); for (const off of [-0.04, 0.04]) seam(art, path.map(([a, y]) => [a + off * (path[0][0] === path[1][0] ? 1 : 0), y + off * 6 * (path[0][0] === path[1][0] ? 0 : 1)]), '#6b4a31', 1, 0.2); };
@@ -31,6 +31,19 @@ export const ART: Record<string, { body: Stage[]; arm: Stage[] }> = {
       for (const s of [1, -1]) slitPocket(art, FRONT + s * 0.92, 41, FRONT + s * 1.05, 45.4, '#17171b');
     }, art => crinkle(art, FRONT, 46, 6, 14, 60, 0.4, '#5a5a62', 0.3)],
     arm: [quiltRows, art => crinkle(art, FRONT, 45, 5, 10, 30, 0.4, '#5a5a62', 0.3)] },
+  parka: { body: [art => {
+      // After flight and expedition parkas: one smooth, puffy shell, with a storm flap over a brass zip, slanted hand pockets and big flap pockets below
+      const { from, to, low, top } = PARKA_POCKET, FLAP_DEEP = 2.1, LOW = 25, HIGH = 61;
+      parkaCloth(art); clouds(art, ['#66725c', '#434e3c'], 50, 5, 0.12); seam(art, ring(PARKA_HEM_Y + 1.1), '#3a4435', 1, 0.4);
+      for (const s of [1, -1]) {
+        const [a, b] = [FRONT + s * from, FRONT + s * to], middle = (a + b) / 2; parkaPanel(art, box(a, b, low, top));
+        parkaPanel(art, [[a - s * 0.02, top + 0.3], [b + s * 0.02, top + 0.3], [b + s * 0.02, top - FLAP_DEEP + 0.5], [middle, top - FLAP_DEEP], [a - s * 0.02, top - FLAP_DEEP + 0.5]]);
+        parkaPanel(art, [[0.72, 47.4], [0.9, 47.9], [1.18, 42.6], [1, 42.1]].map(([round, y]) => [FRONT + s * round, y])); // a welt over each hand pocket, lower towards the side
+      }
+      frontZip(art, choreGap, LOW, '#24241f', '#c99b52');
+      parkaPanel(art, [...alongEdge(choreGap, 1, 0.04, LOW, HIGH), ...alongEdge(choreGap, 1, STORM_FLAP + 0.04, LOW, HIGH).reverse()]);
+    }, art => crinkle(art, FRONT, 44, 6, 26, 90, 0.4, '#8f9b84', 0.3)],
+    arm: [art => { parkaCloth(art); clouds(art, ['#66725c', '#434e3c'], 24, 5, 0.12); seam(art, [[Math.PI, 33], [Math.PI, 55]], '#3a4435', 1, 0.45); seam(art, ring(37.4), '#3a4435', 1, 0.4); }, art => crinkle(art, FRONT, 45, 5, 14, 40, 0.4, '#8f9b84', 0.3)] },
   rain: { body: [art => {
       const edge = art.shut ? () => PANEL_PULL + SHELL_SHUT : choreGap;
       fillWeave(art, 'nylon', REF.rain); clouds(art, ['#e27a45', '#c9551f'], 30, 5, 0.08);

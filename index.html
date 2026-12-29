@@ -98,6 +98,7 @@ main{display:block;height:auto}
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script>
 (() => {
+  var __defProp = Object.defineProperty;
   var __getOwnPropNames = Object.getOwnPropertyNames;
   var __esm = (fn, res, err) => function __init() {
     if (err) throw err[0];
@@ -106,6 +107,10 @@ main{display:block;height:auto}
     } catch (e) {
       throw err = [e], e;
     }
+  };
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
   };
 
   // src/shared/version.ts
@@ -116,9 +121,9 @@ main{display:block;height:auto}
       PS2 = VERSION === "ps2";
       DETAILS = {
         full: { antialias: true, shadow: 2048, arm: 48, floor: 72, ball: [32, 24], polygons: null, shrink: 1, wrinkles: true, paintAhead: true, keepUp: true, fps: Infinity },
-        ps2: { antialias: false, shadow: 256, arm: 20, floor: 24, ball: [12, 8], polygons: { limb: [9, 8], body: [14, 16] }, shrink: 1, wrinkles: true, paintAhead: true, keepUp: false, fps: Infinity },
+        ps2: { antialias: false, shadow: 256, arm: 20, floor: 24, ball: [12, 8], polygons: { even: 4, limb: [9, 8], body: [14, 16] }, shrink: 1, wrinkles: true, paintAhead: true, keepUp: false, fps: Infinity },
         // For drawing him a few hundred pixels tall, where finer detail can't be seen
-        small: { antialias: true, shadow: 512, arm: 24, floor: 48, ball: [16, 12], polygons: { limb: [26, 20], body: [40, 36] }, shrink: 4, wrinkles: false, paintAhead: false, keepUp: false, fps: 30 }
+        small: { antialias: true, shadow: 512, arm: 24, floor: 48, ball: [16, 12], polygons: { even: 24, limb: [32, 20], body: [40, 36] }, shrink: 4, wrinkles: false, paintAhead: false, keepUp: false, fps: 30 }
       };
       drawnTall = () => {
         const TALL_FOR_WIDTH = 86 / 46, { clientWidth: w, clientHeight: h } = document.getElementById("view");
@@ -213,6 +218,7 @@ main{display:block;height:auto}
         shell: { fits: true, colors: paints("Silver #a9afb9, Black #1f2025, Cobalt #2446c4, Acid green #a9c92f, Orange #e2602a, Pink #dc7fa6") },
         fleece: { fits: true, materialsTitle: "Pattern", materials: { mountains: "Mountains", zigzag: "Zigzag", nineties: "Nineties", plain: "Plain" }, colors: paints("Oatmeal #d9cbb0, Navy #27365c, Forest #2f5746, Purple #57407f, Brick #b04a30, Black #2a292e") },
         puffer: { fits: true, colors: paints("Black #26262b, Cobalt #2748b8, Red #b3282c, Forest #2f4d3c, Mustard #c4912f, Silver #a6abb4, Cream #ddd3c0") },
+        parka: { fits: true, materials: { nylon: "Nylon", corduroy: "Corduroy" }, colors: paints("Sage #54604b, Navy #2b3450, Black #29292d, Red #b3222b, Tan #a9743f, Chocolate #5a3826, Rust #8f4a2c, Cream #d8ccb4") },
         rain: { fits: true, colors: paints("Orange #d9622b, Black #28292e, Teal #1f6f74, Yellow #d9ae2f, Olive #5c6142, Grey #85898f") },
         gym: { materials: { mesh: "Mesh", jersey: "Cotton jersey" }, colors: paints("Black #25262c, Navy #28365e, Grey #8b8c92, Red #a8262e, Green #2c5a43, Royal blue #2a4fae") },
         sock: { colors: paints("Cream #eeeae1, Grey #8f8e92, Black #222126, Navy #2c3654, Red #b02c30, Green #3f6148, Mustard #c4912f, Pink #dba0ae") },
@@ -225,6 +231,7 @@ main{display:block;height:auto}
         briefcase: { materials: { leather: "Leather", aluminum: "Aluminum" }, colors: paints("Brown #6b3a20, Tan #a8713f, Black #29282b, Oxblood #521a1e, Silver #a9adb6") },
         tote: { materials: { canvas: "Canvas", leather: "Leather" }, colors: paints("Natural #dccfb4, Black #29282c, Navy #2c3856, Tan #a06a3c, Red #a8322d") },
         backpack: { materials: { nylon: "Nylon", canvas: "Canvas" }, colors: paints("Navy #2b3656, Black #26262b, Olive #575b40, Orange #dd6428, Grey #85868c") },
+        umbrella: { colors: paints("Black #26262b, Navy #2b3656, Yellow #e3b23a, Red #b8322f, Forest #2f4a3a, Sky #8fb4d4") },
         round: { materialsTitle: "Lens", materials: lensesFrom("clear"), colors: paints("Gold #c79a4a, Silver #b4b8c0, Black #242226, Tortoise #6b3d20") },
         shades: { materialsTitle: "Lens", materials: lensesFrom("dark"), colors: paints("Black #1d1b1e, Tortoise #6b3d20, Cream #e2d7c1, Red #b3262b, Clear blue #7fa3c4") },
         club: { materialsTitle: "Lens", materials: lensesFrom("green"), colors: paints("Black #1d1b1e, Tortoise #6b3d20, Oxblood #5a1c24, Cream #e2d7c1") },
@@ -267,13 +274,13 @@ main{display:block;height:auto}
         shirt: { oxford: "Button-down" },
         mid: { cardigan: "Cardigan", crewneck: "Crew neck", fisherman: "Fisherman", turtleneck: "Turtleneck", hoodie: "Hoodie" },
         outer: { blazer: "Blazer", trucker: "Trucker", chore: "Chore coat", barn: "Barn coat", field: "Field jacket", bomber: "Bomber", leather: "Leather jacket", shearling: "Shearling bomber", shell: "Shiny shell", fleece: "Zip fleece", puffer: "Puffer", rain: "Rain shell" },
-        bag: { crossbody: "Crossbody", sling: "Sling", messenger: "Messenger", tote: "Tote", backpack: "Backpack", briefcase: "Briefcase" },
+        bag: { crossbody: "Crossbody", sling: "Sling", messenger: "Messenger", tote: "Tote", backpack: "Backpack", briefcase: "Briefcase", umbrella: "Umbrella" },
         glasses: { round: "Round", shades: "Wayfarer", club: "Clubmaster", aviator: "Aviator", wrap: "Y2K wrap" },
         chain: { links: "Chain", pearls: "Pearls" },
         watch: { dress: "Leather strap", diver: "Steel diver", digital: "Digital" },
         hat: { beanie: "Beanie", cap: "Baseball cap", fedora: "Fedora", openroad: "Open road", widebrim: "Wide brim", cowboy: "Cowboy hat", bucket: "Bucket hat" },
         vest: { quilted: "Quilted vest", suit: "Suit vest", fishing: "Fishing vest" },
-        coat: { overcoat: "Overcoat", duster: "Draped long coat" },
+        coat: { overcoat: "Overcoat", duster: "Draped long coat", parka: "Down parka" },
         scarf: { scarf: "Scarf", tie: "Necktie" },
         pants: Object.fromEntries(Object.entries(FABRICS).map(([k, f]) => [k, f.name])),
         belt: { strap: "Leather", web: "Canvas web" },
@@ -308,7 +315,7 @@ main{display:block;height:auto}
   });
 
   // src/shared/body.ts
-  var HEIGHT, CROTCH_Y, HIP_Y, KNEE_Y, ANKLE_Y, PELVIS_Y, SPINE_Y, NECK_Y, SHOULDER_Y, ELBOW_Y, WRIST_Y, HIP_X, SHOULDER_X, RISE_BASE_Y, CROP_HEM_Y, REGULAR_HEM_Y, LONG_HEM_Y, CARDIGAN_HEM_Y, BOMBER_HEM_Y, TRUCKER_HEM_Y, CHORE_HEM_Y, RAIN_HEM_Y, VEST_HEM_Y, SUIT_VEST_HEM_Y, FISHING_HEM_Y, COAT_HEM_Y, DUSTER_HEM_Y, FISHERMAN_HEM_Y, TURTLENECK_HEM_Y, BODY_THIGH_FLAT, CROTCH_OVERLAP;
+  var HEIGHT, CROTCH_Y, HIP_Y, KNEE_Y, ANKLE_Y, PELVIS_Y, SPINE_Y, NECK_Y, SHOULDER_Y, ELBOW_Y, WRIST_Y, HIP_X, SHOULDER_X, RISE_BASE_Y, CROP_HEM_Y, REGULAR_HEM_Y, LONG_HEM_Y, CARDIGAN_HEM_Y, BOMBER_HEM_Y, TRUCKER_HEM_Y, CHORE_HEM_Y, RAIN_HEM_Y, PARKA_HEM_Y, VEST_HEM_Y, SUIT_VEST_HEM_Y, FISHING_HEM_Y, COAT_HEM_Y, DUSTER_HEM_Y, FISHERMAN_HEM_Y, TURTLENECK_HEM_Y, BODY_THIGH_FLAT, CROTCH_OVERLAP;
   var init_body = __esm({
     "src/shared/body.ts"() {
       HEIGHT = 71;
@@ -333,6 +340,7 @@ main{display:block;height:auto}
       TRUCKER_HEM_Y = 38.5;
       CHORE_HEM_Y = 31.6;
       RAIN_HEM_Y = 34.2;
+      PARKA_HEM_Y = 27.5;
       VEST_HEM_Y = 36.4;
       SUIT_VEST_HEM_Y = 37.6;
       FISHING_HEM_Y = 38.4;
@@ -346,7 +354,7 @@ main{display:block;height:auto}
   });
 
   // src/wardrobe/state.ts
-  var colorOf, FASTENS, isShut, PRINTS, chosenCollar, sleevesOf, HIGH_COLLARS, wrapOf, printOf, fitOf, materialOf, FITS, TOPS, S, vestInside, tooChunky, inPullover, ALL_BUT_ONE, collarOf, campCollar, topSnapUndone, shirtsSeen, CREASE_STEPS, creased, turtleneckEnd, topOf;
+  var colorOf, FASTENS, isShut, PRINTS, chosenCollar, sleevesOf, HIGH_COLLARS, HOODED, wrapOf, printOf, fitOf, materialOf, FITS, TOPS, S, longBefore, setLongBefore, vestInside, tooChunky, inPullover, ALL_BUT_ONE, collarOf, campCollar, topSnapUndone, shirtsSeen, CREASE_STEPS, creased, turtleneckEnd, topOf;
   var init_state = __esm({
     "src/wardrobe/state.ts"() {
       init_math();
@@ -359,7 +367,8 @@ main{display:block;height:auto}
       chosenCollar = () => S.looks.oxford?.collar ?? (materialOf("oxford") === "hawaiian" ? "camp" : "down");
       sleevesOf = (id) => S.looks[id]?.sleeves ?? (id === "tee" || id === "oxford" && materialOf(id) === "hawaiian" ? "short" : "long");
       HIGH_COLLARS = { shearling: true, shell: true, fleece: true, puffer: true };
-      wrapOf = () => S.looks.scarf?.wrap ?? (S.outer in HIGH_COLLARS || S.outer === "rain" && isShut("rain") ? "bundled" : "loose");
+      HOODED = { rain: true, parka: true };
+      wrapOf = () => S.looks.scarf?.wrap ?? (S.outer in HIGH_COLLARS || S.outer in HOODED && isShut(S.outer) ? "bundled" : "loose");
       printOf = (id) => {
         const print = S.looks[id]?.print;
         return print && print in PRINTS ? print : "none";
@@ -372,6 +381,10 @@ main{display:block;height:auto}
       FITS = { slim: { waist: -0.55, arm: -0.14, hang: 0 }, regular: { waist: 0, arm: 0, hang: 0.25 }, boxy: { waist: 0.3, arm: 0.32, hang: 0.8 } };
       TOPS = { tucked: "Tucked in", cropped: "Cropped", regular: "Regular", long: "Long" };
       S = { cut: { ...PRESETS.Wide }, preset: "Wide", fabric: "raw", shoe: "sneaker", belt: "strap", tee: "none", shirt: "oxford", front: "buttoned", jacketShut: false, vestShut: false, knitOpen: false, mid: "none", vest: "none", outer: "none", coat: "none", scarf: "none", hat: "none", bag: "none", glasses: "none", chain: "none", watch: "none", dark: false, live: true, close: false, tab: "shirt", last: {}, looks: {}, wear: 0.55, pinned: null, outfit: "", scheme: "", sockless: false };
+      longBefore = false;
+      setLongBefore = (to) => {
+        longBefore = to;
+      };
       vestInside = () => S.vest === "suit" && S.mid === "cardigan";
       tooChunky = (mid) => mid === "crewneck" || mid === "fisherman" || mid === "hoodie";
       inPullover = () => S.mid === "crewneck" || S.mid === "fisherman" || S.mid === "hoodie";
@@ -475,7 +488,7 @@ main{display:block;height:auto}
   });
 
   // src/page/controls.ts
-  var $, onWear, onLook, onAge, plugIn, TABS, SYMBOLS, wornIn, isGym, beltOn, legsOf, longBefore, setLongBefore, pieceIn, ALWAYS_ON, wearPiece, block, choices, colorRow, COLOR_TITLES, tabBody;
+  var $, onWear, onLook, onAge, plugIn, TABS, SYMBOLS, wornIn, isGym, beltOn, legsOf, pieceIn, ALWAYS_ON, wearPiece, block, choices, colorRow, COLOR_TITLES, tabBody;
   var init_controls = __esm({
     "src/page/controls.ts"() {
       init_items();
@@ -514,10 +527,6 @@ main{display:block;height:auto}
       isGym = () => S.fabric === "gym";
       beltOn = () => S.belt !== "none" && !isGym();
       legsOf = ({ cuffed, short, shorts, cinched }) => ({ cuffed, short, shorts, cinched });
-      longBefore = false;
-      setLongBefore = (to) => {
-        longBefore = to;
-      };
       pieceIn = (tab) => wornIn(tab) !== "none" ? wornIn(tab) : S.last[tab] ?? Object.keys(STYLES[tab])[0];
       ALWAYS_ON = ["pants", "shoe"];
       wearPiece = (tab, on) => {
@@ -582,16 +591,32 @@ main{display:block;height:auto}
     }
   });
 
+  // src/wardrobe/weather.ts
+  var HOT, SHORTS_FROM, WARM, COLD, FREEZING, SEASON_COLORS;
+  var init_weather = __esm({
+    "src/wardrobe/weather.ts"() {
+      HOT = 75;
+      SHORTS_FROM = 68;
+      WARM = 60;
+      COLD = 45;
+      FREEZING = 32;
+      SEASON_COLORS = {
+        spring: ["Pink", "White", "Cream", "Stone", "Bone", "Ecru", "Sand", "Natural", "Blue", "Light blue", "Light wash", "Green", "Sage", "Yellow", "Washed purple"],
+        fall: ["Rust", "Mustard", "Burgundy", "Oxblood", "Brick", "Orange", "Camel", "Tan", "Brown", "Dark brown", "Chocolate", "Brown duck", "Moss", "Olive", "Dark olive", "Army olive", "Forest", "Dark green"]
+      };
+    }
+  });
+
   // src/wardrobe/outfits.ts
-  var tone, look, OUTFITS, BARE, KEEP_OUTFITS, earlier, putOn, pick, chance, hueOf, hueGap, isNeutral, BOLD, CALM, invent;
+  var tone, look, OUTFITS, BARE, KEEP_OUTFITS, earlier, stateOf, putOn, pick, chance, hueOf, hueGap, isNeutral, BOLD, CALM, invent;
   var init_outfits = __esm({
     "src/wardrobe/outfits.ts"() {
       init_color();
       init_items();
       init_state();
+      init_weather();
       init_fit();
       init_body();
-      init_controls();
       tone = (id, name) => ITEMS[id].colors.find((c) => c.name === name).color;
       look = (id, name, more = {}) => ({ [id]: { ...more, color: tone(id, name) } });
       OUTFITS = {
@@ -661,12 +686,13 @@ main{display:block;height:auto}
       BARE = { belt: "none", tee: "none", shirt: "none", front: "buttoned", jacketShut: false, vestShut: false, knitOpen: false, mid: "none", vest: "none", outer: "none", coat: "none", scarf: "none", hat: "none", bag: "none", glasses: "none", chain: "none", watch: "none", pinned: null, outfit: "", scheme: "" };
       KEEP_OUTFITS = 30;
       earlier = [];
-      putOn = ({ cut, cuffed, short, shorts, cinched, rise, looks, ...rest }) => {
+      stateOf = ({ cut, cuffed, short, shorts, cinched, rise, looks, ...rest }) => ({ ...BARE, sockless: rest.shoe === "loafer", ...rest, cut: { ...PRESETS[cut], cuffed, short, shorts, cinched, ...rise && { rise } }, preset: rise ? "" : cut, looks, close: false });
+      putOn = (o) => {
         const { tab: _tab, close: _close, dark: _dark, live: _live, ...before } = S;
         earlier.push(structuredClone(before));
         if (earlier.length > KEEP_OUTFITS) earlier.shift();
         setLongBefore(false);
-        Object.assign(S, BARE, { sockless: rest.shoe === "loafer" }, rest, { cut: { ...PRESETS[cut], cuffed, short, shorts, cinched, ...rise && { rise } }, preset: rise ? "" : cut, looks: { ...S.looks, ...looks }, close: false });
+        Object.assign(S, stateOf(o), { looks: { ...S.looks, ...o.looks } });
       };
       pick = (all) => all[Math.floor(Math.random() * all.length)];
       chance = (odds) => Math.random() < odds;
@@ -686,9 +712,9 @@ main{display:block;height:auto}
       };
       BOLD = { tee: ["stripe", "sun", "words", "daisy", "varsity", "mushroom", "wave"], oxford: ["flannel", "wide", "paisley", "hawaiian"], tie: ["paisley"], scarf: ["check", "paisley"], fleece: ["mountains", "zigzag", "nineties"] };
       CALM = { tee: { print: "none" }, oxford: { material: "oxford" }, tie: { material: "silk" }, scarf: { material: "lambswool" }, fleece: { material: "plain" } };
-      invent = () => {
-        const cold = chance(0.6), wild = chance(0.35);
-        const short = !cold && chance(0.4), fabric = pick(["raw", "washed", "chino", "cargo", ...short ? ["gym", "gym"] : ["wool"], ...cold ? ["corduroy"] : []]);
+      invent = (day) => {
+        const cold = day ? day.low < COLD || day.low < WARM && chance(0.5) : chance(0.6), wild = chance(0.35);
+        const short = !cold && (day ? day.low >= SHORTS_FROM && !day.snow && chance(day.low >= HOT ? 0.65 : 0.3) : chance(0.4)), fabric = pick(["raw", "washed", "chino", "cargo", ...short ? ["gym", "gym"] : day && day.low >= HOT ? [] : ["wool"], ...cold ? ["corduroy"] : []]);
         const cut = short ? pick(["Straight", "Wide", "Baggy"]) : pick(fabric === "cargo" ? ["Straight", "Tapered", "Wide", "Baggy"] : fabric === "wool" ? ["Straight", "Tapered", "Wide", "Barrel"] : Object.keys(PRESETS)), roomy = PRESETS[cut].thigh > ROOMY_THIGH - 0.1;
         const o = { cut, short, shorts: short ? pick(fabric === "gym" ? [5, 7, 9] : [5.5, 7, 8.5, 10]) : void 0, fabric, shoe: "sneaker", looks: {}, wear: 0.1 + Math.random() * 0.75 };
         const set = (id, change) => {
@@ -719,7 +745,7 @@ main{display:block;height:auto}
           if (o.outer === "fleece") set("fleece", { material: pick(["mountains", "zigzag", "nineties"]) });
           if (o.outer === "blazer") set("blazer", { material: pick(["wool", "wool", "tweed", ...fabric === "corduroy" || o.looks.oxford?.material === "corduroy" ? [] : ["corduroy"]]) });
           if (layer === "coat" || layer === "both") {
-            o.coat = pick(["overcoat", "duster"]);
+            o.coat = pick(["overcoat", "duster", "parka"]);
             set("overcoat", { material: pick(["melton", "melton", "herringbone"]) });
           }
           if (layer === "vest") {
@@ -735,15 +761,66 @@ main{display:block;height:auto}
           }
           o.jacketShut = layer === "jacket" && chance(0.25);
         }
+        if (day) dressFor(day);
+        if (o.coat === "parka") set("parka", { material: day?.wet || day?.snow || fabric === "corduroy" || o.looks.oxford?.material === "corduroy" ? "nylon" : pick(["nylon", "corduroy"]) });
+        function dressFor({ low, wet, snow }) {
+          const jacket = (id) => {
+            if (o.vest === "suit") {
+              delete o.vest;
+              delete o.looks.suit;
+            }
+            delete o.looks[o.outer];
+            o.outer = id;
+            if (id === "fleece") set("fleece", { material: pick(["mountains", "zigzag", "nineties"]) });
+            if (id === "barn" && wet) set("barn", { material: "waxed" });
+          };
+          if (low >= HOT) {
+            delete o.mid;
+            delete o.outer;
+            delete o.coat;
+            delete o.vest;
+            o.jacketShut = false;
+            if (o.tee === "tee") set("tee", { sleeves: "short" });
+            if (o.shirt) set("oxford", { sleeves: pick(["cuffed", "short"]) });
+          } else if (low >= WARM) {
+            delete o.coat;
+            if (o.outer && o.mid) delete o.mid;
+            if (o.mid === "fisherman") o.mid = "cardigan";
+          } else if (low >= COLD) {
+            const TOO_WARM = { puffer: true, shearling: true };
+            if (o.coat === "parka") o.coat = "overcoat";
+            if (o.outer && o.outer in TOO_WARM) jacket(pick(["bomber", "leather", "field"]));
+            if (!o.mid && !o.outer && !o.coat && !o.vest) jacket(pick(["trucker", "chore", "bomber", "field", "leather", "fleece"]));
+          } else {
+            const WARM_JACKETS = ["puffer", "shearling", "barn", "fleece"], freezing = low < FREEZING, warmOn = () => !!o.coat || WARM_JACKETS.includes(o.outer);
+            if (o.coat === "duster" && freezing) o.coat = "overcoat";
+            if (!warmOn() && (freezing || !o.outer)) {
+              if (o.outer === "blazer") o.coat = "overcoat";
+              else if (chance(freezing ? 0.4 : 0.15)) o.coat = "parka";
+              else jacket(pick(freezing ? ["puffer", "shearling", "barn"] : [...WARM_JACKETS, "field", "leather"]));
+            }
+            if (!o.mid && (freezing || !warmOn())) o.mid = pick(o.vest === "suit" ? ["cardigan"] : o.shirt ? ["cardigan", "crewneck", "fisherman"] : ["hoodie", "crewneck", "fisherman"]);
+            o.jacketShut = !o.coat && chance(freezing ? 0.75 : 0.4);
+          }
+          if (wet && !snow && (low < HOT || chance(0.5))) {
+            delete o.coat;
+            jacket(pick(["rain", "rain", "rain", low < WARM ? "barn" : "shell", low < COLD ? "puffer" : "shell"]));
+            o.jacketShut = chance(0.6);
+          }
+        }
         const topFit = wild || !roomy && chance(0.35) ? "boxy" : !roomy && chance(0.2) ? "slim" : "regular";
         for (const id of [o.tee, o.shirt, o.mid]) if (id && id !== "none" && ITEMS[id].fits) set(id, { fit: topFit });
         for (const id of [o.vest, o.outer, o.coat]) if (id && id !== "none") set(id, { fit: topFit === "boxy" && chance(0.6) ? "boxy" : "regular" });
         const length = fabric === "cargo" || fabric === "gym" || !roomy && chance(0.5) ? "regular" : topFit === "boxy" && chance(0.4) ? "cropped" : "tucked";
         for (const id of ["tee", "tank", "oxford", "turtleneck"]) set(id, { top: id === "oxford" && o.front === "open" ? pick(["regular", "long"]) : length });
         if (length === "tucked") o.belt = fabric === "cargo" ? "web" : chance(0.75) ? "strap" : "none";
-        const rough = o.outer === "rain" || o.outer === "puffer" || o.outer === "barn";
+        const rough = o.outer === "rain" || o.outer === "puffer" || o.coat === "parka" || o.outer === "barn";
         o.shoe = fabric === "gym" ? pick(["runner", "runner", "sneaker"]) : short ? pick(["sneaker", "runner", "loafer"]) : fabric === "cargo" ? pick(["runner", "runner", "sneaker", "boot"]) : fabric === "wool" ? pick(["loafer", "chelsea", "sneaker", "runner"]) : cut === "Skinny" || cut === "Flare" ? pick(["chelsea", "chelsea", "boot"]) : cold && rough && chance(0.3) ? "snow" : pick(["sneaker", "runner", "loafer", "boot", "boot", "chelsea"]);
+        if (day?.snow) o.shoe = pick(["snow", "snow", "boot"]);
+        else if (day && o.shoe === "snow") o.shoe = "boot";
+        if (day?.wet) o.shoe = short ? "runner" : pick(["boot", "chelsea", "runner"]);
         if (o.shoe !== "runner" && o.shoe !== "sneaker") set(o.shoe, { material: pick(["leather", "leather", "suede"]) });
+        if ((day?.wet || day?.snow) && o.looks[o.shoe]?.material) set(o.shoe, { material: "leather" });
         o.cinched = fabric === "cargo" && !short && o.shoe === "runner" && chance(0.4);
         o.cuffed = !o.cinched && fabric !== "wool" && fabric !== "cargo" && fabric !== "gym" && cut !== "Flare" && chance(o.shoe === "boot" || o.shoe === "loafer" ? 0.5 : 0.2);
         if (fabric === "cargo") set("cargo", { material: pick(["cotton", "nylon"]) });
@@ -757,28 +834,55 @@ main{display:block;height:auto}
           if (chance(0.4)) o.front = pick(["one", "one", "two"]);
         }
         if (o.front === "open" && !o.mid && length === "tucked" && chance(0.4)) o.front = "ralph";
-        const extras = [
-          () => {
-            o.hat = western && chance(0.6) ? pick(["cowboy", "cowboy", "openroad"]) : dressy && chance(0.5) ? pick(["fedora", "openroad", "widebrim"]) : cold ? pick(["beanie", "beanie", "cap"]) : pick(["cap", "bucket"]);
-            if (!cold && FELT_HATS[o.hat]) set(o.hat, { material: "straw", color: tone(o.hat, "Natural straw") });
-          },
-          () => {
-            o.bag = pick(rough || fabric === "cargo" ? ["backpack", "crossbody", "sling", "messenger"] : dressy ? ["briefcase", "messenger", "tote"] : ["tote", "crossbody", "backpack", "messenger", "sling"]);
-          },
-          () => {
-            o.glasses = fabric === "cargo" || o.outer === "shell" ? pick(["wrap", "wrap", "shades"]) : pick(["round", "shades", "club", "aviator"]);
-            const lens = { round: ["clear", "clear", "yellow", "rose", "blue", "dark"], shades: ["dark", "dark", "green", "brown"], club: ["green", "dark", "brown", "clear"], aviator: ["green", "brown", "yellow", "rose", "mirror"], wrap: ["mirror", "fire", "dark", "blue"] }[o.glasses];
-            set(o.glasses, { material: pick(lens) });
-          },
-          () => {
-            if (cold && o.scarf !== "tie") {
-              const snug = o.mid === "hoodie" || o.outer === "rain" || (o.outer ?? "none") in HIGH_COLLARS;
-              o.scarf = "scarf";
-              set("scarf", { material: pick(["lambswool", "check", "paisley", "rib"]), wrap: snug ? "bundled" : pick(["loose", "bundled"]) });
-            } else if (o.tee && !o.jacketShut) o.chain = pick(["links", "pearls"]);
-          }
-        ];
+        const hatOn = () => {
+          o.hat = western && chance(0.6) ? pick(["cowboy", "cowboy", "openroad"]) : dressy && chance(0.5) ? pick(["fedora", "openroad", "widebrim"]) : cold ? pick(["beanie", "beanie", "cap"]) : pick(["cap", "bucket"]);
+          if (!cold && FELT_HATS[o.hat]) set(o.hat, { material: "straw", color: tone(o.hat, "Natural straw") });
+        };
+        const bagOn = () => {
+          o.bag = pick(rough || fabric === "cargo" ? ["backpack", "crossbody", "sling", "messenger"] : dressy ? ["briefcase", "messenger", "tote"] : ["tote", "crossbody", "backpack", "messenger", "sling"]);
+        };
+        const glassesOn = () => {
+          o.glasses = fabric === "cargo" || o.outer === "shell" ? pick(["wrap", "wrap", "shades"]) : pick(["round", "shades", "club", "aviator"]);
+          const lens = { round: ["clear", "clear", "yellow", "rose", "blue", "dark"], shades: ["dark", "dark", "green", "brown"], club: ["green", "dark", "brown", "clear"], aviator: ["green", "brown", "yellow", "rose", "mirror"], wrap: ["mirror", "fire", "dark", "blue"] }[o.glasses];
+          set(o.glasses, { material: pick(lens) });
+        };
+        const neckOn = () => {
+          if (cold && o.scarf !== "tie") {
+            const snug = o.mid === "hoodie" || (o.outer ?? "none") in HOODED || (o.coat ?? "none") in HOODED || (o.outer ?? "none") in HIGH_COLLARS;
+            o.scarf = "scarf";
+            set("scarf", { material: pick(["lambswool", "check", "paisley", "rib"]), wrap: snug ? "bundled" : pick(["loose", "bundled"]) });
+          } else if (o.tee && !o.jacketShut) o.chain = pick(["links", "pearls"]);
+        };
+        const extras = [hatOn, bagOn, glassesOn, neckOn];
         for (let left = wild ? 3 : pick([1, 2, 2]); left > 0; left--) extras.splice(Math.floor(Math.random() * extras.length), 1)[0]();
+        if (day) {
+          const { low, wet, snow, sunny } = day, SCARF_BELOW = 50;
+          if (!o.hat && !wet && !snow && (low < COLD ? chance(low < FREEZING ? 0.7 : 0.4) : sunny && low >= WARM ? chance(0.4) : false)) hatOn();
+          if (o.hat && (wet || snow || low < WARM) && o.looks[o.hat]?.material === "straw") {
+            if (wet || snow) o.hat = "cap";
+            else delete o.looks[o.hat];
+          }
+          const RAIN_HATS = low < COLD ? ["beanie", "cap"] : ["bucket", "bucket", "cap"], HAT_IN_RAIN = 0.4, HAT_IN_SNOW = 0.75;
+          if (wet && o.hat && FELT_HATS[o.hat]) {
+            delete o.looks[o.hat];
+            o.hat = pick(RAIN_HATS);
+          }
+          if ((wet || snow) && !o.hat) {
+            if (chance(snow ? HAT_IN_SNOW : HAT_IN_RAIN)) o.hat = snow ? "beanie" : pick(RAIN_HATS);
+            else o.bag = "umbrella";
+          }
+          if (o.scarf === "scarf" && low >= SCARF_BELOW) delete o.scarf;
+          if (!o.scarf && low < COLD && chance(low < FREEZING ? 0.65 : 0.35)) neckOn();
+          if (sunny) {
+            if (!o.glasses && chance(0.45)) glassesOn();
+            if (o.glasses && (o.looks[o.glasses]?.material ?? "clear") === "clear") set(o.glasses, { material: "dark" });
+          } else if (o.glasses) {
+            if (chance(0.4)) {
+              o.glasses = "round";
+              set("round", { material: "clear" });
+            } else delete o.glasses;
+          }
+        }
         if (chance(0.3)) o.watch = dressy ? "dress" : pick(["dress", "diver", "digital"]);
         const MIX_ANYWAY = 0.07, teeHidden = o.mid === "turtleneck" || tooChunky(o.mid), bold = [o.tee, o.shirt, o.scarf, o.outer].filter((id) => !!id && id in BOLD && !(id === "tee" && teeHidden) && BOLD[id].includes((id === "tee" ? o.looks[id].print : o.looks[id].material) ?? ""));
         if (bold.length > 1 && !chance(MIX_ANYWAY)) {
@@ -787,14 +891,15 @@ main{display:block;height:auto}
         }
         if (o.tee && o.shirt && o.looks[o.tee].print === "stripe" && ["stripe", "wide"].includes(o.looks[o.shirt].material ?? "")) set(o.tee, CALM.tee);
         const { mood, rule } = { mood: pick(["warm", "cool"]), rule: pick(["quiet", "quiet", "pop", "pop", "pop", "near", "opposite"]) };
+        const lean = day?.lean, inSeason = (c) => !!lean && SEASON_COLORS[lean.season].includes(c.name), SEASON_ODDS = 0.6, SEASON_BONUS = 0.2;
         const worn = [o.tee, o.shirt, o.mid, o.vest, o.outer, o.coat, o.scarf, o.fabric, o.shoe, o.hat, o.bag].filter((id) => !!id && id !== "none");
-        const DENIM = ["raw", "washed", "trucker"], CLASSICS = ["Brown", "Tan", "Camel"], BROWNS = ["Tan", "Chocolate"], SMALL = ["tee", "scarf", "tie", "beanie", "cap", "bucket", "crossbody", "sling", "tote", "backpack", "sneaker", "runner", "cardigan", "crewneck", "hoodie"];
+        const DENIM = ["raw", "washed", "trucker"], CLASSICS = ["Brown", "Tan", "Camel"], BROWNS = ["Tan", "Chocolate"], SMALL = ["tee", "scarf", "tie", "beanie", "cap", "bucket", "crossbody", "sling", "tote", "backpack", "umbrella", "sneaker", "runner", "cardigan", "crewneck", "hoodie"];
         const brights = (id) => DENIM.includes(id) ? [] : ITEMS[id].colors.filter((c) => !isNeutral(c.color) && !CLASSICS.includes(c.name));
         const accents = [];
         if (rule !== "quiet") {
           const lead = pick(worn.filter((id) => brights(id).length && !o.looks[id]?.color));
           if (lead) {
-            const option = pick(brights(lead)), { hue } = hueOf(option.color);
+            const seasonal = brights(lead).filter(inSeason), option = pick(lean && seasonal.length && chance(SEASON_ODDS * lean.strength) ? seasonal : brights(lead)), { hue } = hueOf(option.color);
             accents.push({ id: lead, option });
             const [low, high] = { pop: [0, 0], near: [12, 50], opposite: [145, 180] }[rule] ?? [0, 0];
             const partners = high ? worn.filter((id) => id !== lead && SMALL.includes(id)).flatMap((id) => brights(id).filter((c) => {
@@ -818,10 +923,10 @@ main{display:block;height:auto}
         const dye = (id) => {
           const at = layered.indexOf(id), beside = (at < 0 ? [o.fabric] : [layered[at - 1], layered[at + 1]]).map((k) => k && o.looks[k]?.color).filter((c) => !!c);
           const quiet = DENIM.includes(id) ? ITEMS[id].colors.filter((c) => !BROWNS.includes(c.name)) : ITEMS[id].colors.filter((c) => (isNeutral(c.color) || CLASSICS.includes(c.name)) && !(id === "oxford" && BROWNS.includes(c.name) && o.looks.oxford.material !== "corduroy")), from = quiet.length ? quiet : [...ITEMS[id].colors].sort((a, b) => hueOf(a.color).strong - hueOf(b.color).strong).slice(0, 1);
-          set(id, { color: from.map((c) => ({ c, score: suits(c.color, beside) })).sort((a, b) => b.score - a.score)[0].c.color });
+          set(id, { color: from.map((c) => ({ c, score: suits(c.color, beside) + (lean && inSeason(c) ? SEASON_BONUS * lean.strength : 0) })).sort((a, b) => b.score - a.score)[0].c.color });
         };
         for (const id of worn) if (!o.looks[id]?.color) dye(id);
-        if (o.shoe === "loafer") o.sockless = short || chance(0.5);
+        if (o.shoe === "loafer") o.sockless = short || chance(0.5) && !(day && day.low < WARM);
         const echo = accents.length && chance(0.3) ? ITEMS.sock.colors.filter((c) => !isNeutral(c.color) && hueGap(hueOf(c.color).hue, hueOf(accents[0].option.color).hue) < 25)[0] : void 0;
         set("sock", { color: (echo ?? pick(ITEMS.sock.colors.filter((c) => isNeutral(c.color)))).color });
         const brownShoe = o.shoe !== "sneaker" && o.shoe !== "runner" && hueOf(o.looks[o.shoe].color).light > 0.16;
@@ -1032,6 +1137,7 @@ main{display:block;height:auto}
           if (d.set === "color" || d.set === "fit" || d.set === "material" || d.set === "top" || d.set === "print" || d.set === "collar" || d.set === "sleeves" || d.set === "wrap") {
             const hat = pieceIn(S.tab);
             if (d.set === "material" && pieceIn(S.tab) === "trucker" && to !== materialOf("trucker")) setLook({ color: tone("trucker", to === "suede" ? "Tan" : "Indigo") });
+            if (d.set === "material" && hat === "parka" && to !== materialOf(hat)) setLook({ color: tone(hat, to === "corduroy" ? "Tan" : "Sage") });
             if (d.set === "material" && FELT_HATS[hat] && to !== materialOf(hat)) setLook({ color: tone(hat, to === "straw" ? "Natural straw" : FELT_HATS[hat]) });
             setLook({ [d.set]: to });
           } else if (d.set === "jacketfront") {
@@ -1088,6 +1194,24 @@ main{display:block;height:auto}
           paint();
         }
       });
+    }
+  });
+
+  // src/shared/handoff.ts
+  var keyOf, DRESSED, handedOver;
+  var init_handoff = __esm({
+    "src/shared/handoff.ts"() {
+      keyOf = (name) => `wear:${name}`;
+      DRESSED = "dressed";
+      handedOver = () => {
+        const name = new URLSearchParams(location.search).get("wear");
+        if (!name) return void 0;
+        try {
+          return JSON.parse(sessionStorage.getItem(keyOf(name)) ?? "null") ?? void 0;
+        } catch {
+          return void 0;
+        }
+      };
     }
   });
 
@@ -1522,7 +1646,7 @@ main{display:block;height:auto}
           }
           return [0, ...spans.map((s) => s.to)];
         };
-        const down = choose(rows, cols, 4, mostRows, (line2, k) => line2 * stride + k), round = choose(cols, rows, 8, mostCols, (line2, k) => k * stride + line2), idx = [];
+        const down = choose(rows, cols, Math.min(rows, most.even), mostRows, (line2, k) => line2 * stride + k), round = choose(cols, rows, 8, mostCols, (line2, k) => k * stride + line2), idx = [];
         for (let i = 1; i < down.length; i++) for (let j = 1; j < round.length; j++) {
           const [a, b, c, d] = [[i - 1, j - 1], [i - 1, j], [i, j - 1], [i, j]].map(([r, q]) => down[r] * stride + round[q]);
           idx.push(...mirror ? [a, b, c, b, d, c] : [a, c, b, b, c, d]);
@@ -2902,6 +3026,10 @@ main{display:block;height:auto}
             }
             return true;
           },
+          /** Its shape has come back from the worker, or it isn't worn. */
+          get ready() {
+            return !shown2 || !pieces.length || shownVersion === version;
+          },
           get ms() {
             return shown2 ? cost : 0;
           }
@@ -3200,7 +3328,7 @@ main{display:block;height:auto}
   });
 
   // src/scene/art/fronts.ts
-  var V_BOTTOM, BUTTON_ANGLE, LAPEL_LOW_Y, BLAZER_HEM_Y, cutaway, blazerShut, blazerOpen, NECK_SIDE, NECK_JOIN_Y, NECK_HALF, straightEdge, knitFront, knitGap, RALPH_BUTTON, undoneTo, undoneWide, FIRST_BUTTON_Y, SHIRT_COLLAR_GAP, shirtGap, choreGap, bomberGap, buttonedGap, zippedGap, PANEL_PULL, buttonedEdge, zippedEdge, pulledIn, VEST_V_BOTTOM, FISHING_POCKETS, INNER_V_BOTTOM, INNER_OPEN, fishingGap, QUILTED_TOP, SNAP_GAP, quiltedTop, quiltedGap, vestGap, coatGap, COPPER, TRUCKER_BAND_Y, TRUCKER_YOKE_Y, TRUCKER_CUFF_Y, TRUCKER_FLAPS, TRUCKER_SEAMS, WOOL_HEM_Y, WOOL_CUFF_Y, RIB_HEIGHT, BOMBER_END_Y, SHIRT_BUTTON_GAP;
+  var V_BOTTOM, BUTTON_ANGLE, LAPEL_LOW_Y, BLAZER_HEM_Y, cutaway, blazerShut, blazerOpen, NECK_SIDE, NECK_JOIN_Y, NECK_HALF, straightEdge, knitFront, knitGap, RALPH_BUTTON, undoneTo, undoneWide, FIRST_BUTTON_Y, SHIRT_COLLAR_GAP, shirtGap, choreGap, bomberGap, buttonedGap, zippedGap, PANEL_PULL, buttonedEdge, zippedEdge, pulledIn, VEST_V_BOTTOM, FISHING_POCKETS, INNER_V_BOTTOM, INNER_OPEN, fishingGap, QUILTED_TOP, SNAP_GAP, quiltedTop, quiltedGap, vestGap, coatGap, COPPER, TRUCKER_BAND_Y, TRUCKER_YOKE_Y, TRUCKER_CUFF_Y, TRUCKER_FLAPS, TRUCKER_SEAMS, WOOL_HEM_Y, WOOL_CUFF_Y, STORM_FLAP, PARKA_POCKET, RIB_HEIGHT, BOMBER_END_Y, SHIRT_BUTTON_GAP;
   var init_fronts = __esm({
     "src/scene/art/fronts.ts"() {
       init_math();
@@ -3270,6 +3398,8 @@ main{display:block;height:auto}
       ];
       WOOL_HEM_Y = BOMBER_HEM_Y + 0.5;
       WOOL_CUFF_Y = 38.2;
+      STORM_FLAP = 0.21;
+      PARKA_POCKET = { from: 0.66, to: 1.3, low: 30.2, top: 37.4 };
       RIB_HEIGHT = 2.2;
       BOMBER_END_Y = BOMBER_HEM_Y - 1.7;
       SHIRT_BUTTON_GAP = 3.3;
@@ -3277,7 +3407,7 @@ main{display:block;height:auto}
   });
 
   // src/scene/art/patterns.ts
-  var REF, CHORE_POCKETS, FLAP_POCKETS, shetland, FIELD_WAIST_Y, patch, cable, aran, QUILT, padding, quilt, wales, suiting, melton, splash, inchesOf, scatter, blob, teardrop, beads, EDGE, EDGE_BEADS, BORDER, LAYERS, HEART, paisley, hawaiian, SHORT_SLEEVE_Y, CUFFED_SLEEVE_Y, ROLL_HIGH, TEE_CUFF_Y, SHIRT_COLLAR_INCHES, shirting, suede, suedeWear, truckerThread, hide, scuffs, pilling, fluff, armRib, ribAndZip, SHELL_SHUT, SHELL_ZIPS, sweatCloth, drape, lettering, letteringReady, insideTank, cutTank, dyeTee, WHOLE_TEE, printOn, BAFFLE, baffleY, plump, quiltRows, frontZip, slitPocket, FLEECE_COLORS, fleeceColors, pileTiles, WOOL, wool, pileFleece, nylonOn;
+  var REF, CHORE_POCKETS, FLAP_POCKETS, shetland, FIELD_WAIST_Y, patch, cable, aran, QUILT, padding, quilt, wales, suiting, melton, splash, inchesOf, scatter, blob, teardrop, beads, EDGE, EDGE_BEADS, BORDER, LAYERS, HEART, paisley, hawaiian, SHORT_SLEEVE_Y, CUFFED_SLEEVE_Y, ROLL_HIGH, TEE_CUFF_Y, SHIRT_COLLAR_INCHES, shirting, suede, suedeWear, truckerThread, hide, scuffs, pilling, fluff, armRib, ribAndZip, SHELL_SHUT, SHELL_ZIPS, sweatCloth, drape, lettering, letteringReady, insideTank, cutTank, dyeTee, WHOLE_TEE, printOn, BAFFLE, baffleY, plump, quiltRows, parkaCloth, parkaPanel, RUFF_FROM, RUFF_TO, fur, frontZip, slitPocket, FLEECE_COLORS, fleeceColors, pileTiles, WOOL, wool, pileFleece, nylonOn;
   var init_patterns = __esm({
     "src/scene/art/patterns.ts"() {
       init_math();
@@ -3904,10 +4034,45 @@ main{display:block;height:auto}
           }
         }
       };
-      frontZip = (art, edge, low, tape) => {
+      parkaCloth = (art) => {
+        const WIDE_WALE = 16;
+        if (art.material === "corduroy") {
+          fillWeave(art, "jersey", REF.parka);
+          wales(art, WIDE_WALE);
+        } else fillWeave(art, "nylon", REF.parka);
+      };
+      parkaPanel = (art, pts) => {
+        const { w } = art.size, both = [art.c, art.k];
+        for (const g of both) {
+          g.save();
+          g.beginPath();
+          for (const shift of [-w, 0, w]) pts.forEach(([a, y], i) => {
+            const at = [artX(art.size, a) + shift, artY(art.size, y)];
+            if (i) g.lineTo(...at);
+            else g.moveTo(...at);
+          });
+          g.clip();
+        }
+        parkaCloth(art);
+        for (const g of both) g.restore();
+        patch(art, pts, "#8b8f74", "rgba(0,0,0,.5)");
+      };
+      RUFF_FROM = 0.2;
+      RUFF_TO = 0.56;
+      fur = (art, where) => {
+        const HAIRS = 9e3, tones = ["#c98d4e", "#4a2c17", "#e3b67e", "#7a4a24", "#b07338"], [low, high] = [where[0][1], where[2][1]];
+        area(art, art.c, where, "#96622f");
+        area(art, art.k, where, "#808080");
+        for (let i = 0; i < HAIRS; i++) {
+          const a = art.rnd() * TURN, y = lerp(low, high, art.rnd()), hair2 = [[a, y], [a + (art.rnd() - 0.5) * 0.06, y + (art.rnd() - 0.5) * 0.12]];
+          line(art, art.c, hair2, tones[i % tones.length], 1.6);
+          line(art, art.k, hair2, i % 2 ? "#e0e0e0" : "#202020", 1.8);
+        }
+      };
+      frontZip = (art, edge, low, tape, teeth = "rgba(255,255,255,.4)") => {
         for (const s of [1, -1]) {
           line(art, art.c, alongEdge(edge, s, 0.02, low, 59), tape, 16);
-          line(art, art.c, alongEdge(edge, s, 0.012, low, 59), "rgba(255,255,255,.4)", 6, [3, 2.5]);
+          line(art, art.c, alongEdge(edge, s, 0.012, low, 59), teeth, 6, [3, 2.5]);
           line(art, art.k, alongEdge(edge, s, 0.012, low, 59), "#fff", 7, [3, 2.5]);
         }
       };
@@ -4129,6 +4294,28 @@ main{display:block;height:auto}
             for (const s of [1, -1]) slitPocket(art, FRONT + s * 0.92, 41, FRONT + s * 1.05, 45.4, "#17171b");
           }, (art) => crinkle(art, FRONT, 46, 6, 14, 60, 0.4, "#5a5a62", 0.3)],
           arm: [quiltRows, (art) => crinkle(art, FRONT, 45, 5, 10, 30, 0.4, "#5a5a62", 0.3)]
+        },
+        parka: {
+          body: [(art) => {
+            const { from, to, low, top } = PARKA_POCKET, FLAP_DEEP = 2.1, LOW = 25, HIGH = 61;
+            parkaCloth(art);
+            clouds(art, ["#66725c", "#434e3c"], 50, 5, 0.12);
+            seam(art, ring(PARKA_HEM_Y + 1.1), "#3a4435", 1, 0.4);
+            for (const s of [1, -1]) {
+              const [a, b] = [FRONT + s * from, FRONT + s * to], middle = (a + b) / 2;
+              parkaPanel(art, box(a, b, low, top));
+              parkaPanel(art, [[a - s * 0.02, top + 0.3], [b + s * 0.02, top + 0.3], [b + s * 0.02, top - FLAP_DEEP + 0.5], [middle, top - FLAP_DEEP], [a - s * 0.02, top - FLAP_DEEP + 0.5]]);
+              parkaPanel(art, [[0.72, 47.4], [0.9, 47.9], [1.18, 42.6], [1, 42.1]].map(([round, y]) => [FRONT + s * round, y]));
+            }
+            frontZip(art, choreGap, LOW, "#24241f", "#c99b52");
+            parkaPanel(art, [...alongEdge(choreGap, 1, 0.04, LOW, HIGH), ...alongEdge(choreGap, 1, STORM_FLAP + 0.04, LOW, HIGH).reverse()]);
+          }, (art) => crinkle(art, FRONT, 44, 6, 26, 90, 0.4, "#8f9b84", 0.3)],
+          arm: [(art) => {
+            parkaCloth(art);
+            clouds(art, ["#66725c", "#434e3c"], 24, 5, 0.12);
+            seam(art, [[Math.PI, 33], [Math.PI, 55]], "#3a4435", 1, 0.45);
+            seam(art, ring(37.4), "#3a4435", 1, 0.4);
+          }, (art) => crinkle(art, FRONT, 45, 5, 14, 40, 0.4, "#8f9b84", 0.3)]
         },
         rain: {
           body: [(art) => {
@@ -5059,7 +5246,7 @@ main{display:block;height:auto}
   });
 
   // src/scene/tops/shapes.ts
-  var WRAPPED_OVER, SCARF_NUDGE, SCARF_NUDGE_OVER, SCARF_ROOM, COLLAR_BASE_Y, SHIRT_TOP_Y, BODY_ROWS, BODY_COLS, ARM_ROWS, ARM_COLS, ridge, armpitFan, bodyFolds, armFolds, buttonTrim, SLUNG, slungBag, CROSSES_AT, strapPlane, pressedBy, pressedByStrap, bodyPiece, SLEEVE_RADIUS, RIM_ROWS, rimAt, slack, setSlack, shoulderSlope, setShoulderSlope, PUFF, PUFF_Y, armPiece;
+  var WRAPPED_OVER, SCARF_NUDGE, SCARF_NUDGE_OVER, SCARF_ROOM, COLLAR_BASE_Y, SHIRT_TOP_Y, BODY_ROWS, BODY_COLS, ARM_ROWS, ARM_COLS, ridge, armpitFan, bodyFolds, armFolds, buttonTrim, SLUNG, slungBag, CROSSES_AT, strapPlane, pressedBy, pressedByStrap, bodyPiece, SLEEVE_RADIUS, RIM_ROWS, rimAt, rowAt, slack, setSlack, shoulderSlope, setShoulderSlope, PUFF, PUFF_Y, armPiece;
   var init_shapes2 = __esm({
     "src/scene/tops/shapes.ts"() {
       init_math();
@@ -5171,7 +5358,7 @@ main{display:block;height:auto}
         }, false, !gap);
         const spots = p.buttons?.map(([a, y]) => {
           const low = hem(a), g = gap ? gap(y) : 0;
-          return { row: clamp((y - low) / (topY - low) * rows, 0, rows - 0.01), col: gap ? (a - FRONT - g) / (TURN - 2 * g) * cols : a / TURN * cols };
+          return { row: clamp(rowAt(y, low, topY, rows, p.rim), 0, rows - 0.01), col: gap ? (a - FRONT - g) / (TURN - 2 * g) * cols : a / TURN * cols };
         });
         return makePiece(shape(0), shape(1), rows, cols, !gap, { stiff: p.stiff, shade: p.shade, limit: (x, y, z) => {
           const side = Math.abs(Math.cos(Math.atan2(z, x))), hold2 = (1 - smooth(53.5, 57.5, y)) * (1 - 0.7 * smooth(0.8, 0.97, side) * smooth(48, 52, y)) * (p.still?.(y, Math.atan2(z, x)) ?? 1) * (p.shut && z > 0 ? lerp(0.12, 1, smooth(0.3, 2.4, Math.abs(x))) : 1) * facing2(Math.abs(Math.atan2(x, z)), y);
@@ -5186,6 +5373,10 @@ main{display:block;height:auto}
         if (!thick || i >= RIM_ROWS) return null;
         const t = (i - 1) / (RIM_ROWS - 1) * Math.PI;
         return i ? { inside: thick / 2 * (1 + Math.cos(t)), up: thick / 2 * (1 - Math.sin(t)) } : { inside: thick, up: DEEP };
+      };
+      rowAt = (y, low, top, rows, thick = 0) => {
+        const from = thick ? RIM_ROWS : 0, foot = low + thick / 2;
+        return from + (y - foot) / (top - foot) * (rows - from);
       };
       slack = 1;
       setSlack = (to) => {
@@ -5204,7 +5395,7 @@ main{display:block;height:auto}
           const r = Math.max(0.02, (along(SLEEVE_RADIUS, y) + p.extra - drop * smooth(46, 53, y) + puff * Math.exp(-(((y - PUFF_Y) / 2.6) ** 2)) * (0.6 + 0.4 * Math.cos(a)) + (p.shape?.(y) ?? 0)) * Math.cos(rise)) + (amount && folds(a, y, n) * depth * Math.cos(rise)) - (rim2?.inside ?? 0);
           return { x: SHOULDER_X + Math.cos(a) * r, y: y - SLOPE * Math.sin(2 * rise) * Math.max(0, Math.cos(a)), z: Math.sin(a) * r, w: armWeights(y, n), v: (y - ARM_SHEET.low) / (ARM_SHEET.high - ARM_SHEET.low) };
         }, n === 1);
-        const spots = p.buttons?.map(([a, y]) => ({ row: (y - p.end) / (SHOULDER_Y - p.end) * CAP_START, col: a / TURN * ARM_COLS }));
+        const spots = p.buttons?.map(([a, y]) => ({ row: rowAt(y, p.end, SHOULDER_Y, CAP_START, p.rim), col: a / TURN * ARM_COLS }));
         return makePiece(shape(0), shape(1), ARM_ROWS, ARM_COLS, true, { stiff: p.stiff, shade: p.shade, limit: (_x, y) => {
           const loose = lerp(0.12, 1, smooth(p.end + p.cuff - 0.3, p.end + p.cuff + 1.5, y)) * (1 - smooth(52.5, 55.5, y));
           return { reach: p.room.reach * loose, inward: p.room.inward, outward: p.room.outward };
@@ -5214,7 +5405,7 @@ main{display:block;height:auto}
   });
 
   // src/scene/tops/tops.ts
-  var RELIEF_SOFT, RELIEF_KNIT, buttonFace, liningSheet, shearlingLining, makeTop, truckerLining, fleeceLining, choreLining, dusterLining, fieldLining, fieldButtons, vestLining, suitLining, fishingLining, suitButtons, vestSnaps, coatLining, blazerLining, blazerButtons, choreButtons, coatButtons, scarfSheet, tieSheet, tie, layTie, fringeMat, fringe, tops;
+  var RELIEF_SOFT, RELIEF_KNIT, buttonFace, liningSheet, shearlingLining, makeTop, truckerLining, fleeceLining, choreLining, dusterLining, fieldLining, fieldButtons, vestLining, suitLining, fishingLining, suitButtons, vestSnaps, coatLining, blazerLining, blazerButtons, choreButtons, parkaLining, coatButtons, scarfSheet, tieSheet, tie, layTie, fringeMat, fringe, tops;
   var init_tops = __esm({
     "src/scene/tops/tops.ts"() {
       init_math();
@@ -5296,6 +5487,7 @@ main{display:block;height:auto}
       blazerLining = liningSheet("#dcdcdc", "");
       blazerButtons = buttonFace("#ffffff", "#b8b8b8", "#8a8a8a");
       choreButtons = buttonFace("#ffffff", "#c4c4c4", "#dedede");
+      parkaLining = liningSheet("#dcdcdc", "rgba(70,30,10,.5)");
       coatButtons = buttonFace("#ffffff", "#b8b8b8", "#8a8a8a");
       scarfSheet = paintedSheet(SCARF_SHEET, [(art) => {
         const { w, h } = art.size;
@@ -5400,6 +5592,7 @@ main{display:block;height:auto}
         shell: makeTop("shell", 0.05, 0.24, 0.32, void 0, liningSheet("#3a3c45", "")),
         fleece: makeTop("fleece", 0.16, 1, 1, void 0, fleeceLining),
         puffer: makeTop("puffer", 0.08, 0.36, 0.5, void 0, liningSheet("#2b2b31", "")),
+        parka: makeTop("parka", 0.08, 0.5, 0.62, buttonFace("#4a3020", "#7a5638", "#2c1c12"), parkaLining, COAT_SHEET),
         rain: makeTop("rain", 0.05, 0.62, 0.74, void 0, liningSheet("#8b9098", "")),
         duster: makeTop("duster", 0.03, 0.95, 0.95, void 0, dusterLining, DUSTER_SHEET),
         overcoat: makeTop("overcoat", RELIEF_SOFT, 1, 1, coatButtons, coatLining, COAT_SHEET),
@@ -5638,7 +5831,10 @@ main{display:block;height:auto}
             }
           } else if (id === "trucker" && art.material === "suede") suede(art, base);
           else if (id === "shearling") wool(art, box(0, TURN, 0, 1), 0.4);
-          else if (id === "overcoat") melton(art);
+          else if (id === "parka") {
+            parkaCloth(art);
+            fur(art, box(0, TURN, 1 - RUFF_TO, 1 - RUFF_FROM));
+          } else if (id === "overcoat") melton(art);
           else if (id === "blazer") suiting(art);
           else if (id === "fleece") {
             pileFleece(art, "plain");
@@ -5830,6 +6026,7 @@ main{display:block;height:auto}
         shell: collarSheet("shell", "nylon", REF.shell, "", 0.26),
         fleece: collarSheet("fleece", "jersey", REF.fleece, "", 1),
         puffer: collarSheet("puffer", "nylon", REF.puffer, "", 0.4),
+        parka: collarSheet("parka", "nylon", REF.parka, "", 0.5),
         rain: collarSheet("rain", "nylon", REF.rain, "rgba(0,0,0,.35)", 0.64),
         duster: collarSheet("duster", "jersey", REF.duster, "", 1),
         overcoat: collarSheet("overcoat", "jersey", REF.overcoat, "#8a6338", 1),
@@ -6163,13 +6360,15 @@ main{display:block;height:auto}
       init_body2();
       init_brushes();
       init_shapes2();
+      init_patterns();
+      init_leather();
       init_collars();
       hood = skin(new THREE.BufferGeometry(), collarSheets.hoodie.mat);
       cordMat = mat("#f0ece2", 0.9);
       cords = skin(new THREE.BufferGeometry(), cordMat);
       SCARF_HOOD = 0.5;
-      layHood = (size, inner, outer, collars, GAP = 0.03) => {
-        const ROWS = 44, COLS = 160, CLEAR = 0.2;
+      layHood = (size, inner, outer, collars, GAP = 0.03, ruffed = false) => {
+        const ROWS = 44, COLS = 160, CLEAR = 0.2, TUCK = 0.6, TUCKED = 0.1;
         const SAMPLES = 28, SLOPE = 1.5, profiles = /* @__PURE__ */ new Map();
         const profileAt = (turn2) => {
           let found = profiles.get(turn2);
@@ -6197,13 +6396,20 @@ main{display:block;height:auto}
           at.z *= k;
         };
         swap(hood, tube(ROWS, COLS, (i, turn2) => {
-          const t = 1 - i / ROWS, a = FRONT + GAP + turn2 / TURN * (TURN - 2 * GAP), back = smooth(-0.25, 0.85, -Math.sin(a)), tip = smooth(0.55, 1, -Math.sin(a)), near = 2.45 + lerp(inner, outer, smooth(-0.75, 0.1, -Math.sin(a)));
+          const fromEnd = Math.min(turn2, TURN - turn2) / TURN * (TURN - 2 * GAP), kept = GAP === SCARF_HOOD ? lerp(TUCKED, 1, Math.sqrt(1 - (1 - clamp(fromEnd / TUCK)) ** 2)) : 1;
+          const t = (1 - i / ROWS) * kept, a = FRONT + GAP + turn2 / TURN * (TURN - 2 * GAP), back = smooth(-0.25, 0.85, -Math.sin(a)), tip = smooth(0.55, 1, -Math.sin(a)), near = 2.45 + lerp(inner, outer, smooth(-0.75, 0.1, -Math.sin(a)));
           const path = [[0, 0.1, -0.6], [0.2, 0.1, lerp(0.6, 1.1, back)], [0.34, 0.45, lerp(1, 1.75, back)], [0.5, lerp(0.85, 1.7, back), lerp(0.7, 1.1, back)], [0.72, lerp(1.15, 2.5, back), lerp(-0.1, -1.2, back) - 0.8 * tip], [0.9, lerp(1.2, 2.5, back), lerp(-0.7, -3.3, back) - 2.2 * tip], [1, lerp(1, 1.3, back), lerp(-0.95, -4.1, back) - 3 * tip]];
           const fold = 0.13 * back * Math.sin(t * 15 + 1.6 * Math.cos(a * 2)) * smooth(0.3, 0.5, t) + 0.06 * Math.sin(a * 7 + t * 5) - 0.22 * Math.exp(-(((a - BACK) / 0.05) ** 2)) * smooth(0.3, 0.5, t), q = near + along(path.map((p) => [p[0], p[1]]), t) + fold;
           const at = { x: Math.cos(a) * q, y: COLLAR_BASE_Y + along(path.map((p) => [p[0], p[2]]), t) - 0.7 * Math.max(0, Math.sin(a)) ** 2 - 1.15 * Math.exp(-(((a - FRONT - (a > BACK ? TURN : 0)) / 0.42) ** 2)) * smooth(0.05, 0.3, t), z: Math.sin(a) * q };
           if (t > 0.45) restOn(size, at, 0.15 + (0.25 + 0.5 * back) * Math.sin(Math.PI * clamp((t - 0.45) / 0.55)));
           overCollar(at, t, turn2);
-          return { ...at, w: [["spine", 1]] };
+          if (ruffed && t > RUFF_FROM && t < RUFF_TO) {
+            const THICK2 = 0.62, round = (t - RUFF_FROM) / (RUFF_TO - RUFF_FROM) * Math.PI, tufts = 0.8 + 0.45 * noise(at.x * 2.6, at.y * 2.6 + t * 9, at.z * 2.6), out = THICK2 * tufts * Math.sqrt(Math.sin(round)), far = Math.hypot(at.x, at.z), k = 1 - out * Math.cos(round) / far;
+            at.x *= k;
+            at.z *= k;
+            at.y += out * Math.sin(round);
+          }
+          return { ...at, v: 1 - t, w: [["spine", 1]] };
         }, false, false));
       };
       layCords = (size, inner) => {
@@ -6217,7 +6423,7 @@ main{display:block;height:auto}
   });
 
   // src/scene/extras/bags.ts
-  var BAG_SHEET, bagCloth, zipLine, FLAP_V, bagSheets, pouch, strapMat, crossbody, backpack, sling, messenger, straps, squared, setSquared, boxed, onCloth, facing, collarUnderStrap, setCollarUnderStrap, strap, toteHandle, tote, TOTE, caseMetal, caseHandle, briefcase, CASE, HELD, overSatchel, setOverSatchel, heldBag, besideTote, setBesideTote, GRIP, COAT_AIR, LEG_AIR, holdBag;
+  var FIST_TURNED, BAG_SHEET, bagCloth, zipLine, FLAP_V, bagSheets, pouch, strapMat, crossbody, backpack, sling, messenger, straps, squared, setSquared, boxed, onCloth, facing, collarUnderStrap, setCollarUnderStrap, strap, toteHandle, tote, TOTE, caseMetal, caseHandle, briefcase, CASE, HELD, umbrella, umbrellaMetal, UMBRELLA_HOLD, holdUmbrella, overSatchel, setOverSatchel, heldBag, besideTote, setBesideTote, GRIP, COAT_AIR, LEG_AIR, holdBag;
   var init_bags = __esm({
     "src/scene/extras/bags.ts"() {
       init_math();
@@ -6228,6 +6434,7 @@ main{display:block;height:auto}
       init_brushes();
       init_sheet();
       init_patterns();
+      FIST_TURNED = 0.6;
       BAG_SHEET = { w: 1024, h: 512, low: 0, high: 1 };
       bagCloth = (id, draw) => paintedSheet(BAG_SHEET, [(art) => {
         fillWeave(art, { nylon: "nylon", leather: "leather", canvas: "twill" }[art.material] ?? "nylon", REF[id]);
@@ -6286,6 +6493,9 @@ main{display:block;height:auto}
           const frame2 = [...box(at(0.06), at(0.94), 0.09, 0.91), [at(0.06), 0.09]];
           line(art, art.c, frame2, "rgba(0,0,0,.35)", 5);
           line(art, art.k, frame2, "#000", 7);
+        }),
+        umbrella: bagCloth("umbrella", (art) => {
+          seam(art, ring(0.03), "rgba(0,0,0,.35)", 1, 0.2);
         }),
         tote: bagCloth("tote", (art) => {
           seam(art, ring(0.93), "rgba(90,70,45,.6)", 1, 0.2);
@@ -6411,6 +6621,40 @@ main{display:block;height:auto}
         add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-2.3, 0.2], [-2.15, 1.2], [-1.4, 1.75], [0, 1.85], [1.4, 1.75], [2.15, 1.2], [2.3, 0.2]].map(([z, h]) => V(0, top + h, z))), 40, 0.33, 10), caseHandle);
       }
       HELD = { tote: { bag: tote, ...TOTE, reach: 2.4, tilt: 0.6 }, briefcase: { bag: briefcase, ...CASE, reach: 0, tilt: 0.12 } };
+      umbrella = new THREE.Group();
+      umbrellaMetal = mat("#b9bcc4", 0.35);
+      umbrella.visible = false;
+      root.add(umbrella);
+      {
+        const PANELS2 = 8, WIDE = 19, TOP = 35, DEEP = 7, SCALLOP = 0.075, ROWS = 14, add = (g, m, shades = true) => {
+          const o = new THREE.Mesh(g, m);
+          o.castShadow = shades;
+          o.receiveShadow = shades;
+          umbrella.add(o);
+        };
+        const canopy = (t, a) => {
+          const between = Math.abs(Math.sin(a * PANELS2 / 2)), r = WIDE * Math.sin(t * Math.PI / 2 * 0.94) * (1 - SCALLOP * between * t * t);
+          return { x: Math.cos(a) * r, y: TOP - DEEP * t ** 2.2 - 0.5 * between * t * (1 - t) * 2, z: Math.sin(a) * r };
+        };
+        add(tube(ROWS, PANELS2 * 8, (i, a) => canopy(1 - i / ROWS, a), false, true, true), bagSheets.umbrella.mat, false);
+        const path = (points, thick, m, steps = 24) => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), steps, thick, 8), m);
+        path([V(0, -1, 0), V(0, TOP + 1.8, 0)], 0.2, umbrellaMetal, 1);
+        for (let n = 0; n < PANELS2; n++) {
+          const a = n / PANELS2 * TURN, at = (t) => {
+            const p = canopy(t, a);
+            return V(p.x, p.y - 0.14, p.z);
+          };
+          path([0.02, 0.25, 0.5, 0.75, 1].map(at), 0.09, umbrellaMetal, 12);
+          path([V(0, TOP - 9, 0), at(0.42)], 0.08, umbrellaMetal, 1);
+        }
+        path([[0, 1.6], [0, -1], [0, -4], [0.3, -5.6], [1.5, -6.5], [2.7, -5.7], [2.9, -4.6]].map(([z, y]) => V(0, y, z)), 0.42, caseHandle);
+      }
+      UMBRELLA_HOLD = { wrist: V(-7.6, 46.5, 8), way: V(0, 0.15, 1), side: V(Math.cos(FIST_TURNED), Math.sin(FIST_TURNED), 0) };
+      holdUmbrella = () => {
+        const PALM = V(0.41, -1.5, -0.28), LEAN_IN = 0.17, LEAN_BACK2 = 0.12;
+        umbrella.position.copy(PALM.clone().applyQuaternion(B.hand1.quaternion).add(B.hand1.position));
+        umbrella.rotation.set(-LEAN_BACK2, 0, -LEAN_IN);
+      };
       overSatchel = 0;
       setOverSatchel = (to) => {
         overSatchel = to;
@@ -6819,15 +7063,15 @@ main{display:block;height:auto}
         return (y) => y <= low || y >= high ? size(y) : { rx: rx(y), rz: rz(y) };
       };
       dressExtras = (outside, slungOn, innerRoom, outerRoom, chainOn, cordsOn, collars, chainCollar, overChain, chainOnKnit) => {
-        const rainHood = S.outer === "rain", hooded = S.mid === "hoodie", chestShows = !isShut(S.outer) && !isShut(S.vest) && S.scarf !== "scarf";
-        hood.visible = hooded || rainHood;
+        const ownHood = S.coat === "parka" ? S.coat : S.outer === "rain" ? S.outer : null, hooded = S.mid === "hoodie", chestShows = !isShut(S.outer) && !isShut(S.vest) && S.scarf !== "scarf";
+        hood.visible = hooded || !!ownHood;
         cords.visible = hooded && chestShows;
         if (hooded) layCords(cordsOn, innerRoom);
         if (hood.visible) {
-          const OPEN_HOOD = 0.34, scarfOn = S.scarf === "scarf", sheet2 = collarSheets[rainHood ? "rain" : "hoodie"].mat;
+          const OPEN_HOOD = 0.34, scarfOn = S.scarf === "scarf", sheet2 = collarSheets[ownHood ?? "hoodie"].mat;
           hood.material = sheet2;
           solid.set(hood, sheet2);
-          layHood(outside, rainHood ? outerRoom - 0.3 : innerRoom + 0.15 + (scarfOn ? SCARF_ROOM : 0), outerRoom, collars, scarfOn && !isShut(S.outer) ? SCARF_HOOD : rainHood && !isShut("rain") ? OPEN_HOOD : void 0);
+          layHood(outside, ownHood ? outerRoom - 0.3 : innerRoom + 0.15 + (scarfOn ? SCARF_ROOM : 0), outerRoom, ownHood === "parka" ? [] : collars, scarfOn && !isShut(S.outer) ? SCARF_HOOD : ownHood && !isShut(ownHood) ? OPEN_HOOD : void 0, ownHood === "parka");
         }
         for (const [id, g] of Object.entries(glasses)) g.visible = id === S.glasses;
         for (const [id, m] of Object.entries(necklaces)) m.visible = id === S.chain;
@@ -6836,6 +7080,7 @@ main{display:block;height:auto}
         const slung = { crossbody, sling, messenger };
         for (const [id, m] of Object.entries(slung)) m.visible = id === S.bag;
         backpack.visible = S.bag === "backpack";
+        umbrella.visible = S.bag === "umbrella";
         for (const [id, h] of Object.entries(HELD)) h.bag.visible = id === S.bag;
         straps[0].visible = S.bag in slung || backpack.visible;
         straps[1].visible = backpack.visible;
@@ -7196,9 +7441,9 @@ main{display:block;height:auto}
           worn.push(tieSheet);
         }
         for (const id of [S.tee, S.shirt, S.mid, S.vest, S.outer, S.coat, S.scarf === "scarf" ? "scarf" : "none"]) if (id !== "none") {
-          const rough = SHINE[materialOf(id)], collarSheetOf = id in collarSheets ? collarSheets[id] : null;
+          const cords2 = id === "parka" && materialOf(id) === "corduroy" ? 1 : void 0, rough = cords2 ?? SHINE[materialOf(id)], collarSheetOf = id in collarSheets ? collarSheets[id] : null;
           for (const sheet2 of /* @__PURE__ */ new Set([tops[id].body, tops[id].arm, collarSheetOf])) if (sheet2) {
-            sheet2.setLook(colorOf(id), id === "tee" ? `|${printOf(id)}${sheet2 === tops.tee.arm ? `|${sleevesOf(id)}` : lettering ? "|set" : ""}` : id === "oxford" && sheet2 === tops.oxford.arm ? `${materialOf(id)}|${sleevesOf(id)}` : id === "oxford" && sheet2 === collarSheetOf ? `${materialOf(id)}|${campCollar() ? "camp" : "down"}` : id === "quilted" && topSnapUndone() ? "undone" : materialOf(id), rough, void 0, isShut(id));
+            sheet2.setLook(colorOf(id), id === "tee" ? `|${printOf(id)}${sheet2 === tops.tee.arm ? `|${sleevesOf(id)}` : lettering ? "|set" : ""}` : id === "oxford" && sheet2 === tops.oxford.arm ? `${materialOf(id)}|${sleevesOf(id)}` : id === "oxford" && sheet2 === collarSheetOf ? `${materialOf(id)}|${campCollar() ? "camp" : "down"}` : id === "quilted" && topSnapUndone() ? "undone" : materialOf(id), rough, cords2, isShut(id));
             worn.push(sheet2);
           }
         }
@@ -7231,6 +7476,7 @@ main{display:block;height:auto}
         vestSnaps.color.set(colorOf("quilted")).multiplyScalar(0.45);
         coatLining.color.set(colorOf("overcoat")).multiplyScalar(0.55);
         dusterLining.color.set(colorOf("duster")).multiplyScalar(0.6);
+        parkaLining.color.set(materialOf("parka") === "corduroy" ? "#d2b184" : "#f07a34");
         fieldLining.color.set(colorOf("field")).multiplyScalar(0.75);
         fieldButtons.color.set(colorOf("field")).multiplyScalar(0.6);
         blazerLining.color.set(colorOf("blazer")).lerp(white, 0.12);
@@ -7274,14 +7520,14 @@ main{display:block;height:auto}
       init_glasses();
       init_watches();
       init_simulate();
-      FRAMES = { all: [44, 35, 86, 46], allWithHat: [44, 36.5, 91, 46], hat: [66, 64, 19, 19], tee: [52, 47, 32, 26], shirt: [52, 47, 32, 26], mid: [52, 47, 32, 26], vest: [52, 47, 32, 26], outer: [50, 45, 36, 28], coat: [44, 38, 56, 34], scarf: [54, 50, 26, 22], pants: [30, 22, 52, 26], shoe: [16, 5.5, 17, 20], bag: [44, 40, 48, 40], glasses: [66.5, 65.5, 14, 14], chain: [56, 55, 18, 20], watch: [39, 36, 18, 25] };
+      FRAMES = { all: [44, 35, 86, 46], allWithHat: [44, 36.5, 91, 46], allWithUmbrella: [44, 39, 97, 46], hat: [66, 64, 19, 19], tee: [52, 47, 32, 26], shirt: [52, 47, 32, 26], mid: [52, 47, 32, 26], vest: [52, 47, 32, 26], outer: [50, 45, 36, 28], coat: [44, 38, 56, 34], scarf: [54, 50, 26, 22], pants: [30, 22, 52, 26], shoe: [16, 5.5, 17, 20], bag: [44, 40, 48, 40], glasses: [66.5, 65.5, 14, 14], chain: [56, 55, 18, 20], watch: [39, 36, 18, 25] };
       frame = FRAMES.all;
       frameGoal = FRAMES.all;
       moveFrame = (to) => {
         frame = to;
       };
       setFrame = () => {
-        frameGoal = FRAMES[S.close && !(S.tab === "bag" && heldBag()) ? S.tab : S.hat === "none" ? "all" : "allWithHat"];
+        frameGoal = FRAMES[S.close && !(S.tab === "bag" && (heldBag() || S.bag === "umbrella")) ? S.tab : S.bag === "umbrella" ? "allWithUmbrella" : S.hat === "none" ? "all" : "allWithHat"];
       };
       root.traverse((o) => {
         const m = o;
@@ -7293,7 +7539,7 @@ main{display:block;height:auto}
       FINE_LAYER = 2;
       camera.layers.enable(GHOST_LAYER);
       ghosts.forEach((g) => g.layers.set(GHOST_LAYER));
-      for (const g of [...Object.values(hatGroups), ...Object.values(glasses), ...Object.values(watches), tote, briefcase]) g.traverse((o) => o.layers.enable(FINE_LAYER));
+      for (const g of [...Object.values(hatGroups), ...Object.values(glasses), ...Object.values(watches), tote, briefcase, umbrella]) g.traverse((o) => o.layers.enable(FINE_LAYER));
       drawSilhouette = (() => {
         const BLUR_INCHES = 0.27, BLUR_PIXELS = 4;
         const target = (samples) => new THREE.WebGLRenderTarget(1, 1, { samples, depthBuffer: samples > 0 }), mask = target(4), half = target(0), soft = target(0);
@@ -7357,7 +7603,7 @@ main{display:block;height:auto}
   });
 
   // src/scene/dress.ts
-  var HIP_HAND_Y, handRestX, hipHandX, pocketAt, chestOut, backOut, sleeveThick, POCKETS, findPockets, SHIRT_FEEL, pantsShape, toBuild, built, madeAhead, planOutfit, shownCreases, LEAN_BACK, shortsRoom, dress;
+  var HIP_HAND_Y, handRestX, hipHandX, pocketAt, chestOut, backOut, sleeveThick, THICK_ENDS, POCKETS, findPockets, SHIRT_FEEL, pantsShape, toBuild, built, madeAhead, planOutfit, shownCreases, LEAN_BACK, shortsRoom, dress;
   var init_dress = __esm({
     "src/scene/dress.ts"() {
       init_version();
@@ -7399,7 +7645,8 @@ main{display:block;height:auto}
       chestOut = 5;
       backOut = 5;
       sleeveThick = 2;
-      POCKETS = { hoodie: [0.52, 44, 0.9], blazer: [1, 40.4, 0], chore: [1, 40, 0], barn: [0.92, 45, 0.45], field: [1, 40.6, 0], rain: [1.05, 42, 0.2], bomber: [0.92, 43.4, 0.45], leather: [0.92, 45.4, 0], shearling: [0.94, 43.8, 0.45], shell: [0.94, 43.4, 0.45], fleece: [0.94, 43.4, 0.45], puffer: [0.94, 43.4, 0.45], overcoat: [1.18, 38, 0], duster: [1.22, 40, 0] };
+      THICK_ENDS = { shearling: 0.55, puffer: 0.5, parka: 0.5, fleece: 0.45, overcoat: 0.4, barn: 0.32, leather: 0.28, bomber: 0.28, trucker: 0.26, chore: 0.24, field: 0.24, blazer: 0.22 };
+      POCKETS = { hoodie: [0.52, 44, 0.9], blazer: [1, 40.4, 0], chore: [1, 40, 0], barn: [0.92, 45, 0.45], field: [1, 40.6, 0], rain: [1.05, 42, 0.2], bomber: [0.92, 43.4, 0.45], leather: [0.92, 45.4, 0], shearling: [0.94, 43.8, 0.45], shell: [0.94, 43.4, 0.45], fleece: [0.94, 43.4, 0.45], puffer: [0.94, 43.4, 0.45], parka: [0.94, 43.4, 0.45], overcoat: [1.18, 38, 0], duster: [1.22, 40, 0] };
       findPockets = (f, outside, hem) => {
         const top = [S.coat, S.outer, S.vest, S.mid].find((id) => id !== "none") ?? "none", LOW_HEM = 35, HIP_POCKET = 1.12;
         const waist = f.waistY - 2.6, own = [HIP_POCKET, hem > LOW_HEM ? Math.min(waist, hem - 0.3) : waist, 0], [round, y, turnIn] = POCKETS[top] ?? own, leg = f.section(y);
@@ -7850,7 +8097,7 @@ main{display:block;height:auto}
         setCollarUnderStrap(camp && !jacketOn && !coatOn && !scarfOn && underCollar.length ? RIDES_UP + Math.max(...underCollar.map((l) => l.padded ?? 0)) : 0);
         if (camp) tailor(campCut, oxfordSize, shirtFront, campNeck, jacketOn || coatOn || scarfOn, campLapels, shirtCollar, collarSheets.oxford, [1 / SHIRT_COLLAR_INCHES[0], 1 / SHIRT_COLLAR_INCHES[1]], scarfOn ? [] : underCollar);
         else if (oxford) {
-          const underRib = S.outer === "bomber" || S.outer === "shell" || S.outer === "fleece" || S.outer === "puffer" || S.outer === "rain" && isShut("rain");
+          const underRib = S.outer === "bomber" || S.outer === "shell" || S.outer === "fleece" || S.outer === "puffer" || S.outer in HOODED && isShut(S.outer);
           const crew = inPullover() || scarfOn;
           const plan = { extra: crew ? 0 : 0.1, gap: open ? SHIRT_COLLAR_GAP : tieOn ? 0.24 : undone ? 0.13 + 0.12 * Math.min(undone, 3) : 0.13, stand: 1.25, fall: crew ? 0.95 : 1.75, point: crew ? 0.2 : 1.35, spread: crew ? 0.3 : underRib ? 0.12 : covered ? 0.55 : 1, on: crew ? void 0 : oxfordSize, flat: jacketOn || coatOn, close: jacketOn || coatOn, over: crew ? void 0 : underCollar };
           if (shirtFront && !tieOn && !crew) Object.assign(plan, sewnOn(oxfordSize, shirtFront, plan.extra));
@@ -7866,7 +8113,7 @@ main{display:block;height:auto}
         fringe.visible = scarfOn && !scarfTucked;
         const layBundle = () => {
           const under2 = outside, held2 = jacketOn || coatOn || S.mid === "hoodie", TURN_ROWS = 120, TURN_COLS = 36, NECK2 = 2.15, NECKLINE = COLLAR_BASE_Y + 0.5, LOOSE_OVER = 0.45, SPILL = 2, CLEAR = 0.08, MOST_PUSH = 0.35, DEEPEST = 0.29;
-          const TALL_COLLAR = 61.1, WOOL_COLLAR = 60.6, FOLDED_COLLAR = 60.1, tall = S.mid === "hoodie" || S.outer === "rain" || S.outer in HIGH_COLLARS && S.outer !== "shearling", collarTop = tall ? TALL_COLLAR : S.outer === "shearling" ? WOOL_COLLAR : FOLDED_COLLAR;
+          const TALL_COLLAR = 61.1, WOOL_COLLAR = 60.6, FOLDED_COLLAR = 60.1, tall = S.mid === "hoodie" || S.outer in HOODED || S.coat in HOODED || S.outer in HIGH_COLLARS && S.outer !== "shearling", collarTop = tall ? TALL_COLLAR : S.outer === "shearling" ? WOOL_COLLAR : FOLDED_COLLAR;
           const most2 = (a, y) => held2 ? 2.35 + roomAt(neckRoom + SCARF_ROOM, a) - CLEAR + SPILL * smooth(collarTop, collarTop + LOOSE_OVER, y) : Infinity;
           const TURNS = [{ y: 59.5, half: 1, out: 1.8, dip: 0.75, slant: 0.16, way: 0.4 }, { y: 60.4, half: 0.9, out: 1.95, dip: 0.7, slant: 0.24, way: 2.6 }, { y: 61.1, half: 0.75, out: 1.65, dip: 0.75, slant: 0.2, way: 5.2 }];
           const turn2 = (n, amount) => {
@@ -7951,14 +8198,13 @@ main{display:block;height:auto}
         };
         const FOLDED = 0.4;
         let foldRoom = 0;
-        const jacket = S.outer;
-        outerCollar.visible = jacket !== "none";
+        outerCollar.visible = false;
         for (const { mesh } of [...jacketLapels, ...coatLapels]) mesh.visible = false;
-        if (jacket !== "none") {
-          const rainOn = jacket === "rain", puffy = jacket === "puffer", straight = jacket === "chore" || jacket === "barn" || jacket === "field" || jacket === "blazer" || rainOn, tailoredOn = jacket === "blazer", funnel = jacket === "shell" || jacket === "fleece" || rainOn || puffy, woolly = jacket === "shearling", leatherOn = jacket === "leather" || woolly, denimOn = jacket === "trucker", end = rainOn ? RAIN_HEM_Y : tailoredOn ? BLAZER_HEM_Y : straight ? CHORE_HEM_Y : denimOn ? TRUCKER_HEM_Y : BOMBER_END_Y, base2 = layerOver(outside, outsideHem, puffy || woolly ? 0.85 : straight || denimOn ? 0.55 : 0.7, tailoredOn ? 0.6 : straight ? 1 : denimOn ? 0.5 : 0.9, jacket), arm = sleeveRoom + sleeveAir(puffy || woolly ? 0.75 : straight || denimOn ? 0.5 : 0.6, coatOn) + armFit(jacket);
+        const putOnJacket = (jacket) => {
+          const hidden = jacket !== "parka" && coatOn, rainOn = jacket === "rain", parkaOn = jacket === "parka", ownHood = jacket in HOODED, puffy = jacket === "puffer" || parkaOn, straight = jacket === "chore" || jacket === "barn" || jacket === "field" || jacket === "blazer" || rainOn, tailoredOn = jacket === "blazer", funnel = jacket === "shell" || jacket === "fleece" || rainOn || puffy, woolly = jacket === "shearling", leatherOn = jacket === "leather" || woolly, denimOn = jacket === "trucker", hangs = straight || parkaOn, end = rainOn ? RAIN_HEM_Y : parkaOn ? PARKA_HEM_Y : tailoredOn ? BLAZER_HEM_Y : straight ? CHORE_HEM_Y : denimOn ? TRUCKER_HEM_Y : BOMBER_END_Y, base2 = layerOver(outside, outsideHem, puffy || woolly ? 0.85 : straight || denimOn ? 0.55 : 0.7, tailoredOn ? 0.6 : hangs ? 1 : denimOn ? 0.5 : 0.9, jacket), arm = sleeveRoom + sleeveAir(puffy || woolly ? 0.75 : straight || denimOn ? 0.5 : 0.6, hidden) + armFit(jacket);
           drop += roomyArm(jacket);
           const dropNow = drop;
-          const RIM = 0.55, WOOL_THICK = 0.36, woolEnd = (y, top) => {
+          const WOOL_THICK = 0.36, woolEnd = (y, top) => {
             const ROUND2 = 0.9;
             return WOOL_THICK * Math.sqrt(1 - clamp((y - top + ROUND2) / ROUND2) ** 2);
           };
@@ -7966,7 +8212,7 @@ main{display:block;height:auto}
           const puff = (denimOn ? 0.12 : puffy ? 0 : leatherOn ? 0.35 : 0.7) * puffOf(jacket), shape2 = overBoxy(jacket) ? base2 : jacket === "field" || tailoredOn ? (y) => {
             const b = base2(y), pull = tailoredOn ? 0.5 * Math.exp(-(((y - LAPEL_LOW_Y) / 3.4) ** 2)) : 0.45 * Math.exp(-(((y - FIELD_WAIST_Y) / 1.6) ** 2)), u = y >= innerHem || tailoredOn ? inside(Math.max(y, innerHem)) : null;
             return { rx: Math.max(b.rx - pull, u ? Math.min(b.rx, u.rx + CINCH_ROOM) : 0), rz: Math.max(b.rz - pull, u ? Math.min(b.rz, u.rz + CINCH_ROOM) : 0) };
-          } : straight ? base2 : (y) => {
+          } : hangs ? base2 : (y) => {
             const b = base2(y), d = puff * Math.exp(-(((y - BOMBER_HEM_Y - 2.4) / 2.2) ** 2)) + (woolly ? woolEnd(y, WOOL_HEM_Y) : -0.15 * (1 - smooth(BOMBER_HEM_Y, BOMBER_HEM_Y + 1, y)));
             return { rx: b.rx + d, rz: b.rz + d };
           };
@@ -7984,56 +8230,75 @@ main{display:block;height:auto}
             return { rx: lerp(even.rx, own.rx, t), rz: lerp(even.rz, own.rz, t) };
           }, neck, neckDepth, inside) : shape2);
           const SCARF_PARTS = 0.17;
-          const DOWN = 0.62, quilt2 = (y) => DOWN * plump(y) * (1 - smooth(55, 58, y)), bodySize = puffy ? (y) => {
+          const DOWN = parkaOn ? 1.05 : 0.62, HEM_ROUND = 2.5, quilt2 = (y) => DOWN * (parkaOn ? smooth(end - 1, end + HEM_ROUND, y) : plump(y)) * (1 - smooth(55, 58, y)), bodySize = puffy ? (y) => {
             const b = size(y), d = quilt2(y);
             return { rx: b.rx + d, rz: b.rz + d };
           } : size;
-          const drawnOpen = straight ? choreGap : bomberGap;
+          const padded = (y) => {
+            const b = size(y), d = DOWN * (1 - smooth(55, 58, y));
+            return { rx: b.rx + d, rz: b.rz + d };
+          };
+          const drawnOpen = hangs ? choreGap : bomberGap;
           const shut = isShut(jacket), zips = leatherOn || jacket === "bomber" || funnel, gap = tailoredOn ? foldLine(TAILORED.blazer, size, neck, shut ? blazerShut : (y) => blazerOpen(y) + (scarfOn ? SCARF_PARTS : 0)) : shut ? funnel ? () => SHELL_SHUT : zips ? zippedGap : buttonedGap : hung(bodySize, end, NECK_JOIN_Y, drawnOpen), buttonAt = (y) => FRONT + (shut ? 5e-3 : gap(y) + BUTTON_ANGLE);
+          const panels = (a, y) => {
+            const away2 = Math.atan2(Math.cos(a), Math.sin(a)), off = Math.abs(away2), SOFT = 0.05, { from, to, low, top } = PARKA_POCKET, PROUD = 0.22, LUMPS = 0.85, WIDE = 2.4, TALL = 0.36;
+            const pocket = Math.sin(a) > 0 ? smooth(from - SOFT, from + SOFT, off) * (1 - smooth(to - SOFT, to + SOFT, off)) * smooth(low - 0.3, low + 0.3, y) * (1 - smooth(top, top + 0.6, y)) : 0;
+            const past = off - Math.max(0, gap(y)), flap = away2 < 0 ? 1 - smooth(STORM_FLAP - SOFT, STORM_FLAP + SOFT, past) : 0;
+            const raised2 = Math.max(pocket, flap * smooth(end, end + 1, y) * (1 - smooth(55, 58, y)));
+            return raised2 * PROUD + LUMPS * (1 - 0.6 * raised2) * (noise(Math.cos(a) * WIDE, y * TALL, Math.sin(a) * WIDE) - 0.5) * smooth(end, end + HEM_ROUND, y) * (1 - smooth(53, 57, y));
+          };
           overChain.push({ size, gap });
           wear(jacket, () => {
             const buttons = [];
             if (tailoredOn) buttons.push([buttonAt(LAPEL_LOW_Y - 1), LAPEL_LOW_Y - 1], [buttonAt(LAPEL_LOW_Y - 4.6) + (shut ? gap(LAPEL_LOW_Y - 4.6) + 0.03 : 0), LAPEL_LOW_Y - 4.6]);
             else if (straight && !rainOn) for (let y = 35.5; y < 56; y += 4.6) buttons.push([buttonAt(y), y]);
+            if (parkaOn) for (let y = 30; y < 57; y += 4.6) buttons.push([FRONT + Math.max(0, gap(y)) + STORM_FLAP / 2 + 0.04, y]);
             if (denimOn) for (let y = TRUCKER_HEM_Y + 0.8; y < 56; y += 2.9) buttons.push([buttonAt(y), y]);
-            const stiff = rainOn ? 0.12 : puffy ? 0.3 : straight || denimOn ? 0.2 : leatherOn ? 0.24 : 0.07, depth = coatOn ? UNDER : void 0, room = coatOn ? under : tailoredOn ? { reach: 0.4, inward: 0.25, outward: 0.35 } : puffy ? { reach: 0.32, inward: 0.15, outward: 0.35 } : { reach: straight || denimOn ? 0.6 : leatherOn ? 0.55 : 0.8, inward: 0.3, outward: 0.9 };
-            const folds = bodyFolds(tailoredOn ? { fan: 0.12, drape: 0.1, crumple: 0.05, gather: 0, gatherY: 0 } : straight ? { fan: 0.22, drape: 0.2, crumple: 0.12, gather: 0, gatherY: 0 } : denimOn ? { fan: 0.2, drape: 0.06, crumple: 0.12, gather: 0, gatherY: 0 } : puffy ? { fan: 0.12, drape: 0.05, crumple: 0.14, gather: 0, gatherY: 0 } : leatherOn ? { fan: 0.24, drape: 0.08, crumple: 0.2, gather: 0.05, gatherY: BOMBER_HEM_Y + 1 } : { fan: 0.26, drape: 0.1, crumple: 0.26, gather: 0.12, gatherY: BOMBER_HEM_Y + 1.2 });
-            const sleeve = straight ? { drop: dropNow, end: 36, extra: arm, cuff: 1.2, folds: { elbow: 0.32, stack: 0.18, roll: 0.08, hang: 0.16 }, room, stiff, depth } : denimOn ? { drop: dropNow, end: 35.8, extra: arm, cuff: 2.1, folds: { elbow: 0.34, stack: 0.2, roll: 0.1, hang: 0.14 }, shape: (y) => -(0.25 + roomyArm(jacket)) * (1 - smooth(TRUCKER_CUFF_Y - 0.4, TRUCKER_CUFF_Y + 0.5, y)), room, stiff, depth } : puffy ? { drop: dropNow, end: 35.8, extra: arm, cuff: 0.8, folds: { elbow: 0.2, stack: 0.05, roll: 0.05, hang: 0.08 }, shape: (y) => 0.5 * plump(y) * smooth(36, 38, y) * (1 - smooth(52, 54.5, y)) - 0.35 * (1 - smooth(36, 37.4, y)), room, stiff, depth } : { drop: dropNow, end: 35.6, extra: arm, cuff: 2.4, folds: leatherOn ? { elbow: 0.36, stack: 0.28, roll: 0.14, hang: 0.16 } : { elbow: 0.34, stack: 0.3, roll: 0.3, hang: 0.18 }, shape: (y) => (woolly ? woolEnd(y, WOOL_CUFF_Y) : -(0.4 + Math.max(0, arm - sleeveRoom - 0.6)) * (1 - smooth(37.9, 38.8, y))) + (leatherOn ? 0.1 : 0.3) * smooth(38, 40.5, y) * (1 - smooth(50, 55, y)), room, stiff, depth, rim: woolly ? RIM : 0 };
+            const stiff = rainOn ? 0.12 : puffy ? 0.3 : straight || denimOn ? 0.2 : leatherOn ? 0.24 : 0.07, depth = hidden ? UNDER : void 0, room = hidden ? under : tailoredOn ? { reach: 0.4, inward: 0.25, outward: 0.35 } : puffy ? { reach: 0.32, inward: 0.15, outward: 0.35 } : { reach: straight || denimOn ? 0.6 : leatherOn ? 0.55 : 0.8, inward: 0.3, outward: 0.9 };
+            const folds = bodyFolds(tailoredOn ? { fan: 0.12, drape: 0.1, crumple: 0.05, gather: 0, gatherY: 0 } : straight ? { fan: 0.22, drape: 0.2, crumple: 0.12, gather: 0, gatherY: 0 } : denimOn ? { fan: 0.2, drape: 0.06, crumple: 0.12, gather: 0, gatherY: 0 } : parkaOn ? { fan: 0.24, drape: 0.08, crumple: 0.2, gather: 0, gatherY: 0 } : puffy ? { fan: 0.12, drape: 0.05, crumple: 0.14, gather: 0, gatherY: 0 } : leatherOn ? { fan: 0.24, drape: 0.08, crumple: 0.2, gather: 0.05, gatherY: BOMBER_HEM_Y + 1 } : { fan: 0.26, drape: 0.1, crumple: 0.26, gather: 0.12, gatherY: BOMBER_HEM_Y + 1.2 });
+            const sleeve = straight ? { drop: dropNow, end: 36, extra: arm, cuff: 1.2, folds: { elbow: 0.32, stack: 0.18, roll: 0.08, hang: 0.16 }, room, stiff, depth } : denimOn ? { drop: dropNow, end: 35.8, extra: arm, cuff: 2.1, folds: { elbow: 0.34, stack: 0.2, roll: 0.1, hang: 0.14 }, shape: (y) => -(0.25 + roomyArm(jacket)) * (1 - smooth(TRUCKER_CUFF_Y - 0.4, TRUCKER_CUFF_Y + 0.5, y)), room, stiff, depth } : parkaOn ? { drop: dropNow, end: 35.6, extra: arm, cuff: 0.9, folds: { elbow: 0.42, stack: 0.3, roll: 0.22, hang: 0.16 }, shape: (y) => 0.8 * smooth(36.4, 39.5, y) * (1 - smooth(51, 54.5, y)), room, stiff, depth } : puffy ? { drop: dropNow, end: 35.8, extra: arm, cuff: 0.8, folds: { elbow: 0.2, stack: 0.05, roll: 0.05, hang: 0.08 }, shape: (y) => 0.5 * plump(y) * smooth(36, 38, y) * (1 - smooth(52, 54.5, y)) - 0.35 * (1 - smooth(36, 37.4, y)), room, stiff, depth } : { drop: dropNow, end: 35.6, extra: arm, cuff: 2.4, folds: leatherOn ? { elbow: 0.36, stack: 0.28, roll: 0.14, hang: 0.16 } : { elbow: 0.34, stack: 0.3, roll: 0.3, hang: 0.18 }, shape: (y) => (woolly ? woolEnd(y, WOOL_CUFF_Y) : -(0.4 + Math.max(0, arm - sleeveRoom - 0.6)) * (1 - smooth(37.9, 38.8, y))) + (leatherOn ? 0.1 : 0.3) * smooth(38, 40.5, y) * (1 - smooth(50, 55, y)), room, stiff, depth };
+            sleeve.rim = THICK_ENDS[jacket];
             const ROUNDED = 2.4, CORNER_WIDE = 0.34, hem = (a) => tailoredOn ? end + ROUNDED * (1 - Math.min(1, Math.max(0, Math.abs(Math.atan2(Math.cos(a), Math.sin(a))) - gap(end)) / CORNER_WIDE)) ** 2.4 : end;
-            return [bodyPiece({ size: bodySize, hem, weights: straight ? withLegs : void 0, folds: (a, y) => folds(a, y) * (straight ? 1 : smooth(BOMBER_HEM_Y, BOMBER_HEM_Y + 0.8, y)), gap, drawnGap: shut || tailoredOn ? void 0 : drawnOpen, shut, faced: tailoredOn, swing: shut || tailoredOn ? 0 : coatOn ? 0.1 : 0.5, stiff, depth, shade: straight ? 0.5 : 0.35, room, still: straight ? void 0 : (y) => lerp(0.15, 1, smooth(BOMBER_HEM_Y, BOMBER_HEM_Y + 1.5, y)), buttons, buttonSize: 0.36, lift: 0.06, rim: woolly ? RIM : 0 }), armPiece(sleeve, 0), armPiece(sleeve, 1)];
+            return [bodyPiece({ size: bodySize, hem, weights: hangs ? withLegs : void 0, folds: (a, y) => (parkaOn ? panels(a, y) / (depth ?? (fitOf(jacket) === "boxy" ? BOXY_SLACK : 1)) : 0) + folds(a, y) * (hangs ? 1 : smooth(BOMBER_HEM_Y, BOMBER_HEM_Y + 0.8, y)), sheet: parkaOn ? COAT_SHEET : void 0, gap, drawnGap: shut || tailoredOn ? void 0 : drawnOpen, shut, faced: tailoredOn, swing: shut || tailoredOn ? 0 : hidden ? 0.1 : 0.5, stiff, depth, shade: straight ? 0.5 : 0.35, room, still: hangs ? void 0 : (y) => lerp(0.15, 1, smooth(BOMBER_HEM_Y, BOMBER_HEM_Y + 1.5, y)), buttons, buttonSize: 0.36, lift: 0.06, rim: THICK_ENDS[jacket] }), armPiece(sleeve, 0), armPiece(sleeve, 1)];
           });
-          const underHood = S.mid === "hoodie" && !rainOn, NECK_STAND = underHood ? puffy ? 1.5 : 1.1 : puffy ? 2.6 : funnel ? 2.3 : scarfOver ? 0.8 : 1.5, NECK_ROWS = puffy ? 20 : 8;
+          if (parkaOn) {
+            outside = padded;
+            outsideHem = end;
+            sleeveRoom = arm + 0.8;
+            neckRoom += 0.7 + foldRoom;
+            return;
+          }
+          const underHood = S.mid === "hoodie" && !ownHood, NECK_STAND = underHood ? puffy ? 1.5 : 1.1 : puffy ? 2.6 : funnel ? 2.3 : scarfOver ? 0.8 : 1.5, NECK_ROWS = puffy ? 20 : 8;
           const OPEN_SLOPE = 0.55, PRESSED_STAND = 0.4, UNDER_ENDS = 0.3, OVER_SHIRT = 0.3;
           const upright = { upright: puffy ? "padded" : "thin", extra: neckRoom + (oxford && !scarfOn && !inPullover() ? OVER_SHIRT : 0), gap: shut ? funnel ? 0.012 : 0.12 : underHood && scarfOn ? SCARF_HOOD + 0.12 : 0.36, stand: NECK_STAND, fall: 0, point: 0, spread: 0, on: size };
           if (underHood && (jacket === "bomber" || funnel)) noted(upright);
           for (const { mesh } of jacketLapels) mesh.visible = false;
           if (tailoredOn) {
             noted({ extra: neckRoom, gap: 0.62, stand: 0.7, fall: 1.9, point: 0.9, spread: 1, on: size });
-            tailor(TAILORED.blazer, size, gap, neck, coatOn, jacketLapels, outerCollar, collarSheets.blazer);
-            if (camp && !coatOn && !scarfOn) {
+            tailor(TAILORED.blazer, size, gap, neck, hidden, jacketLapels, outerCollar, collarSheets.blazer);
+            if (camp && !hidden && !scarfOn) {
               tailor({ ...campCut, stand: CAMP_STAND_OVER }, oxfordSize, shirtFront, campNeck, false, campLapels, shirtCollar, collarSheets.oxford, [1 / SHIRT_COLLAR_INCHES[0], 1 / SHIRT_COLLAR_INCHES[1]], [...underCollar, { size, gap, padded: OVER_LAPELS }]);
               setCollarUnderStrap(RIDES_UP + OVER_LAPELS);
             }
-          } else if (woolly && !coatOn) {
+          } else if (woolly && !hidden) {
             const { outline, gap: from, shape: shape3 } = woolCollar(size, gap, neckRoom, underHood);
             noted({ extra: neckRoom, gap: from, stand: 1, fall: 2.5, point: 1.5, spread: 0.6, on: size, outline });
             swap(outerCollar, shape3);
-          } else swap(outerCollar, jacket === "bomber" || funnel ? tube(NECK_ROWS, 60, (row, turn2) => collarPoint(upright, COLLAR_STEPS * row / NECK_ROWS, turn2 / TURN), false, false) : collar(noted({ ...PS2 && coatOn ? { extra: neckRoom, gap: straight ? 0.46 : 0.44, stand: 0.7, fall: 0.6, point: 0.2, spread: 0.3, on: size, flat: true } : straight ? { extra: neckRoom, gap: shut ? scarfOver ? UNDER_ENDS : 0.2 : 0.46, stand: scarfOver ? PRESSED_STAND : 0.85, fall: scarfOver ? 1.7 : 2.1, point: 1.7, spread: coatOn ? 0.2 : 0.85, on: size, flat: coatOn, close: true, slope: shut ? 0 : OPEN_SLOPE } : { extra: neckRoom, gap: shut ? scarfOver ? UNDER_ENDS : 0.2 : 0.44, stand: scarfOver ? PRESSED_STAND : 0.8, fall: scarfOver ? 1.6 : 1.9, point: 1.9, spread: coatOn ? 0.2 : 0.85, on: size, flat: coatOn, close: true, slope: shut ? 0 : OPEN_SLOPE }, ...shut ? {} : sewnOn(size, gap, neckRoom) })));
-          outerCollar.visible = !rainOn;
+          } else swap(outerCollar, jacket === "bomber" || funnel ? tube(NECK_ROWS, 60, (row, turn2) => collarPoint(upright, COLLAR_STEPS * row / NECK_ROWS, turn2 / TURN), false, false) : collar(noted({ ...PS2 && hidden ? { extra: neckRoom, gap: straight ? 0.46 : 0.44, stand: 0.7, fall: 0.6, point: 0.2, spread: 0.3, on: size, flat: true } : straight ? { extra: neckRoom, gap: shut ? scarfOver ? UNDER_ENDS : 0.2 : 0.46, stand: scarfOver ? PRESSED_STAND : 0.85, fall: scarfOver ? 1.7 : 2.1, point: 1.7, spread: hidden ? 0.2 : 0.85, on: size, flat: hidden, close: true, slope: shut ? 0 : OPEN_SLOPE } : { extra: neckRoom, gap: shut ? scarfOver ? UNDER_ENDS : 0.2 : 0.44, stand: scarfOver ? PRESSED_STAND : 0.8, fall: scarfOver ? 1.6 : 1.9, point: 1.9, spread: hidden ? 0.2 : 0.85, on: size, flat: hidden, close: true, slope: shut ? 0 : OPEN_SLOPE }, ...shut ? {} : sewnOn(size, gap, neckRoom) })));
+          outerCollar.visible = !ownHood;
           outerCollar.material = collarSheets[jacket].mat;
           solid.set(outerCollar, outerCollar.material);
-          outside = puffy ? (y) => {
-            const b = size(y), d = DOWN * (1 - smooth(55, 58, y));
-            return { rx: b.rx + d, rz: b.rz + d };
-          } : size;
+          outside = puffy ? padded : size;
           outsideHem = end;
           sleeveRoom = arm + (straight ? 0 : puffy ? 0.5 : 0.2);
           neckRoom += puffy ? 0.7 : 0.45;
           if (!tailoredOn && !funnel && jacket !== "bomber") foldRoom = FOLDED;
           if (scarfOver) layScarf();
-        }
-        coatCollar.visible = coatOn;
-        if (S.coat !== "none") {
+        };
+        if (S.outer !== "none") putOnJacket(S.outer);
+        if (S.coat === "parka") putOnJacket("parka");
+        coatCollar.visible = coatOn && S.coat !== "parka";
+        if (S.coat !== "none" && S.coat !== "parka") {
           const id = S.coat, long = id === "duster", end = long ? DUSTER_HEM_Y : COAT_HEM_Y, base2 = layerOver(outside, outsideHem, 0.6, 1, id), sweep = (y) => (long ? 0.6 : 0.35) * (1 - smooth(end, 40, y));
           const hang = (y) => {
             let b = base2(y);
@@ -8045,11 +8310,11 @@ main{display:block;height:auto}
           };
           const stiff = long ? 0.05 : 0.2, room = { reach: long ? 0.9 : 0.7, inward: 0.25, outward: 1 }, neck = Math.max(2.4 + neckRoom + foldRoom, outside(59).rx + 0.2), neckDepth = Math.max(2.4 + roomAt(neckRoom, FRONT) + foldRoom, outside(59).rz + 0.2), size = settled(necked(hang, neck, neckDepth, outside)), gap = foldLine(TAILORED[id], size, neck, hung(size, end, TAILORED[id].low, coatGap)), arm = sleeveRoom + (long ? 0.6 : 0.45) + armFit(id);
           drop += roomyArm(id);
-          const sleeve = { drop, end: long ? 34.6 : 35.4, extra: arm, cuff: 0.8, folds: long ? { elbow: 0.3, stack: 0.24, roll: 0.16, hang: 0.24 } : { elbow: 0.26, stack: 0.12, roll: 0.06, hang: 0.18 }, room, stiff };
+          const sleeve = { drop, end: long ? 34.6 : 35.4, extra: arm, cuff: 0.8, folds: long ? { elbow: 0.3, stack: 0.24, roll: 0.16, hang: 0.24 } : { elbow: 0.26, stack: 0.12, roll: 0.06, hang: 0.18 }, room, stiff, rim: THICK_ENDS[id] };
           const hem = (a) => long ? end + 4.5 * (0.5 - 0.5 * Math.cos(2 * (a - FRONT) - Math.PI)) ** 0.8 * (Math.sin(a) > 0 ? 0.35 : 1) : end;
           const flow = bodyFolds({ fan: 0.18, drape: long ? 0.42 : 0.3, crumple: 0.05, gather: 0, gatherY: 0 }), folds = (a, y) => flow(a, y) + (long ? 0.55 * Math.cos(a * 9 + 0.6 * Math.sin(a * 2 + y * 0.05)) * (1 - smooth(18, 46, y)) : 0);
           overChain.push({ size, gap });
-          wear(id, () => [bodyPiece({ size, hem, folds, gap, stiff, shade: 0.4, room, buttons: long ? [] : [38.5, 42, 45.5].map((y) => [FRONT + gap(y) + BUTTON_ANGLE, y]), buttonSize: 0.45, lift: 0.06, sheet: long ? DUSTER_SHEET : COAT_SHEET, weights: withLegs, faced: true }), armPiece(sleeve, 0), armPiece(sleeve, 1)]);
+          wear(id, () => [bodyPiece({ size, hem, folds, gap, stiff, shade: 0.4, room, buttons: long ? [] : [38.5, 42, 45.5].map((y) => [FRONT + gap(y) + BUTTON_ANGLE, y]), buttonSize: 0.45, lift: 0.06, sheet: long ? DUSTER_SHEET : COAT_SHEET, weights: withLegs, faced: true, rim: THICK_ENDS[id] }), armPiece(sleeve, 0), armPiece(sleeve, 1)]);
           noted(long ? { extra: neckRoom, gap: 0.52, stand: 1.1, fall: 3, point: 0.5, spread: 1.25, on: size } : { extra: neckRoom, gap: 0.6, stand: 0.7, fall: 2.3, point: 1.1, spread: 1, on: size });
           tailor(TAILORED[id], size, gap, neck, false, coatLapels, coatCollar, collarSheets[id]);
           outside = size;
@@ -8105,7 +8370,22 @@ main{display:block;height:auto}
   });
 
   // src/scene/motion.ts
-  var REST, hold, breathe, fight, ready, CLIPS, POSES, calm, FIRST_IDLE, IDLE_GAP_MIN, IDLE_GAP_SPREAD, clip, clipT, nextIdle, lastIdle, yaw, yawGoal, time, turnTo, chosen, drifted, driftLeft, mark, CROSS_REACH, tooBulky, couldCross, checkCrossing, play, scheduleIdle, wander, CHANNELS, isWeight, QUICKNESS, quick, none, doing, now, speed, away, awaySpeed, glide, feet, stepFeet, WALL_Z, WALL, wall, wallUp, wallMats, bricks, moveWall, UP, quat, euler, turn, aim, bend, put, attach, swing, pose, step;
+  var motion_exports = {};
+  __export(motion_exports, {
+    calm: () => calm,
+    clip: () => clip,
+    clipT: () => clipT,
+    lastIdle: () => lastIdle,
+    nextIdle: () => nextIdle,
+    play: () => play,
+    startIn: () => startIn,
+    step: () => step,
+    time: () => time,
+    turnTo: () => turnTo,
+    yaw: () => yaw,
+    yawGoal: () => yawGoal
+  });
+  var REST, hold, breathe, fight, ready, CLIPS, POSES, calm, FIRST_IDLE, IDLE_GAP_MIN, IDLE_GAP_SPREAD, clip, clipT, nextIdle, lastIdle, yaw, yawGoal, time, turnTo, chosen, drifted, driftLeft, mark, CROSS_REACH, tooBulky, couldCross, checkCrossing, play, scheduleIdle, wander, startIn, CHANNELS, isWeight, QUICKNESS, quick, none, doing, now, speed, away, awaySpeed, glide, feet, stepFeet, WALL_Z, WALL, wall, wallUp, wallMats, bricks, moveWall, UP, quat, euler, turn, aim, bend, put, attach, swing, pose, step;
   var init_motion = __esm({
     "src/scene/motion.ts"() {
       init_version();
@@ -8307,6 +8587,14 @@ main{display:block;height:auto}
           driftLeft = STAY_MIN + Math.random() * STAY_SPREAD;
         }
       };
+      startIn = (name) => {
+        const ANY_MOMENT = 100, STAY_MIN = 4, STAY_SPREAD = 8;
+        time = Math.random() * ANY_MOMENT;
+        if (name in POSES) {
+          drifted = lastIdle = name;
+          driftLeft = STAY_MIN + Math.random() * STAY_SPREAD;
+        } else scheduleIdle();
+      };
       CHANNELS = Object.keys(REST);
       isWeight = (k) => k === "hips" || k === "guard" || k === "cuff" || k === "crossed" || k.startsWith("pocket");
       QUICKNESS = (k) => k[0] === "h" && k !== "hips" ? 7.5 : k === "pocket1" ? 3.9 : isWeight(k) ? 4.6 : /^f\d/.test(k) ? 8 : 5;
@@ -8444,7 +8732,7 @@ main{display:block;height:auto}
         B[n].position.copy(p);
         B[n].quaternion.copy(q);
       };
-      attach = (parent, rest) => rest.clone().sub(J[parent]).applyQuaternion(B[parent].quaternion).add(B[parent].position);
+      attach = (parent2, rest) => rest.clone().sub(J[parent2]).applyQuaternion(B[parent2].quaternion).add(B[parent2].position);
       swing = [0, 1].map(() => ({ pos: V(0, -1, 0), vel: V() }));
       pose = (p, dt) => {
         put("pelvis", V(p.px, PELVIS_Y + p.py, p.pz), turn(p.ppitch, p.pyaw, p.proll));
@@ -8473,14 +8761,14 @@ main{display:block;height:auto}
           const lag = w.pos.clone().sub(shinDir).clampLength(0, ease * 0.8 / (KNEE_Y - ANKLE_Y));
           put("cloth" + n, leg.mid, aim(shinDir.clone().add(lag), hipRight));
           const shoulder = attach("spine", J["arm" + n]);
-          const held = n === 1 ? heldBag() : null, satchel = n === 1 && S.bag === "messenger", reach = held?.reach ?? (satchel ? overSatchel : 0);
+          const held = n === 1 ? heldBag() : null, satchel = n === 1 && S.bag === "messenger", brolly = S.bag === "umbrella", raised2 = brolly && n === 1, reach = held?.reach ?? (satchel ? overSatchel : 0);
           const rest = V(s * (handRestX + p.armOut + reach), WRIST_Y + 0.25 + p.armOut * 0.35, 1.2 + s * p.armSwing);
-          const onHip = held || satchel ? 0 : p.hips;
+          const onHip = held || satchel || raised2 ? 0 : p.hips;
           const hand = attach("spine", rest.lerp(V(s * hipHandX, HIP_HAND_Y, 0.6), onHip));
-          const onGuard = held || satchel ? 0 : p.guard;
+          const onGuard = held || satchel || raised2 ? 0 : p.guard;
           hand.lerp(attach("spine", V(s * (n ? 5.2 : 4.8), (n ? 52.5 : 55) + p.armOut, (n ? 7.5 : 11.5) + s * p.armSwing)), onGuard);
           const pole = V(s * lerp(0.25, 1, onHip), 0, lerp(-1, -0.45, onHip)).lerp(V(s * 0.6, -1, -0.2), onGuard), aims = [];
-          const inPocket = held ? 0 : p[`pocket${n}`];
+          const inPocket = held || raised2 ? 0 : p[`pocket${n}`];
           if (inPocket) {
             const { wrist, mouth, into, out } = pocketAt[n], high = smooth(PELVIS_Y, SPINE_Y + 4, wrist.y), carry = (v) => attach("pelvis", v).lerp(attach("spine", v), high), w2 = inPocket, over = carry(mouth), end = carry(wrist);
             hand.multiplyScalar((1 - w2) ** 2).addScaledVector(over, 2 * w2 * (1 - w2)).addScaledVector(end, w2 * w2);
@@ -8496,10 +8784,15 @@ main{display:block;height:auto}
           };
           const tug = p.armSwing * p.cuff, front = chestOut + sleeveThick * 0.75;
           const THIN_SLEEVE = 1.9, FROM_ABOVE = 10, lift = (sleeveThick - THIN_SLEEVE) * 0.6 + (1 - p.cuff) * FROM_ABOVE;
-          if (!held) bring(p.cuff, n ? V(-0.2 - tug, 47.85 + lift, front + 1.4) : V(2.8, 45, front + 0.2), n ? V(1, -0.5, -0.2) : V(-1, -0.45, 0), n ? V(-0.3, -0.85, -0.5) : V(-0.4, 1, 0.1), V(s * 0.8, -0.9, -0.3));
-          if (!held) bring(p.crossed, n ? V(3, 45.2, front - 1) : V(-3.4, 47.7, front + sleeveThick * 0.55), n ? V(1, 0.1, -0.35) : V(-1, 0.22, -0.5), V(0, 0, n ? -1 : 1), V(s * 0.9, -0.8, -0.1));
+          if (!held && !brolly) bring(p.cuff, n ? V(-0.2 - tug, 47.85 + lift, front + 1.4) : V(2.8, 45, front + 0.2), n ? V(1, -0.5, -0.2) : V(-1, -0.45, 0), n ? V(-0.3, -0.85, -0.5) : V(-0.4, 1, 0.1), V(s * 0.8, -0.9, -0.3));
+          if (!held && !brolly) bring(p.crossed, n ? V(3, 45.2, front - 1) : V(-3.4, 47.7, front + sleeveThick * 0.55), n ? V(1, 0.1, -0.35) : V(-1, 0.22, -0.5), V(0, 0, n ? -1 : 1), V(s * 0.9, -0.8, -0.1));
+          if (raised2) {
+            hand.copy(attach("spine", UMBRELLA_HOLD.wrist));
+            pole.set(-0.5, -1, -0.4);
+            aims.push({ way: UMBRELLA_HOLD.way, side: UMBRELLA_HOLD.side, by: 1 });
+          }
           pole.applyQuaternion(sq);
-          const closed = !!held || onGuard > 0.5;
+          const closed = !!held || raised2 || onGuard > 0.5;
           hands[n][0].visible = !closed;
           hands[n][1].visible = closed;
           const arm = bend(shoulder, hand, SHOULDER_Y - ELBOW_Y, ELBOW_Y - WRIST_Y, pole);
@@ -8552,6 +8845,7 @@ main{display:block;height:auto}
         pose(p, dt);
         const held = heldBag();
         if (held) holdBag(held);
+        if (S.bag === "umbrella") holdUmbrella();
       };
     }
   });
@@ -8586,6 +8880,10 @@ main{display:block;height:auto}
           turnTo(yawGoal + d * KEY_TURN);
           e.preventDefault();
         }
+      });
+      addEventListener("message", (e) => {
+        const by = e.data?.dragged;
+        if (e.origin === location.origin && e.source === parent && typeof by === "number") turnTo(yawGoal + by * DRAG_TURN);
       });
       $("bar").addEventListener("click", (e) => {
         const d = e.target.closest("button")?.dataset;
@@ -8678,8 +8976,8 @@ main{display:block;height:auto}
       ps2 = PS2 ? ps2Stage() : null;
       if (PS2) {
         const JACKET = 0.55, JACKET_COLLAR = 0.9, COAT = 0.7, COAT_COLLAR = 1.2, HOOD = 1.6;
-        const garments2 = { tank: 0.05, tee: 0.05, oxford: 0.1, turtleneck: 0.1, crewneck: 0.2, fisherman: 0.2, hoodie: 0.2, suit: 0.25, cardigan: 0.3, quilted: 0.35, fishing: 0.35, scarf: SCARF_NUDGE, blazer: JACKET, trucker: JACKET, chore: JACKET, barn: JACKET, field: JACKET, bomber: JACKET, leather: JACKET, shearling: JACKET, shell: JACKET, fleece: JACKET, puffer: JACKET, rain: JACKET, overcoat: COAT, duster: COAT };
-        const collars = { turtleneck: 0.2, crewneck: 0.8, fisherman: 0.8, oxford: 0.6, blazer: JACKET_COLLAR, trucker: JACKET_COLLAR, chore: JACKET_COLLAR, barn: JACKET_COLLAR, field: JACKET_COLLAR, bomber: JACKET_COLLAR, leather: JACKET_COLLAR, shearling: JACKET_COLLAR, shell: JACKET_COLLAR, fleece: JACKET_COLLAR, puffer: JACKET_COLLAR, overcoat: COAT_COLLAR, duster: COAT_COLLAR, hoodie: HOOD, rain: HOOD };
+        const garments2 = { tank: 0.05, tee: 0.05, oxford: 0.1, turtleneck: 0.1, crewneck: 0.2, fisherman: 0.2, hoodie: 0.2, suit: 0.25, cardigan: 0.3, quilted: 0.35, fishing: 0.35, scarf: SCARF_NUDGE, blazer: JACKET, trucker: JACKET, chore: JACKET, barn: JACKET, field: JACKET, bomber: JACKET, leather: JACKET, shearling: JACKET, shell: JACKET, fleece: JACKET, puffer: JACKET, rain: JACKET, overcoat: COAT, duster: COAT, parka: COAT };
+        const collars = { turtleneck: 0.2, crewneck: 0.8, fisherman: 0.8, oxford: 0.6, blazer: JACKET_COLLAR, trucker: JACKET_COLLAR, chore: JACKET_COLLAR, barn: JACKET_COLLAR, field: JACKET_COLLAR, bomber: JACKET_COLLAR, leather: JACKET_COLLAR, shearling: JACKET_COLLAR, shell: JACKET_COLLAR, fleece: JACKET_COLLAR, puffer: JACKET_COLLAR, overcoat: COAT_COLLAR, duster: COAT_COLLAR, hoodie: HOOD, rain: HOOD, parka: HOOD };
         const LAYERS2 = [
           ...Object.entries(garments2).map(([id, by]) => [by, tops[id].cloth.materials]),
           ...Object.entries(collars).map(([id, by]) => [by, [collarSheets[id].mat]]),
@@ -8702,7 +9000,7 @@ main{display:block;height:auto}
 
   // src/scene/scene.ts
   var scene_exports = {};
-  var shownW, shownH, stageW, stageH, resize, sizeWatcher, changing, PAINT_FRAME_MS, planned, prepareNext, changeClothes, aging, PAINT_DELAY_MS, PAINT_SLICE_MS, bootSheets, whenIdle, paintAhead, counted, since, slowBefore, settledRatio, keepUp, MAX_STEP, last, EARLY_MS;
+  var shownW, shownH, stageW, stageH, resize, sizeWatcher, changing, PAINT_FRAME_MS, planned, prepareNext, changeClothes, aging, PAINT_DELAY_MS, PAINT_SLICE_MS, bootSheets, whenIdle, paintAhead, counted, since, slowBefore, settledRatio, keepUp, MAX_STEP, last, dressed, inView, EARLY_MS;
   var init_scene = __esm({
     "src/scene/scene.ts"() {
       init_solver();
@@ -8743,6 +9041,7 @@ main{display:block;height:auto}
       init_input();
       init_backdrop();
       init_version();
+      init_handoff();
       init_math();
       init_state();
       init_fit();
@@ -8890,8 +9189,14 @@ main{display:block;height:auto}
       };
       MAX_STEP = 0.033;
       last = performance.now();
+      dressed = false;
+      inView = true;
+      new IntersectionObserver((seen) => {
+        inView = seen[seen.length - 1].isIntersecting;
+      }).observe(canvas);
       EARLY_MS = 2;
       renderer.setAnimationLoop((now2) => {
+        if (!inView && dressed) return;
         if (now2 - last < 1e3 / DETAIL.fps - EARLY_MS) return;
         const dt = clamp((now2 - last) / 1e3, 0, MAX_STEP);
         last = now2;
@@ -8919,6 +9224,10 @@ main{display:block;height:auto}
         if (S.dark) drawSilhouette();
         else renderer.render(scene, camera);
         ps2?.shine();
+        if (!dressed && !changing && garments.every((g) => g.ready)) {
+          dressed = true;
+          if (parent !== window) parent.postMessage(DRESSED, location.origin);
+        }
       });
     }
   });
@@ -8929,7 +9238,10 @@ main{display:block;height:auto}
   init_state();
   init_controls();
   init_panel();
-  var start = (saved) => {
+  init_handoff();
+  var given = handedOver();
+  var start = (kept) => {
+    const saved = { ...kept, ...given?.wear };
     if (saved.shirt === "tee") Object.assign(saved, { tee: "tee", shirt: "none" });
     if (saved.shoe && saved.sockless === void 0) saved.sockless = saved.shoe === "loafer";
     Object.assign(S, saved);
@@ -8938,9 +9250,11 @@ main{display:block;height:auto}
     if (S.belt !== "none" && !(S.belt in STYLES.belt)) S.belt = "strap";
     if (!(S.fabric in FABRICS)) S.fabric = "raw";
     S.close = S.close === true;
+    if (S.outer === "parka") Object.assign(S, { outer: "none", coat: "parka" });
+    if (S.last.outer === "parka") delete S.last.outer;
     if (!DETAIL.wrinkles) S.live = false;
     paint();
-    Promise.resolve().then(() => (init_scene(), scene_exports)).catch((err) => {
+    Promise.resolve().then(() => (init_scene(), scene_exports)).then(() => given && Promise.resolve().then(() => (init_motion(), motion_exports))).then((m) => m && m.startIn(given?.pose ?? "")).catch((err) => {
       console.error(err);
       $("fail").hidden = false;
     });

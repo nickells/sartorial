@@ -9,7 +9,7 @@ import { mat } from './shapes.ts';
 import { hands } from './figure/hands.ts';
 import { eyes } from './figure/head.ts';
 import { board, dice } from './art/brushes.ts';
-import { heldBag, holdBag, overSatchel } from './extras/bags.ts';
+import { heldBag, holdBag, holdUmbrella, overSatchel, UMBRELLA_HOLD } from './extras/bags.ts';
 import { backOut, chestOut, handRestX, HIP_HAND_Y, hipHandX, LEAN_BACK, pocketAt, shortsRoom, sleeveThick } from './dress.ts';
 
 /** Offsets from standing still. Distances in inches, angles in radians. Foot and hand 0 is on the character's left. */
@@ -82,6 +82,8 @@ const wander = () => {
   const name = pick(['check', 'pockets', 'hips', 'crossed', 'cuff'].filter(k => k !== lastIdle && (k !== 'crossed' || couldCross))), STAY_MIN = 5, STAY_SPREAD = 5; lastIdle = name;
   if (name in CLIPS) { clip = CLIPS[name]; clipT = 0; } else { drifted = name; driftLeft = STAY_MIN + Math.random() * STAY_SPREAD; }
 };
+/** Starts him partway through his breathing and in a pose, which he later drifts out of. So several of him side by side don't move as one. */
+export const startIn = (name: string) => { const ANY_MOMENT = 100, STAY_MIN = 4, STAY_SPREAD = 8; time = Math.random() * ANY_MOMENT; if (name in POSES) { drifted = lastIdle = name; driftLeft = STAY_MIN + Math.random() * STAY_SPREAD; } else scheduleIdle(); };
 
 // ---------- Moving from pose to pose ----------
 type Channel = keyof Pose;
@@ -185,14 +187,14 @@ const pose = (p: Pose, dt: number) => {
     put('cloth' + n, leg.mid, aim(shinDir.clone().add(lag), hipRight));
 
     const shoulder = attach('spine', J['arm' + n]);
-    const held = n === 1 ? heldBag() : null, satchel = n === 1 && S.bag === 'messenger', reach = held?.reach ?? (satchel ? overSatchel : 0); // holds a bag away from his side, so it can hang straighter
+    const held = n === 1 ? heldBag() : null, satchel = n === 1 && S.bag === 'messenger', brolly = S.bag === 'umbrella', raised = brolly && n === 1, reach = held?.reach ?? (satchel ? overSatchel : 0); // holds a bag away from his side, so it can hang straighter
     const rest = V(s * (handRestX + p.armOut + reach), WRIST_Y + 0.25 + p.armOut * 0.35, 1.2 + s * p.armSwing);
-    const onHip = held || satchel ? 0 : p.hips; // the hand holding a bag stays down
+    const onHip = held || satchel || raised ? 0 : p.hips; // the hand holding a bag stays down
     const hand = attach('spine', rest.lerp(V(s * hipHandX, HIP_HAND_Y, 0.6), onHip));
-    const onGuard = held || satchel ? 0 : p.guard; // the left fist leads
+    const onGuard = held || satchel || raised ? 0 : p.guard; // the left fist leads
     hand.lerp(attach('spine', V(s * (n ? 5.2 : 4.8), (n ? 52.5 : 55) + p.armOut, (n ? 7.5 : 11.5) + s * p.armSwing)), onGuard);
     const pole = V(s * lerp(0.25, 1, onHip), 0, lerp(-1, -0.45, onHip)).lerp(V(s * 0.6, -1, -0.2), onGuard), aims: { way: Vec; side: Vec; by: number }[] = [];
-    const inPocket = held ? 0 : p[`pocket${n}`]; // a bag on a strap needs no holding
+    const inPocket = held || raised ? 0 : p[`pocket${n}`]; // a bag on a strap needs no holding
     if (inPocket) {
       // Out over the opening first, then down into it. The pocket moves with his hips or his chest, depending on its height
       const { wrist, mouth, into, out } = pocketAt[n], high = smooth(PELVIS_Y, SPINE_Y + 4, wrist.y), carry = (v: Vec) => attach('pelvis', v).lerp(attach('spine', v), high), w = inPocket, over = carry(mouth), end = carry(wrist);
@@ -203,10 +205,11 @@ const pose = (p: Pose, dt: number) => {
     const tug = p.armSwing * p.cuff, front = chestOut + sleeveThick * 0.75;
     // His right fingertips land on the left cuff from above, higher for a thicker sleeve. His left hand hangs down out of the way, so the two never touch
     const THIN_SLEEVE = 1.9, FROM_ABOVE = 10, lift = (sleeveThick - THIN_SLEEVE) * 0.6 + (1 - p.cuff) * FROM_ABOVE;
-    if (!held) bring(p.cuff, n ? V(-0.2 - tug, 47.85 + lift, front + 1.4) : V(2.8, 45, front + 0.2), n ? V(1, -0.5, -0.2) : V(-1, -0.45, 0), n ? V(-0.3, -0.85, -0.5) : V(-0.4, 1, 0.1), V(s * 0.8, -0.9, -0.3));
-    if (!held) bring(p.crossed, n ? V(3, 45.2, front - 1) : V(-3.4, 47.7, front + sleeveThick * 0.55), n ? V(1, 0.1, -0.35) : V(-1, 0.22, -0.5), V(0, 0, n ? -1 : 1), V(s * 0.9, -0.8, -0.1));
+    if (!held && !brolly) bring(p.cuff, n ? V(-0.2 - tug, 47.85 + lift, front + 1.4) : V(2.8, 45, front + 0.2), n ? V(1, -0.5, -0.2) : V(-1, -0.45, 0), n ? V(-0.3, -0.85, -0.5) : V(-0.4, 1, 0.1), V(s * 0.8, -0.9, -0.3));
+    if (!held && !brolly) bring(p.crossed, n ? V(3, 45.2, front - 1) : V(-3.4, 47.7, front + sleeveThick * 0.55), n ? V(1, 0.1, -0.35) : V(-1, 0.22, -0.5), V(0, 0, n ? -1 : 1), V(s * 0.9, -0.8, -0.1));
+    if (raised) { hand.copy(attach('spine', UMBRELLA_HOLD.wrist)); pole.set(-0.5, -1, -0.4); aims.push({ way: UMBRELLA_HOLD.way, side: UMBRELLA_HOLD.side, by: 1 }); }
     pole.applyQuaternion(sq);
-    const closed = !!held || onGuard > 0.5; hands[n][0].visible = !closed; hands[n][1].visible = closed;
+    const closed = !!held || raised || onGuard > 0.5; hands[n][0].visible = !closed; hands[n][1].visible = closed;
     const arm = bend(shoulder, hand, SHOULDER_Y - ELBOW_Y, ELBOW_Y - WRIST_Y, pole);
     put('arm' + n, shoulder, aim(arm.mid.clone().sub(shoulder), chestRight));
     const foreQ = aim(arm.end.clone().sub(arm.mid), chestRight);
@@ -238,5 +241,5 @@ export const step = (dt: number) => {
   root.rotation.y = yaw; moveWall(dt);
   const BLINK_EVERY = 3.7, BLINK_SECONDS = 0.13, open = !calm.matches && time % BLINK_EVERY < BLINK_SECONDS ? 0.06 : 0.5;
   for (const e of eyes) e.scale.y = open;
-  pose(p, dt); const held = heldBag(); if (held) holdBag(held);
+  pose(p, dt); const held = heldBag(); if (held) holdBag(held); if (S.bag === 'umbrella') holdUmbrella();
 };

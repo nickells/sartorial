@@ -1,7 +1,7 @@
 // What he is wearing now, and questions about it.
 import { smooth } from '../shared/math.ts';
 import { TURTLENECK_HEM_Y } from '../shared/body.ts';
-import { type CollarId, type FitId, type MidId, type OuterId, type PrintId, type SleevesId, type State, type TopId, type WrapId } from './types.ts';
+import { type CoatId, type CollarId, type FitId, type MidId, type OuterId, type PrintId, type SleevesId, type State, type TopId, type WrapId } from './types.ts';
 import { ITEMS, PRESETS, STYLES } from './items.ts';
 
 export const colorOf = (id: string) => S.looks[id]?.color ?? ITEMS[id].colors[0].color;
@@ -14,8 +14,10 @@ const chosenCollar = (): CollarId => S.looks.oxford?.collar ?? (materialOf('oxfo
 export const sleevesOf = (id: string): SleevesId => S.looks[id]?.sleeves ?? (id === 'tee' || (id === 'oxford' && materialOf(id) === 'hawaiian') ? 'short' : 'long');
 /** Jackets whose collar stands so high or thick that it hides or cuts through a loose loop of scarf. */
 export const HIGH_COLLARS: Partial<Record<OuterId, true>> = { shearling: true, shell: true, fleece: true, puffer: true };
-/** Until he picks a way to wear it, a scarf is bundled up inside a high collar or a zipped rain shell, and hangs loose with anything else. */
-export const wrapOf = (): WrapId => S.looks.scarf?.wrap ?? (S.outer in HIGH_COLLARS || (S.outer === 'rain' && isShut('rain')) ? 'bundled' : 'loose');
+/** Jackets and coats with a hood of their own, which is also their only collar. */
+export const HOODED: Partial<Record<OuterId | CoatId, true>> = { rain: true, parka: true };
+/** Until he picks a way to wear it, a scarf is bundled up inside a high collar or a zipped hooded jacket, and hangs loose with anything else. */
+export const wrapOf = (): WrapId => S.looks.scarf?.wrap ?? (S.outer in HIGH_COLLARS || (S.outer in HOODED && isShut(S.outer)) ? 'bundled' : 'loose');
 export const printOf = (id: string): PrintId => { const print = S.looks[id]?.print; return print && print in PRINTS ? print : 'none'; }; // a saved outfit may have a print that has since been removed
 export const fitOf = (id: string): FitId => S.looks[id]?.fit ?? 'regular';
 export const materialOf = (id: string) => { const all = Object.keys(ITEMS[id].materials ?? { '': '' }), chosen = S.looks[id]?.material; return chosen && all.includes(chosen) ? chosen : all[0]; }; // a saved material may no longer exist
@@ -24,6 +26,9 @@ export const FITS: Record<FitId, { waist: number; arm: number; hang: number }> =
 export const TOPS: Record<TopId, string> = { tucked: 'Tucked in', cropped: 'Cropped', regular: 'Regular', long: 'Long' };
 
 export const S: State = { cut: { ...PRESETS.Wide }, preset: 'Wide', fabric: 'raw', shoe: 'sneaker', belt: 'strap', tee: 'none', shirt: 'oxford', front: 'buttoned', jacketShut: false, vestShut: false, knitOpen: false, mid: 'none', vest: 'none', outer: 'none', coat: 'none', scarf: 'none', hat: 'none', bag: 'none', glasses: 'none', chain: 'none', watch: 'none', dark: false, live: true, close: false, tab: 'shirt', last: {}, looks: {}, wear: 0.55, pinned: null, outfit: '', scheme: '', sockless: false };
+
+export let longBefore = false; // whether he wore full-length pants before the gym shorts, to go back to
+export const setLongBefore = (to: typeof longBefore) => { longBefore = to; };
 
 /** Which shirts can be seen. A turtleneck replaces both, and a pullover holds the button-down shut. */
 /** A suit vest is cut close, so it goes under a cardigan, and is not worn with a chunky pullover at all. */

@@ -5,7 +5,7 @@ const VERSION = (document.documentElement.dataset.look ?? 'full') as Version;
 export const PS2 = VERSION === 'ps2';
 
 /** The most rows and columns a shape is drawn with, for arms and legs and for everything wider. */
-export interface Polygons { limb: [rows: number, cols: number]; body: [rows: number, cols: number] }
+export interface Polygons { /** Evenly spaced rows to always keep. A straight sleeve needs few, but a bent elbow with too few lets the sleeve under it through. */ even: number; limb: [rows: number, cols: number]; body: [rows: number, cols: number] }
 interface Detail {
   /** Smooths jagged edges. */ antialias: boolean;
   /** Width of the shadow picture, in pixels. */ shadow: number;
@@ -19,9 +19,9 @@ interface Detail {
 }
 const DETAILS: Record<'full' | 'ps2' | 'small', Detail> = {
   full: { antialias: true, shadow: 2048, arm: 48, floor: 72, ball: [32, 24], polygons: null, shrink: 1, wrinkles: true, paintAhead: true, keepUp: true, fps: Infinity },
-  ps2: { antialias: false, shadow: 256, arm: 20, floor: 24, ball: [12, 8], polygons: { limb: [9, 8], body: [14, 16] }, shrink: 1, wrinkles: true, paintAhead: true, keepUp: false, fps: Infinity },
+  ps2: { antialias: false, shadow: 256, arm: 20, floor: 24, ball: [12, 8], polygons: { even: 4, limb: [9, 8], body: [14, 16] }, shrink: 1, wrinkles: true, paintAhead: true, keepUp: false, fps: Infinity },
   // For drawing him a few hundred pixels tall, where finer detail can't be seen
-  small: { antialias: true, shadow: 512, arm: 24, floor: 48, ball: [16, 12], polygons: { limb: [26, 20], body: [40, 36] }, shrink: 4, wrinkles: false, paintAhead: false, keepUp: false, fps: 30 },
+  small: { antialias: true, shadow: 512, arm: 24, floor: 48, ball: [16, 12], polygons: { even: 24, limb: [32, 20], body: [40, 36] }, shrink: 4, wrinkles: false, paintAhead: false, keepUp: false, fps: 30 },
 };
 
 /** How tall he is drawn, in pixels, in the space the page gives him. A narrow space makes him smaller too. */

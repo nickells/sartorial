@@ -91,9 +91,9 @@ async function recolor(stage: Stage, jobs: { w: Worn; goal: Rgb }[]) {
   await paint(id => best.get(id)!.hex); return best;
 }
 
-const TOPS = ["duster", "overcoat", "blazer", "trucker", "chore", "barn", "field", "bomber", "leather", "shearling", "shell", "fleece", "puffer", "rain", "quilted", "suit", "fishing", "cardigan", "crewneck", "fisherman", "turtleneck", "hoodie", "oxford", "tee", "tank"];
+const TOPS = ["duster", "overcoat", "parka", "blazer", "trucker", "chore", "barn", "field", "bomber", "leather", "shearling", "shell", "fleece", "puffer", "rain", "quilted", "suit", "fishing", "cardigan", "crewneck", "fisherman", "turtleneck", "hoodie", "oxford", "tee", "tank"];
 const LEGS = ["raw", "washed", "chino", "wool", "corduroy", "cargo", "gym"];
-const CALLED: Record<string, string> = { duster: "long coat", oxford: "shirt", trucker: "denim jacket", chore: "chore coat", barn: "barn coat", field: "field jacket", leather: "leather jacket", shearling: "shearling bomber", shell: "track jacket", fleece: "patterned fleece", rain: "rain jacket", quilted: "quilted vest", suit: "suit vest", fishing: "fishing vest", crewneck: "crew neck sweater", fisherman: "fisherman sweater", tee: "T-shirt", tank: "tank top", raw: "jeans", washed: "jeans", chino: "chinos", wool: "trousers", corduroy: "corduroy pants", cargo: "cargo pants", gym: "gym shorts" };
+const CALLED: Record<string, string> = { duster: "long coat", oxford: "shirt", trucker: "denim jacket", chore: "chore coat", barn: "barn coat", field: "field jacket", leather: "leather jacket", shearling: "shearling bomber", shell: "track jacket", fleece: "patterned fleece", parka: "down parka", rain: "rain jacket", quilted: "quilted vest", suit: "suit vest", fishing: "fishing vest", crewneck: "crew neck sweater", fisherman: "fisherman sweater", tee: "T-shirt", tank: "tank top", raw: "jeans", washed: "jeans", chino: "chinos", wool: "trousers", corduroy: "corduroy pants", cargo: "cargo pants", gym: "gym shorts" };
 /** Named for what was really found, since its colors can differ from the ones he started in. */
 function titleOf(found: { w: Worn; m: Match }[]) {
   const [top, legs] = [TOPS, LEGS].map(list => list.map(id => found.find(f => f.w.id === id)).find(f => !!f));

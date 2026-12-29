@@ -10,14 +10,14 @@ import { type Art, edgeWear, fillWeave, FRONT, line, TURN, type WeaveId } from '
 import { fadeFrom } from '../../shared/color.ts';
 import { box, paintedSheet } from '../art/sheet.ts';
 import { COPPER, LAPEL_LOW_Y, NECK_JOIN_Y, NECK_SIDE } from '../art/fronts.ts';
-import { fleeceColors, melton, nylonOn, pileFleece, REF, shirting, suede, suedeWear, suiting, truckerThread, wool, WOOL } from '../art/patterns.ts';
+import { fleeceColors, fur, melton, nylonOn, parkaCloth, pileFleece, REF, RUFF_FROM, RUFF_TO, shirting, suede, suedeWear, suiting, truckerThread, wool, WOOL } from '../art/patterns.ts';
 import { COLLAR_BASE_Y, pressedBy, SHIRT_TOP_Y, type Size } from './shapes.ts';
 
 // Collars keep their shape, so they simply follow the chest.
 const collarSheet = (id: string, kind: WeaveId, base: string, thread: string, rough: number, worn?: string) => {
   const tailored = id === 'blazer' || id === 'overcoat' || id === 'duster', size = tailored || id === 'shearling' ? { w: 2048, h: 256, low: 0, high: 1 } : { w: 1024, h: 128, low: 0, high: 1 };
   return paintedSheet(size, [art => {
-    if (id === 'oxford') { shirting(art); if (art.material.endsWith('|camp')) { line(art, art.c, [[0, 0.985], [TURN, 0.985]], 'rgba(8,8,14,.6)', 3.5); line(art, art.c, [[0, 0.93], [TURN, 0.93]], art.tint(thread), 1.8, [6, 3]); /* the camp collar's outer edge, so it shows against the print */ } } else if (id === 'trucker' && art.material === 'suede') suede(art, base); else if (id === 'shearling') wool(art, box(0, TURN, 0, 1), 0.4); else if (id === 'overcoat') melton(art); else if (id === 'blazer') suiting(art); else if (id === 'fleece') { pileFleece(art, 'plain'); for (const v of [0, 0.9]) nylonOn(art, box(0, TURN, v, v + 0.1), fleeceColors(art)[4]);
+    if (id === 'oxford') { shirting(art); if (art.material.endsWith('|camp')) { line(art, art.c, [[0, 0.985], [TURN, 0.985]], 'rgba(8,8,14,.6)', 3.5); line(art, art.c, [[0, 0.93], [TURN, 0.93]], art.tint(thread), 1.8, [6, 3]); /* the camp collar's outer edge, so it shows against the print */ } } else if (id === 'trucker' && art.material === 'suede') suede(art, base); else if (id === 'shearling') wool(art, box(0, TURN, 0, 1), 0.4); else if (id === 'parka') { parkaCloth(art); fur(art, box(0, TURN, 1 - RUFF_TO, 1 - RUFF_FROM)); } else if (id === 'overcoat') melton(art); else if (id === 'blazer') suiting(art); else if (id === 'fleece') { pileFleece(art, 'plain'); for (const v of [0, 0.9]) nylonOn(art, box(0, TURN, v, v + 0.1), fleeceColors(art)[4]);
       for (const at of [0.03, TURN - 0.03]) { const up = [[at, 0], [at, 1]]; line(art, art.c, up, fleeceColors(art)[4], 26); line(art, art.c, up, '#17171b', 13); line(art, art.c, up, 'rgba(255,255,255,.4)', 5, [3, 2.5]); line(art, art.k, up, '#fff', 6, [3, 2.5]); } /* the zip carries on to the top */ } else fillWeave(art, kind, base);
     if (tailored) { line(art, art.c, [[0, 0.98], [TURN, 0.98]], 'rgba(8,8,14,.5)', 5); return; }
     if (!thread) return; const sewn = id === 'trucker' ? truckerThread(art) : art.tint(thread);
@@ -125,7 +125,7 @@ export const collarSheets = {
   bomber: collarSheet('bomber', 'rib', '#1d1c21', '', 1), leather: collarSheet('leather', 'leather', OUTERS.leather.color, '#6b4a31', 0.48, '#b3764a'),
   shearling: collarSheet('shearling', 'jersey', WOOL, '', 1),
   crewneck: collarSheet('crewneck', 'rib', '#2b354f', '', 1), fisherman: collarSheet('fisherman', 'rib', '#d3c6ac', '', 1), turtleneck: collarSheet('turtleneck', 'rib', '#36353a', '', 0.95),
-  hoodie: collarSheet('hoodie', 'fineknit', REF.hoodie, '#6c6b71', 1), shell: collarSheet('shell', 'nylon', REF.shell, '', 0.26), fleece: collarSheet('fleece', 'jersey', REF.fleece, '', 1), puffer: collarSheet('puffer', 'nylon', REF.puffer, '', 0.4), rain: collarSheet('rain', 'nylon', REF.rain, 'rgba(0,0,0,.35)', 0.64), duster: collarSheet('duster', 'jersey', REF.duster, '', 1),
+  hoodie: collarSheet('hoodie', 'fineknit', REF.hoodie, '#6c6b71', 1), shell: collarSheet('shell', 'nylon', REF.shell, '', 0.26), fleece: collarSheet('fleece', 'jersey', REF.fleece, '', 1), puffer: collarSheet('puffer', 'nylon', REF.puffer, '', 0.4), parka: collarSheet('parka', 'nylon', REF.parka, '', 0.5), rain: collarSheet('rain', 'nylon', REF.rain, 'rgba(0,0,0,.35)', 0.64), duster: collarSheet('duster', 'jersey', REF.duster, '', 1),
   overcoat: collarSheet('overcoat', 'jersey', REF.overcoat, '#8a6338', 1), blazer: collarSheet('blazer', 'twill', REF.blazer, '', 0.92),
 };
 export const shirtCollar = skin(new THREE.BufferGeometry(), collarSheets.oxford.mat), outerCollar = skin(new THREE.BufferGeometry(), collarSheets.chore.mat), coatCollar = skin(new THREE.BufferGeometry(), collarSheets.overcoat.mat), knitNeck = skin(new THREE.BufferGeometry(), collarSheets.fisherman.mat);

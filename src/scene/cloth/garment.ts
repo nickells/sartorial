@@ -78,6 +78,8 @@ export const makeGarment = (looks: PieceLook[]) => {
       if (passes > LIGHT_PASSES) { passes = LIGHT_PASSES; return false; }
       return true;
     },
+    /** Its shape has come back from the worker, or it isn't worn. */
+    get ready() { return !shown || !pieces.length || shownVersion === version; },
     get ms() { return shown ? cost : 0; },
   };
 };

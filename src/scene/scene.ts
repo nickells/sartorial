@@ -39,6 +39,7 @@ import './input.ts';
 import './ps2/backdrop.ts';
 
 import { DETAIL, PS2 } from '../shared/version.ts';
+import { DRESSED } from '../shared/handoff.ts';
 import { clamp, lerp } from '../shared/math.ts';
 import { creased, printOf, S } from '../wardrobe/state.ts';
 import { fit } from '../wardrobe/fit.ts';
@@ -117,8 +118,12 @@ const keepUp = (now: number) => {
 };
 const MAX_STEP = 0.033; // keeps springs steady after a slow frame or a hidden tab
 let last = performance.now();
+let dressed = false;
+let inView = true; // off screen, such as when several of him are in a row to swipe through, he rests
+new IntersectionObserver(seen => { inView = seen[seen.length - 1].isIntersecting; }).observe(canvas);
 const EARLY_MS = 2; // screens are never exactly on time, so a frame this close to due is drawn
 renderer.setAnimationLoop(now => {
+  if (!inView && dressed) return;
   if (now - last < 1000 / DETAIL.fps - EARLY_MS) return;
   const dt = clamp((now - last) / 1000, 0, MAX_STEP); last = now;
   if (changing) changeClothes(); else if (aging) { aging = false; paintFades(S.fabric, fit(S.cut, S.shoe)); showFades(); ageAll(); if (S.shirt !== 'none' && creased() !== shownCreases) onWear(); }
@@ -132,4 +137,5 @@ renderer.setAnimationLoop(now => {
   ps2?.drift(dt);
   if (S.dark) drawSilhouette(); else renderer.render(scene, camera);
   ps2?.shine();
+  if (!dressed && !changing && garments.every(g => g.ready)) { dressed = true; if (parent !== window) parent.postMessage(DRESSED, location.origin); }
 });
