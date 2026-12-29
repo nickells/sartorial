@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { PHOTO_HOURS, search, type Offer } from "./catalog.ts";
 import { basicOf, distance, nameOf, toHex, toRgb, type Rgb } from "./color.ts";
-import { KEEP_COLOR, KINDS, NEVER, type Kind } from "./pieces.ts";
+import { KEEP_COLOR, KINDS, VARIANTS, NEVER, type Kind } from "./pieces.ts";
 import { Bench, openBrowser, Stage, type Cutout, type Outfit } from "./stage.ts";
 
 const run = promisify(execFile), here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
@@ -33,12 +33,12 @@ const SHORTS: Record<string, RegExp> = { cargo: /cargo.*short|short.*cargo/i, ra
 
 function wearing(o: Outfit): Worn[] {
   return SLOTS.map(slot => ({ slot, id: String(o[slot] ?? "none") })).filter(({ id }) => id in KINDS && o.looks[id]?.color).map(({ slot, id }) => {
-    const kind = KINDS[id], short = slot === "fabric" && id !== "gym" && o.cut.short;
+    const kind: Kind = { ...KINDS[id], ...VARIANTS[`${id}:${o.looks[id].sleeves}`], ...VARIANTS[`${id}:${o.looks[id].material}`] }, short = slot === "fabric" && id !== "gym" && o.cut.short;
     return { id, tab: slot === "fabric" || slot === "belt" ? "pants" : slot, belt: slot === "belt", hex: o.looks[id].color!, kind: short ? { ...kind, words: `${id === "raw" || id === "washed" ? "denim" : id} shorts`, must: SHORTS[id] ?? /short/i, not: /shirt|sleeve|jogger/i } : kind };
   });
 }
 
-const MATERIAL_WORDS: Record<string, string> = { flannel: "flannel", linen: "linen", chambray: "chambray", waffle: "waffle", tweed: "tweed", corduroy: "corduroy", suede: "suede", waxed: "waxed", herringbone: "herringbone", stripe: "striped", dot: "polka dot", straw: "straw", check: "plaid" };
+const MATERIAL_WORDS: Record<string, string> = { flannel: "flannel", linen: "linen", chambray: "chambray", tweed: "tweed", corduroy: "corduroy", suede: "suede", waxed: "waxed", herringbone: "herringbone", stripe: "striped", wide: "wide striped", paisley: "paisley", hawaiian: "hawaiian", dot: "polka dot", straw: "straw", check: "plaid" };
 
 interface Match { offer: Offer; cut: Cutout }
 interface Person { ok: boolean; faces?: number; people?: number; hands?: number; things?: number }
@@ -91,13 +91,13 @@ async function recolor(stage: Stage, jobs: { w: Worn; goal: Rgb }[]) {
   await paint(id => best.get(id)!.hex); return best;
 }
 
-const TOPS = ["duster", "overcoat", "blazer", "trucker", "chore", "barn", "field", "bomber", "leather", "shell", "puffer", "rain", "quilted", "suit", "fishing", "cardigan", "fisherman", "turtleneck", "hoodie", "oxford", "tee"];
+const TOPS = ["duster", "overcoat", "blazer", "trucker", "chore", "barn", "field", "bomber", "leather", "shell", "fleece", "puffer", "rain", "quilted", "suit", "fishing", "cardigan", "crewneck", "fisherman", "turtleneck", "hoodie", "oxford", "tee", "tank"];
 const LEGS = ["raw", "washed", "chino", "wool", "cargo", "gym"];
-const CALLED: Record<string, string> = { duster: "long coat", oxford: "shirt", trucker: "denim jacket", chore: "chore coat", barn: "barn coat", field: "field jacket", leather: "leather jacket", shell: "track jacket", rain: "rain jacket", quilted: "quilted vest", suit: "suit vest", fishing: "fishing vest", fisherman: "fisherman sweater", tee: "T-shirt", raw: "jeans", washed: "jeans", chino: "chinos", wool: "trousers", cargo: "cargo pants", gym: "gym shorts" };
+const CALLED: Record<string, string> = { duster: "long coat", oxford: "shirt", trucker: "denim jacket", chore: "chore coat", barn: "barn coat", field: "field jacket", leather: "leather jacket", shell: "track jacket", fleece: "patterned fleece", rain: "rain jacket", quilted: "quilted vest", suit: "suit vest", fishing: "fishing vest", crewneck: "crew neck sweater", fisherman: "fisherman sweater", tee: "T-shirt", tank: "tank top", raw: "jeans", washed: "jeans", chino: "chinos", wool: "trousers", cargo: "cargo pants", gym: "gym shorts" };
 /** Named for what was really found, since its colors can differ from the ones he started in. */
 function titleOf(found: { w: Worn; m: Match }[]) {
   const [top, legs] = [TOPS, LEGS].map(list => list.map(id => found.find(f => f.w.id === id)).find(f => !!f));
-  const said = [top, legs].filter(f => !!f).map(f => { const name = f.w.kind.words.endsWith("shorts") ? f.w.kind.words.replace("athletic ", "") : CALLED[f.w.id] ?? f.w.id; return `${nameOf(toHex(f.m.cut.color))} ${name}`; }).join(", ");
+  const said = [top, legs].filter(f => !!f).map(f => { const name = f.w.kind.words.endsWith("shorts") ? f.w.kind.words.replace("athletic ", "") : f.w.kind.called ?? CALLED[f.w.id] ?? f.w.id; return `${nameOf(toHex(f.m.cut.color))} ${name}`; }).join(", ");
   return said ? said[0].toUpperCase() + said.slice(1) : "Random outfit";
 }
 

@@ -3,7 +3,7 @@ import { chromium, type Browser, type Page } from "playwright-core";
 import type { Rgb } from "./color.ts";
 
 /** What the fitting room says he's wearing. Only the parts used here. */
-export interface Outfit { looks: Record<string, { color?: string; material?: string; top?: string }>; cut: { short?: boolean }; scheme: string; [slot: string]: unknown }
+export interface Outfit { looks: Record<string, { color?: string; material?: string; top?: string; sleeves?: string }>; cut: { short?: boolean }; scheme: string; [slot: string]: unknown }
 
 const SIZE = { width: 1500, height: 1500 }, SHARP = 2;
 const STAGE = "http://fitting.localhost/", BENCH = "http://bench.localhost/";

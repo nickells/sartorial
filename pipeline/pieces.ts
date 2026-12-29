@@ -8,6 +8,8 @@ export interface Kind {
   wide: number;
   /** Titles to skip for this piece only. */
   not?: RegExp;
+  /** What to call it in a title, when that isn't what the piece is usually called. */
+  called?: string;
 }
 
 export const NEVER = /women|ladies|\bkids?\b|\bboys?\b|\bgirls?\b|toddler|baby|gift card|swatch|sample|\bset\b|\bdog\b|bundle|\bpack\b|repair|insole|laces\b|refurb|pre-?owned|vintage \d/i;
@@ -15,8 +17,10 @@ export const NEVER = /women|ladies|\bkids?\b|\bboys?\b|\bgirls?\b|toddler|baby|g
 /** Keyed by the fitting room's own names for each piece. */
 export const KINDS: Record<string, Kind> = {
   tee: { words: "crewneck t-shirt", must: /\btee\b|t-?shirt/i, not: /long sleeve|henley|polo/i, wide: 24 },
+  tank: { words: "ribbed tank top", must: /tank|a-?shirt|sleeveless/i, not: /dress|bra\b|swim/i, wide: 22 },
   oxford: { words: "button-down shirt", must: /shirt|oxford|chambray|flannel/i, not: /t-?shirt|sweat|over ?shirt|jacket|polo|short sleeve|shoe/i, wide: 25 },
   cardigan: { words: "wool cardigan", must: /cardigan/i, wide: 26 },
+  crewneck: { words: "crewneck wool sweater", must: /crew ?neck|sweater/i, not: /cardigan|vest|zip|cable|fisherman|sweatshirt|t-?shirt/i, wide: 26 },
   fisherman: { words: "cable knit fisherman sweater", must: /fisherman|cable|aran|sweater/i, not: /cardigan|vest|zip/i, wide: 26 },
   turtleneck: { words: "turtleneck sweater", must: /turtle ?neck|roll ?neck|mock ?neck/i, wide: 25 },
   hoodie: { words: "pullover hoodie", must: /hood/i, not: /jacket|tee|t-shirt/i, wide: 26 },
@@ -31,6 +35,7 @@ export const KINDS: Record<string, Kind> = {
   bomber: { words: "MA-1 nylon bomber jacket", must: /bomber|ma-?1|flight/i, not: /vest|hat/i, wide: 27 },
   leather: { words: "leather jacket", must: /leather.*(jacket|racer|blouson)|(jacket|racer|blouson).*leather|cafe racer/i, not: /vest/i, wide: 27 },
   shell: { words: "lightweight nylon track jacket", must: /jacket|windbreaker|track|coach/i, not: /pant|vest|leather|denim|puffer/i, wide: 27 },
+  fleece: { words: "patterned full zip pile fleece jacket", must: /fleece|sherpa|synchilla|deep pile|retro-?x/i, not: /pant|vest|hat|blanket|lined/i, wide: 27 },
   puffer: { words: "down puffer jacket", must: /puffer|down|puffy/i, not: /vest|button/i, wide: 28 },
   rain: { words: "hooded rain jacket", must: /rain|shell|parka|jacket/i, not: /pant|vest|boot|hat/i, wide: 27 },
   overcoat: { words: "wool overcoat topcoat", must: /overcoat|topcoat|top coat|coat/i, not: /rain|chore|sport|barn|waxed/i, wide: 25 },
@@ -62,10 +67,19 @@ export const KINDS: Record<string, Kind> = {
   backpack: { words: "backpack", must: /backpack|rucksack|daypack|\bpack\b/i, wide: 22 },
   briefcase: { words: "leather briefcase", must: /brief/i, not: /boxer/i, wide: 25 },
   round: { words: "round eyeglasses frames", must: /./, not: /cleaner|case|cloth|cord|sun/i, wide: 22 },
-  shades: { words: "sunglasses", must: /./, not: /cleaner|case|cloth|cord/i, wide: 22 },
+  club: { words: "browline clubmaster sunglasses", must: /./, not: /cleaner|case|cloth|cord/i, wide: 22 },
+  aviator: { words: "aviator sunglasses", must: /./, not: /cleaner|case|cloth|cord/i, wide: 22 },
+  shades: { words: "wayfarer sunglasses", must: /./, not: /cleaner|case|cloth|cord/i, wide: 22 },
   wrap: { words: "wraparound sport sunglasses", must: /./, not: /cleaner|case|cloth|cord/i, wide: 22 },
   links: { words: "chain necklace", must: /chain|necklace/i, not: /wallet|key/i, wide: 18 },
   pearls: { words: "pearl necklace", must: /pearl/i, wide: 18 },
+};
+/** Pieces that a material turns into something else to shop for, keyed by piece and material. Sleeve length works the same way. */
+export const VARIANTS: Record<string, Partial<Kind>> = {
+  "oxford:hawaiian": { words: "short sleeve shirt", must: /hawaiian|aloha|floral|tropical|camp/i, not: /t-?shirt|long sleeve|swim|short set/i, called: "Hawaiian shirt" },
+  "oxford:short": { words: "short sleeve button-down shirt", must: /short.?sleeve|camp/i, not: /t-?shirt|sweat|polo|swim|short set/i, called: "short-sleeved shirt" },
+  "tee:long": { words: "long sleeve t-shirt", must: /long.?sleeve/i, not: /henley|polo|waffle|thermal|sweat/i, called: "long-sleeved T-shirt" },
+  "trucker:suede": { words: "trucker jacket", must: /suede/i, called: "suede jacket" },
 };
 /** Pieces whose photo has no single true color to copy, or that are too small to read one from. */
 export const KEEP_COLOR = new Set(["round", "pearls"]);
