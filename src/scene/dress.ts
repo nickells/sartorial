@@ -4,7 +4,7 @@ import { along, clamp, lerp, smooth } from '../shared/math.ts';
 import { BOMBER_HEM_Y, CARDIGAN_HEM_Y, CHORE_HEM_Y, COAT_HEM_Y, CROP_HEM_Y, CROTCH_Y, DUSTER_HEM_Y, FISHERMAN_HEM_Y, FISHING_HEM_Y, HIP_X, HIP_Y, LONG_HEM_Y, PELVIS_Y, RAIN_HEM_Y, REGULAR_HEM_Y, SHOULDER_X, SPINE_Y, SUIT_VEST_HEM_Y, TRUCKER_HEM_Y, VEST_HEM_Y, WRIST_Y } from '../shared/body.ts';
 import { type FitId } from '../wardrobe/types.ts';
 import { STYLES } from '../wardrobe/items.ts';
-import { ALL_BUT_ONE, campCollar, colorOf, creased, fitOf, FITS, HIGH_COLLARS, inPullover, isShut, materialOf, S, shirtsSeen, sleevesOf, topOf, turtleneckEnd, vestInside, wrapOf } from '../wardrobe/state.ts';
+import { ALL_BUT_ONE, campCollar, colorOf, creased, fitOf, FITS, HIGH_COLLARS, inPullover, isShut, materialOf, S, shirtsSeen, sleevesOf, topOf, topSnapUndone, turtleneckEnd, vestInside, wrapOf } from '../wardrobe/state.ts';
 import { BODY_HALF_DEPTH, BODY_HALF_WIDTH, fit, isBoot, LEG_RADIUS } from '../wardrobe/fit.ts';
 import { beltOn } from '../page/controls.ts';
 import { J, root, V, type Vec } from './stage.ts';
@@ -17,7 +17,7 @@ import { bandMat, legMats, paintFades, showFades } from './pants/fades.ts';
 import { type AnyMesh, makePiece, type Piece } from './cloth/garment.ts';
 import { band, bareLegs, ghosts, instepMat, layDrawstring, pants, pantsLeg, pantsPiece, sockMat, socks, torso } from './pants/pants.ts';
 import { BACK, COAT_SHEET, DUSTER_SHEET, FRONT, TURN } from './art/brushes.ts';
-import { BLAZER_HEM_Y, blazerOpen, blazerShut, BOMBER_END_Y, bomberGap, BUTTON_ANGLE, buttonedGap, choreGap, coatGap, FIRST_BUTTON_Y, FISHING_POCKETS, fishingGap, INNER_OPEN, INNER_V_BOTTOM, knitFront, knitGap, LAPEL_LOW_Y, NECK_HALF, NECK_JOIN_Y, QUILTED_TOP, quiltedGap, RALPH_BUTTON, SHIRT_BUTTON_GAP, SHIRT_COLLAR_GAP, shirtGap, TRUCKER_CUFF_Y, undoneTo, undoneWide, V_BOTTOM, VEST_V_BOTTOM, vestGap, zippedGap, WOOL_CUFF_Y, WOOL_HEM_Y } from './art/fronts.ts';
+import { BLAZER_HEM_Y, blazerOpen, blazerShut, BOMBER_END_Y, bomberGap, BUTTON_ANGLE, buttonedGap, choreGap, coatGap, FIRST_BUTTON_Y, FISHING_POCKETS, fishingGap, INNER_OPEN, INNER_V_BOTTOM, knitFront, knitGap, LAPEL_LOW_Y, NECK_HALF, NECK_JOIN_Y, QUILTED_TOP, quiltedGap, quiltedTop, RALPH_BUTTON, SHIRT_BUTTON_GAP, SHIRT_COLLAR_GAP, shirtGap, SNAP_GAP, TRUCKER_CUFF_Y, undoneTo, undoneWide, V_BOTTOM, VEST_V_BOTTOM, vestGap, zippedGap, WOOL_CUFF_Y, WOOL_HEM_Y } from './art/fronts.ts';
 import { CUFFED_SLEEVE_Y, FIELD_WAIST_Y, insideTank, padding, plump, QUILT, ROLL_HIGH, SHELL_SHUT, SHIRT_COLLAR_INCHES, SHORT_SLEEVE_Y, TEE_CUFF_Y } from './art/patterns.ts';
 import { armPiece, type ArmPlan, bodyFolds, bodyPiece, COLLAR_BASE_Y, ridge, type Room, SCARF_NUDGE, SCARF_NUDGE_OVER, SCARF_ROOM, setShoulderSlope, setSlack, type Size, SLUNG, WRAPPED_OVER } from './tops/shapes.ts';
 import { fringe, fringeMat, layTie, tie, type TopItem, tops } from './tops/tops.ts';
@@ -184,7 +184,7 @@ export const dress = () => {
   const oxfordOwn: Size = teeUnder && seen.tee ? y => { const o = closedSize(y), t = teeSize(y); return { rx: Math.max(o.rx, t.rx + OVER_TEE), rz: Math.max(o.rz, t.rz + OVER_TEE) }; } : closedSize;
   const oxfordSize: Size = topOf('oxford') === 'tucked' ? settled(behindBand(oxfordOwn, SHIRT_INSIDE)) : oxfordOwn;
   /** The highest point where a closed vest, cardigan or blazer holds the shirt shut. A camp collar can only fold out above it, however far down the shirt is undone. */
-  const heldAt = Math.max(0, ...([[S.vest, S.vest === 'quilted' ? QUILTED_TOP : vestInside() ? INNER_V_BOTTOM : VEST_V_BOTTOM], [S.mid, V_BOTTOM], [S.outer, S.outer === 'blazer' ? LAPEL_LOW_Y : 0]] as const).map(([id, y]) => isShut(id) ? y : 0));
+  const heldAt = Math.max(0, ...([[S.vest, S.vest === 'quilted' ? quiltedTop(topSnapUndone()) : vestInside() ? INNER_V_BOTTOM : VEST_V_BOTTOM], [S.mid, V_BOTTOM], [S.outer, S.outer === 'blazer' ? LAPEL_LOW_Y : 0]] as const).map(([id, y]) => isShut(id) ? y : 0));
   const camp = campCollar(), campOpen = open ? CAMP.low : undoneTo(undone, f.waistY), held = open ? heldAt > 0 : heldAt > campOpen, campCut: Tailoring = { ...CAMP, low: held ? heldAt : campOpen }, campNeck = oxfordSize(NECK_JOIN_Y).rx;
   /** How far each side of the button-down's front is from the middle. Undefined when it is buttoned to the top. */
   const shirtFront = camp ? foldLine(campCut, oxfordSize, campNeck, open ? hung(oxfordSize, hemOf('oxford'), campCut.low, held ? y => y < campCut.low ? shirtGap(y) : 0 : shirtGap) : () => 0) : open ? hung(oxfordSize, hemOf('oxford'), NECK_JOIN_Y, shirtGap) : undone ? hung(oxfordSize, undoneTo(undone, f.waistY), NECK_JOIN_Y, y => y < NECK_JOIN_Y ? 0 : undoneWide(undone)) : undefined;
@@ -194,7 +194,7 @@ export const dress = () => {
   /** Rebuilds a top only when something that changes its shape has changed. */
   const SLOPE_FITTED = 0.4, SLOPE_BOXY = 0.74; setShoulderSlope((layersOn as string[]).some(id => id !== 'none' && !(id in STYLES.vest) && fitHere(id) === 'boxy') ? SLOPE_BOXY : SLOPE_FITTED);
   const wear = (id: Exclude<TopItem, 'none'>, build: () => Piece[]) => {
-    const top = tops[id], key2 = JSON.stringify([layersOn.map(k => k !== 'none' && [fitOf(k), materialOf(k), topOf(k), isShut(k)]), S.cut.rise, S.cut.thigh, S.shoe, beltOn(), layersOn, open, undone, S.bag, S.scarf, scarfOn && wrapOf(), id === 'oxford' && [creased(), campCollar()], sleevesOf(id)]);
+    const top = tops[id], key2 = JSON.stringify([layersOn.map(k => k !== 'none' && [fitOf(k), materialOf(k), topOf(k), isShut(k)]), S.cut.rise, S.cut.thigh, S.shoe, beltOn(), layersOn, open, undone, S.bag, S.scarf, scarfOn && wrapOf(), id === 'oxford' && [creased(), campCollar()], id === 'quilted' && topSnapUndone(), sleevesOf(id)]);
     if (top.key === key2) return;
     const make = () => { setSlack(fitOf(id) === 'boxy' ? BOXY_SLACK : 1); return build(); };
     if (planning) toBuild.push({ id, key: key2, build: make }); else { top.key = key2; top.cloth.load(madeAhead(id, key2) ?? make()); }
@@ -354,8 +354,8 @@ export const dress = () => {
       }, n === 1);
       return makePiece(g(), g(), ROWS, COLS, true, { stiff, limit: () => ({ reach: 0.02, inward: 0.02, outward: 0.02 }) });
     };
-    const shut = isShut(id), own = (fishing ? fishingGap : id === 'quilted' ? quiltedGap : vestGap)(shut), topButton = inside ? INNER_V_BOTTOM : id === 'quilted' ? QUILTED_TOP : VEST_V_BOTTOM, INNER_NECK = 0.8 /* under a cardigan it sits closer in, so a strip of it shows */, gap = foldLine({ ...TAILORED.blazer, low: topButton }, size, size(NECK_JOIN_Y).rx * (inside ? INNER_NECK : 1), shut ? () => -0.03 : hung(size, end, topButton, inside ? () => INNER_OPEN : own)), buttons: number[][] = [], SNAP_GAP = 2.8, SUIT_GAP = 2.35;
-    if (!fishing) for (let y = end + (tailored ? 0.9 : 1.2); y < topButton; y += tailored ? SUIT_GAP : SNAP_GAP) buttons.push([FRONT + (shut ? 0.05 : gap(y) + BUTTON_ANGLE), y]);
+    const shut = isShut(id), snapUndone = topSnapUndone(), own = id === 'quilted' ? quiltedGap(shut, snapUndone) : (fishing ? fishingGap : vestGap)(shut), topButton = inside ? INNER_V_BOTTOM : id === 'quilted' ? quiltedTop(snapUndone) : VEST_V_BOTTOM, INNER_NECK = 0.8 /* under a cardigan it sits closer in, so a strip of it shows */, gap = foldLine({ ...TAILORED.blazer, low: topButton }, size, size(NECK_JOIN_Y).rx * (inside ? INNER_NECK : 1), shut ? () => -0.03 : hung(size, end, topButton, inside ? () => INNER_OPEN : own)), buttons: number[][] = [], SUIT_GAP = 2.35;
+    if (!fishing) for (let y = end + (tailored ? 0.9 : 1.2); y < (tailored ? topButton : QUILTED_TOP); y += tailored ? SUIT_GAP : SNAP_GAP) buttons.push([FRONT + (shut && y < topButton ? 0.05 : gap(y) + BUTTON_ANGLE), y]);
     // A suit vest ends in two points either side of the front. A fishing vest's pockets stand out from it.
     const POINTS = inside ? 0 : 1.9, POINT_AT = 0.2, off = (a: number) => Math.abs(Math.atan2(Math.cos(a), Math.sin(a))), hem = (a: number) => tailored ? end - POINTS * Math.max(0, 1 - Math.abs(off(a) - POINT_AT - Math.max(0, gap(end))) / (off(a) < POINT_AT + Math.max(0, gap(end)) ? 0.22 : 0.75)) : end;
     const BULGE = 0.55, SOFT = 0.07, cloth = bodyFolds(tailored ? { fan: 0.06, drape: 0.04, crumple: 0.03, gather: 0, gatherY: 0 } : { fan: 0.1, drape: 0.1, crumple: 0.08, gather: 0, gatherY: 0 });

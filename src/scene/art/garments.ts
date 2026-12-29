@@ -373,9 +373,9 @@ export const ART: Record<string, { body: Stage[]; arm: Stage[] }> = {
     art => {
       fillWeave(art, 'nylon', REF.quilted); clouds(art, ['#646b4c', '#474d34'], 40, 5, 0.14); quilt(art, QUILT.count, QUILT.tall);
       for (const a of SEAM_SIDES) seam(art, [[a, 35], [a, 53]], '#434930', 1, 0.3);
-      for (const s of [1, -1]) line(art, art.c, alongEdge(quiltedGap(art.shut), s, 0.02, 35, 59), art.tint('#2f3424'), 14); line(art, art.c, ring(VEST_HEM_Y + 0.15), art.tint('#2f3424'), 13);
+      for (const s of [1, -1]) line(art, art.c, alongEdge(quiltedGap(art.shut, art.material === 'undone'), s, 0.02, 35, 59), art.tint('#2f3424'), 14); line(art, art.c, ring(VEST_HEM_Y + 0.15), art.tint('#2f3424'), 13);
     },
-    art => { clouds(art, ['#7d8162', '#6b6f52'], 80, 4, 0.18); for (const s of [1, -1]) edgeWear(art, alongEdge(quiltedGap(art.shut), s, 0.05, 36, 58), '#8f9272', 0.5); edgeWear(art, ring(VEST_HEM_Y + 0.3), '#8f9272', 0.6); },
+    art => { clouds(art, ['#7d8162', '#6b6f52'], 80, 4, 0.18); for (const s of [1, -1]) edgeWear(art, alongEdge(quiltedGap(art.shut, art.material === 'undone'), s, 0.05, 36, 58), '#8f9272', 0.5); edgeWear(art, ring(VEST_HEM_Y + 0.3), '#8f9272', 0.6); },
   ], arm: [art => fillWeave(art, 'nylon', '#2f3424')] }, // the binding round each armhole
   suit: { body: [
     art => {

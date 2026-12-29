@@ -33,8 +33,9 @@ export const VEST_V_BOTTOM = 48.5, FISHING_POCKETS = [[0.44, 1.1, 39.4, 44.2], [
 /** Under a cardigan the vest's V is higher and narrower than the cardigan's, so a strip of it shows all the way round. */
 export const INNER_V_BOTTOM = 51.6, INNER_OPEN = 0.1;
 export const fishingGap = (shut: boolean) => straightEdge(VEST_V_BOTTOM, y => shut ? -0.03 : lerp(0.36, 0.3, smooth(VEST_HEM_Y, 48, y)));
-/** A quilted vest does up to the base of the neck. */
-export const QUILTED_TOP = 56.2, quiltedGap = (shut: boolean) => (y: number) => shut ? -0.03 + 0.8 * smooth(QUILTED_TOP - 0.3, 58.8, y) : 0.32;
+/** A quilted vest does up to the base of the neck, or one snap lower. */
+export const QUILTED_TOP = 56.2, SNAP_GAP = 2.8, quiltedTop = (undone: boolean) => undone ? QUILTED_TOP - SNAP_GAP : QUILTED_TOP;
+export const quiltedGap = (shut: boolean, undone: boolean) => (y: number) => shut ? -0.03 + 0.8 * smooth(quiltedTop(undone) - 0.3, 58.8, y) : 0.32;
 export const vestGap = (shut: boolean) => (y: number) => shut ? -0.03 + 0.8 * smooth(VEST_V_BOTTOM - 0.5, 58.8, y) : lerp(0.36, 0.3, smooth(VEST_HEM_Y, 48, y)) + 0.45 * smooth(50, 58.8, y);
 export const coatGap = (y: number) => lerp(0.5, 0.44, smooth(COAT_HEM_Y, 50, y)); // the front edges fall almost straight down
 // Denim trucker: two pointed chest flaps under a yoke, with seams running from them down to the waistband in a V
