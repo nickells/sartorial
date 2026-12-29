@@ -6,6 +6,7 @@ import { B } from '../stage.ts';
 import { mat, type Mat, skin, solid, swap, tube, type Weights } from '../shapes.ts';
 import { torsoWeights } from '../figure/body.ts';
 import { type Art, edgeWear, fillWeave, FRONT, line, TURN, type WeaveId } from '../art/brushes.ts';
+import { fadeFrom } from '../../shared/color.ts';
 import { box, paintedSheet } from '../art/sheet.ts';
 import { COPPER, LAPEL_LOW_Y, NECK_JOIN_Y, NECK_SIDE } from '../art/fronts.ts';
 import { fleeceColors, melton, nylonOn, pileFleece, REF, shirting, suede, suedeWear, suiting, truckerThread } from '../art/patterns.ts';
@@ -21,7 +22,7 @@ const collarSheet = (id: string, kind: WeaveId, base: string, thread: string, ro
     if (!thread) return; const sewn = id === 'trucker' ? truckerThread(art) : art.tint(thread);
     for (const v of [0.07]) line(art, art.c, [[0, v], [TURN, v]], sewn, 1.8, [6, 3]);
     for (const a of [0.07, TURN - 0.07]) line(art, art.c, [[a, 0], [a, 0.55]], sewn, 1.8, [6, 3]);
-  }, ...(worn ? [(art: Art) => { if (id === 'trucker' && art.material === 'suede') { suedeWear(art, [[[0, 0.01], [TURN, 0.01]]], 0.5); return; } const c = art.c; c.globalAlpha = 0.4; c.fillStyle = art.tint(worn); c.fillRect(0, 0, size.w, size.h); c.globalAlpha = 1; for (const v of [0.01, 0.52]) edgeWear(art, [[0, v], [TURN, v]], worn, 0.9); for (const a of [0.01, TURN - 0.01]) edgeWear(art, [[a, 0], [a, 0.6]], worn, 0.9); }] : [])], 0.05, rough, rough, false, REF[id]);
+  }, ...(worn ? [(plain: Art) => { const art = id === 'chore' ? { ...plain, tint: fadeFrom(REF.chore, plain.tint(REF.chore)) } : plain; if (id === 'trucker' && art.material === 'suede') { suedeWear(art, [[[0, 0.01], [TURN, 0.01]]], 0.5); return; } const c = art.c; c.globalAlpha = 0.4; c.fillStyle = art.tint(worn); c.fillRect(0, 0, size.w, size.h); c.globalAlpha = 1; for (const v of [0.01, 0.52]) edgeWear(art, [[0, v], [TURN, v]], worn, 0.9); for (const a of [0.01, TURN - 0.01]) edgeWear(art, [[a, 0], [a, 0.6]], worn, 0.9); }] : [])], 0.05, rough, rough, false, REF[id]);
 };
 /** A fold-over collar: up the neck, over, and back down to a point at each side of the front. */
 interface Overlaid { size: Size; gap: (y: number) => number; /** How squared-off it is at each height, as in BodyPlan. */ square?: (y: number) => number; /** How far padding and snaps stand off it, in inches. */ padded?: number }

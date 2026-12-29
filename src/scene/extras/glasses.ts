@@ -1,15 +1,22 @@
 // Glasses.
 import { lerp, smooth } from '../../shared/math.ts';
 import { type GlassesId, type LensId } from '../../wardrobe/types.ts';
-import { LENSES } from '../../wardrobe/items.ts';
+import { ITEMS, LENSES } from '../../wardrobe/items.ts';
 import { colorOf, materialOf, S } from '../../wardrobe/state.ts';
 import { B, V } from '../stage.ts';
 import { mat, solid, tube } from '../shapes.ts';
 import { NECK_SHORTEN } from '../figure/head.ts';
 import { type Geo } from '../cloth/garment.ts';
-import { TURN } from '../art/brushes.ts';
+import { board, TURN } from '../art/brushes.ts';
 
-const frameMat = mat('#c79a4a', 0.3), rimMat = new THREE.MeshStandardMaterial({ color: '#c9a45a', roughness: 0.28, metalness: 0.45 }), tintedLens = new THREE.MeshStandardMaterial({ roughness: 0.05, transparent: true, side: THREE.DoubleSide }), solidLens = mat('#17161b', 0.12), lensMeshes: InstanceType<typeof THREE.Mesh>[] = [];
+/** What metal frames reflect: a photographer's studio, with four tall lights and a dark floor. Wire is too thin to catch a highlight from the room's own lights, the way a watch case does. */
+const studio = (() => {
+  const W = 128, H = 64, c = board(W, H), g = c.getContext('2d')!, sky = g.createLinearGradient(0, 0, 0, H); for (const [at, color] of [[0, '#d8d6da'], [0.3, '#7d7a80'], [0.52, '#57525a'], [0.6, '#2c272d'], [1, '#4a4148']] as const) sky.addColorStop(at, color);
+  g.fillStyle = sky; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; for (const x of [4, 36, 68, 100]) g.fillRect(x, 10, 11, 22);
+  const map = new THREE.CanvasTexture(c); map.mapping = THREE.EquirectangularReflectionMapping; map.encoding = THREE.sRGBEncoding; return map;
+})();
+const METAL = { roughness: 0.13, metalness: 0.9, envMapIntensity: 2.6 }, PLASTIC = { roughness: 0.3, metalness: 0, envMapIntensity: 0 };
+const frameMat = mat('#c79a4a'), rimMat = new THREE.MeshStandardMaterial({ color: '#c9a45a', envMap: studio, ...METAL }), tintedLens = new THREE.MeshStandardMaterial({ roughness: 0.05, transparent: true, side: THREE.DoubleSide }), solidLens = mat('#17161b', 0.12), lensMeshes: InstanceType<typeof THREE.Mesh>[] = []; frameMat.envMap = studio;
 export const glasses = Object.fromEntries((['round', 'shades', 'club', 'aviator', 'wrap'] as const).map(id => { const g = new THREE.Group(); g.position.y = -NECK_SHORTEN; g.visible = false; B.head.add(g); return [id, g]; })) as Record<Exclude<GlassesId, 'none'>, InstanceType<typeof THREE.Group>>;
 {
   type FrameId = keyof typeof glasses;
@@ -51,9 +58,10 @@ export const glasses = Object.fromEntries((['round', 'shades', 'club', 'aviator'
   rod('round', [[0.42, 6, 4.75], [0, 6.2, 4.95], [-0.42, 6, 4.75]], 0.08); rod('shades', [[0.42, 6.18, 4.75], [0, 6.27, 4.88], [-0.42, 6.18, 4.75]], 0.15); rod('club', [[0.5, 6.05, 4.72], [0, 6.2, 4.92], [-0.5, 6.05, 4.72]], 0.075, rimMat);
   rod('aviator', [[0.62, 6.46, 4.7], [0, 6.5, 4.86], [-0.62, 6.46, 4.7]], 0.06); rod('aviator', [[0.5, 6.02, 4.72], [0, 6.16, 4.9], [-0.5, 6.02, 4.72]], 0.06); rod('wrap', [[0.42, 5.9, 4.96], [0, 6.08, 5.08], [-0.42, 5.9, 4.96]], 0.15);
 }
+const TORTOISE = ITEMS.round.colors.find(c => c.name === 'Tortoise')!.color; // always plastic
 export const fitGlasses = () => {
   if (S.glasses === 'none') return;
   const lens = LENSES[materialOf(S.glasses) as LensId], seeThrough = lens.opacity < 1, m = seeThrough ? tintedLens : solidLens;
-  m.color.set(lens.color); m.opacity = lens.opacity; solidLens.metalness = lens.shine ?? 0; frameMat.color.set(colorOf(S.glasses)); frameMat.metalness = S.glasses === 'round' || S.glasses === 'aviator' ? 0.45 : 0;
+  m.color.set(lens.color); m.opacity = lens.opacity; solidLens.metalness = lens.shine ?? 0; frameMat.color.set(colorOf(S.glasses)); Object.assign(frameMat, S.glasses === 'aviator' || (S.glasses === 'round' && colorOf('round') !== TORTOISE) ? METAL : PLASTIC);
   for (const mesh of lensMeshes) { solid.set(mesh, m); mesh.castShadow = !seeThrough; if (!S.dark) mesh.material = m; }
 };

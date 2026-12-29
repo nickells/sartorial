@@ -20,7 +20,7 @@ export type LensId = 'clear' | 'dark' | 'green' | 'brown' | 'yellow' | 'rose' | 
 export type ChainId = 'none' | 'links' | 'pearls';
 type ScarfId = 'none' | 'scarf' | 'tie';
 export type HatId = 'none' | 'beanie' | 'cap' | 'fedora' | 'cowboy' | 'bucket';
-export type WatchId = 'none' | 'dress' | 'diver';
+export type WatchId = 'none' | 'dress' | 'diver' | 'digital';
 export type TopId = 'tucked' | 'cropped' | 'regular' | 'long';
 export type TabId = 'hat' | 'tee' | 'shirt' | 'mid' | 'vest' | 'outer' | 'coat' | 'scarf' | 'pants' | 'shoe' | 'bag' | 'glasses' | 'chain' | 'watch';
 /** Everything he can wear. The belt has no tab of its own: it is part of the pants. */

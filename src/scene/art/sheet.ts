@@ -1,7 +1,7 @@
 // A painted garment sheet, and how it ages.
 import { DETAIL } from '../../shared/version.ts';
 import { clamp, lerp } from '../../shared/math.ts';
-import { rgb, shiftFrom } from '../../shared/color.ts';
+import { fadeFrom, rgb, shiftFrom } from '../../shared/color.ts';
 import { renderer } from '../stage.ts';
 import { mat } from '../shapes.ts';
 import { board, copyOnto, dice, FRONT, keptBoard, type SheetSize, type Stage, TURN } from './brushes.ts';
@@ -61,3 +61,5 @@ export const box = (a0: number, a1: number, y0: number, y1: number) => [[a0, y0]
 /** A curve that follows the open front edge of a garment, moved round the body by off. */
 export const alongEdge = (gap: (y: number) => number, side: number, off: number, y0: number, y1: number) => Array.from({ length: 25 }, (_, i) => { const y = lerp(y0, y1, i / 24); return [FRONT + side * (gap(y) + off), y]; });
 export const SEAM_SIDES = [0, Math.PI];
+/** A stage of wear whose fades keep the hue of the cloth. */
+export const fadedIn = (ref: string, stage: Stage): Stage => art => stage({ ...art, tint: fadeFrom(ref, art.tint(ref)) });

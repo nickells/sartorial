@@ -3,7 +3,7 @@ import { BOMBER_HEM_Y, CARDIGAN_HEM_Y, CHORE_HEM_Y, COAT_HEM_Y, DUSTER_HEM_Y, FI
 import { type PrintId } from '../../wardrobe/types.ts';
 import { MIDS, OUTERS, SHIRTS } from '../../wardrobe/items.ts';
 import { area, BACK, clouds, crinkle, edgeWear, fillWeave, FRONT, line, rub, seam, type Stage, TURN, weaveTiles } from './brushes.ts';
-import { alongEdge, box, ring, SEAM_SIDES } from './sheet.ts';
+import { alongEdge, box, fadedIn, ring, SEAM_SIDES } from './sheet.ts';
 import { BOMBER_END_Y, bomberGap, buttonedEdge, choreGap, coatGap, COPPER, FISHING_POCKETS, fishingGap, knitGap, PANEL_PULL, quiltedGap, RIB_HEIGHT, SHIRT_BUTTON_GAP, TRUCKER_CUFF_Y, TRUCKER_FLAPS, TRUCKER_SEAMS, vestGap, zippedEdge } from './fronts.ts';
 import { aran, armRib, CHORE_POCKETS, CUFFED_SLEEVE_Y, cutTank, drape, dyeTee, FIELD_WAIST_Y, FLAP_POCKETS, fleeceColors, fluff, frontZip, hide, melton, nylonOn, patch, pileFleece, pilling, printOn, quilt, QUILT, quiltRows, REF, ribAndZip, ROLL_HIGH, scuffs, SHELL_SHUT, SHELL_ZIPS, shetland, shirting, SHORT_SLEEVE_Y, slitPocket, splash, suede, suedeWear, suiting, sweatCloth, TEE_CUFF_Y, truckerThread } from './patterns.ts';
 
@@ -417,3 +417,5 @@ export const ART: Record<string, { body: Stage[]; arm: Stage[] }> = {
     art => { rub(art, BACK, 45, 1, 2.6, '#bd976b', 0.35); edgeWear(art, ring(36), '#c4a075', 0.5); pilling(art, box(0, TURN, 35, 46), 260); },
   ] },
 };
+// The chore coat is drawn in blue, so its fades have to take on the hue of whichever color it is dyed
+ART.chore = { body: ART.chore.body.map((stage, i) => i ? fadedIn(REF.chore, stage) : stage), arm: ART.chore.arm.map((stage, i) => i ? fadedIn(REF.chore, stage) : stage) };

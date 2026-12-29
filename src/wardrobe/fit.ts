@@ -13,6 +13,8 @@ const crotchOf = (c: Cut) => CROTCH_Y + CROTCH_LIFT * (1 - smooth(CLOSE_THIGH, R
 export const SHORTS_INSEAM = 8.5, SHORTS_MIN = 3, SHORTS_MAX = 14, SHORTS_STEP = 0.5;
 /** Where shorts end, by how far the hem is above the knee. */
 export const shortsName = (above: number) => above > 8 ? 'Very short' : above > 4.5 ? 'Mid-thigh' : above > 1.2 ? 'Just above the knee' : above > -1.2 ? 'At the knee' : 'Below the knee';
+/** Room the cloth needs around a boot: [height, radius]. Above the shaft it eases back in to the leg, so a slim hem has no step. */
+const BOOT_ROOM = [[4, 2.65], [8.6, 2.6], [10.5, 2.35], [14, 1.9]];
 export const TURN_UP = 1.75; // height of a rolled pants cuff, in inches
 export const CUFF_TOP_Y = 6.8; // top of the snow boots' fleece cuff
 export const isBoot = (shoe: ShoeId): shoe is BootId => shoe === 'boot' || shoe === 'chelsea' || shoe === 'snow';
@@ -29,7 +31,7 @@ export const fit = (c: Cut, shoe: ShoeId) => {
   const TUCKED_RADIUS = 2.25;
   const hem = [hemY, tucked ? Math.min(TUCKED_RADIUS, c.hem / Math.PI) : c.hem / Math.PI], knee = [KNEE_Y, c.knee / Math.PI], thigh = [crotchY, c.thigh / Math.PI];
   const radius = (h: number) => {
-    const shoeRadius = isBoot(shoe) && h < 9.5 ? (shoe === 'snow' ? 0 : 2.65) : h < 4.6 ? 2.05 : 0;
+    const shoeRadius = isBoot(shoe) ? (shoe === 'snow' || h > 14 ? 0 : along(BOOT_ROOM, h)) : h < 4.6 ? 2.05 : 0;
     const loose = c.short ? lerp(thigh[1] * 0.96, thigh[1], smooth(hemY, crotchY, h)) : profile(Math.min(h, crotchY), hem, knee, thigh), cloth = cinched ? lerp(CINCH_RADIUS, loose, smooth(hemY, hemY + CINCH_RISE, h)) : loose; // inside the cuff, then billowing out above it
     return Math.max(tucked ? Math.min(cloth, TUCKED_RADIUS + Math.max(0, h - CUFF_TOP_Y) * 0.8) : cloth, along(LEG_RADIUS, h) + 0.12, shoeRadius);
   };

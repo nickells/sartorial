@@ -49,7 +49,7 @@ $('bar').innerHTML = `<button data-view="0">Front</button><button data-view="1">
 
 const colorRow = (set: 'color' | 'beltcolor' | 'sockcolor', item: Item) => `<div class="row colors">${item.colors.map((c, i) => `<button id="${set}-${i}" data-set="${set}" data-to="${c.color}"><span class="dot" style="background:${c.color}"></span>${c.name}</button>`).join('')}<label class="any" for="any-${set}"><input id="any-${set}" type="color">Any color</label></div>`;
 /** What the color row changes, where that isn't the whole piece. */
-const COLOR_TITLES: Record<string, string> = { glasses: 'Frame color', dress: 'Strap color', diver: 'Dial color' };
+const COLOR_TITLES: Record<string, string> = { glasses: 'Frame color', dress: 'Strap color', diver: 'Dial color', digital: 'Case and strap color' };
 export const tabBody = () => {
   const tab = S.tab, id = pieceIn(tab), item = ITEMS[id], out: string[] = [];
   if (wornIn(tab) === 'none') out.push('<p class="off">Switched off. Pick any option to put it on.</p>');

@@ -233,6 +233,7 @@ main{display:block;height:auto}
         pearls: { colors: paints("Pearl #f1ebe0, Pink #e6c3c4, Black #3a3a42") },
         dress: { colors: paints("Brown #6b3a20, Black #211d1e, Tan #a8713f, Oxblood #521a1e, Green #3b4d3c") },
         diver: { colors: paints("Black #1b1c20, Blue #1f3f7a, Green #1f5a40, White #ecebe6, Orange #d9622b") },
+        digital: { colors: paints("Black #1d1e22, Navy #26304d, Gray #7d8087, Olive #4d5238, White #e6e4de") },
         suit: { fits: true, materials: { wool: "Wool", tweed: "Tweed", corduroy: "Corduroy" }, colors: paints("Navy #2a3452, Charcoal #3b3b41, Grey #7d7e84, Brown #6b4c38, Camel #a67f52, Forest #35473b") },
         fishing: { fits: true, colors: paints("Khaki #ab966b, Olive #5c6144, Black #2b2b2e, Navy #2f3b55, Cream #d3c8b0") },
         quilted: { fits: true, colors: paints("Olive #565c40, Black #29292d, Navy #2b3450, Rust #8f4a2c, Cream #cfc4ae") },
@@ -265,7 +266,7 @@ main{display:block;height:auto}
         bag: { crossbody: "Crossbody", sling: "Sling", messenger: "Messenger", tote: "Tote", backpack: "Backpack", briefcase: "Briefcase" },
         glasses: { round: "Round", shades: "Wayfarer", club: "Clubmaster", aviator: "Aviator", wrap: "Y2K wrap" },
         chain: { links: "Chain", pearls: "Pearls" },
-        watch: { dress: "Leather strap", diver: "Steel diver" },
+        watch: { dress: "Leather strap", diver: "Steel diver", digital: "Digital" },
         hat: { beanie: "Beanie", cap: "Baseball cap", fedora: "Fedora", cowboy: "Cowboy hat", bucket: "Bucket hat" },
         vest: { quilted: "Quilted vest", suit: "Suit vest", fishing: "Fishing vest" },
         coat: { overcoat: "Overcoat", duster: "Draped long coat" },
@@ -392,7 +393,7 @@ main{display:block;height:auto}
   });
 
   // src/wardrobe/fit.ts
-  var LEG_RADIUS, BODY_HALF_WIDTH, BODY_HALF_DEPTH, CROTCH_LIFT, CLOSE_THIGH, ROOMY_THIGH, crotchOf, SHORTS_INSEAM, SHORTS_MIN, SHORTS_MAX, SHORTS_STEP, shortsName, TURN_UP, CUFF_TOP_Y, isBoot, fit, cutIcon;
+  var LEG_RADIUS, BODY_HALF_WIDTH, BODY_HALF_DEPTH, CROTCH_LIFT, CLOSE_THIGH, ROOMY_THIGH, crotchOf, SHORTS_INSEAM, SHORTS_MIN, SHORTS_MAX, SHORTS_STEP, shortsName, BOOT_ROOM, TURN_UP, CUFF_TOP_Y, isBoot, fit, cutIcon;
   var init_fit = __esm({
     "src/wardrobe/fit.ts"() {
       init_math();
@@ -409,6 +410,7 @@ main{display:block;height:auto}
       SHORTS_MAX = 14;
       SHORTS_STEP = 0.5;
       shortsName = (above) => above > 8 ? "Very short" : above > 4.5 ? "Mid-thigh" : above > 1.2 ? "Just above the knee" : above > -1.2 ? "At the knee" : "Below the knee";
+      BOOT_ROOM = [[4, 2.65], [8.6, 2.6], [10.5, 2.35], [14, 1.9]];
       TURN_UP = 1.75;
       CUFF_TOP_Y = 6.8;
       isBoot = (shoe) => shoe === "boot" || shoe === "chelsea" || shoe === "snow";
@@ -422,7 +424,7 @@ main{display:block;height:auto}
         const TUCKED_RADIUS = 2.25;
         const hem = [hemY, tucked ? Math.min(TUCKED_RADIUS, c.hem / Math.PI) : c.hem / Math.PI], knee = [KNEE_Y, c.knee / Math.PI], thigh = [crotchY, c.thigh / Math.PI];
         const radius = (h) => {
-          const shoeRadius = isBoot(shoe) && h < 9.5 ? shoe === "snow" ? 0 : 2.65 : h < 4.6 ? 2.05 : 0;
+          const shoeRadius = isBoot(shoe) ? shoe === "snow" || h > 14 ? 0 : along(BOOT_ROOM, h) : h < 4.6 ? 2.05 : 0;
           const loose = c.short ? lerp(thigh[1] * 0.96, thigh[1], smooth(hemY, crotchY, h)) : profile(Math.min(h, crotchY), hem, knee, thigh), cloth = cinched ? lerp(CINCH_RADIUS, loose, smooth(hemY, hemY + CINCH_RISE, h)) : loose;
           return Math.max(tucked ? Math.min(cloth, TUCKED_RADIUS + Math.max(0, h - CUFF_TOP_Y) * 0.8) : cloth, along(LEG_RADIUS, h) + 0.12, shoeRadius);
         };
@@ -524,7 +526,7 @@ main{display:block;height:auto}
   <button id="close" data-close>Close-up</button><button id="dark" data-dark>Silhouette</button><button id="live" data-live>Live wrinkles</button>
   <button data-idle="check">Check the fit</button>${Object.entries({ pockets: "Hands in pockets", hips: "Hands on hips", crossed: "Arms crossed", cuff: "Fix a cuff", lean: "Lean on a wall" }).map(([k, name]) => `<button data-idle="${k}" aria-pressed="false">${name}</button>`).join("")}`;
       colorRow = (set, item) => `<div class="row colors">${item.colors.map((c, i) => `<button id="${set}-${i}" data-set="${set}" data-to="${c.color}"><span class="dot" style="background:${c.color}"></span>${c.name}</button>`).join("")}<label class="any" for="any-${set}"><input id="any-${set}" type="color">Any color</label></div>`;
-      COLOR_TITLES = { glasses: "Frame color", dress: "Strap color", diver: "Dial color" };
+      COLOR_TITLES = { glasses: "Frame color", dress: "Strap color", diver: "Dial color", digital: "Case and strap color" };
       tabBody = () => {
         const tab = S.tab, id = pieceIn(tab), item = ITEMS[id], out = [];
         if (wornIn(tab) === "none") out.push('<p class="off">Switched off. Pick any option to put it on.</p>');
@@ -552,7 +554,7 @@ main{display:block;height:auto}
   });
 
   // src/shared/color.ts
-  var rgb, shiftFrom;
+  var rgb, shiftFrom, fadeFrom;
   var init_color = __esm({
     "src/shared/color.ts"() {
       rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -560,6 +562,14 @@ main{display:block;height:auto}
         if (ref === target) return (c) => c;
         const a = rgb(ref), b = rgb(target);
         return (c) => c[0] === "#" ? "#" + rgb(c).map((v, i) => Math.round(Math.min(255, Math.max(0, v + b[i] - a[i]))).toString(16).padStart(2, "0")).join("") : c;
+      };
+      fadeFrom = (ref, target) => {
+        const mean = (c) => (c[0] + c[1] + c[2]) / 3, base = mean(rgb(ref)), own = rgb(target), light = mean(own);
+        return (c) => {
+          if (c[0] !== "#") return c;
+          const lift = mean(rgb(c)) - base, share = Math.min(1, lift > 0 ? lift / (255 - light) : -lift / Math.max(1, light)), end = lift > 0 ? 255 : 0;
+          return "#" + own.map((v) => Math.round(v + (end - v) * share).toString(16).padStart(2, "0")).join("");
+        };
       };
     }
   });
@@ -572,6 +582,7 @@ main{display:block;height:auto}
       init_items();
       init_state();
       init_fit();
+      init_body();
       init_controls();
       tone = (id, name) => ITEMS[id].colors.find((c) => c.name === name).color;
       look = (id, name, more = {}) => ({ [id]: { ...more, color: tone(id, name) } });
@@ -642,12 +653,12 @@ main{display:block;height:auto}
       BARE = { belt: "none", tee: "none", shirt: "none", front: "buttoned", jacketShut: false, vestShut: false, knitOpen: false, mid: "none", vest: "none", outer: "none", coat: "none", scarf: "none", hat: "none", bag: "none", glasses: "none", chain: "none", watch: "none", pinned: null, outfit: "", scheme: "" };
       KEEP_OUTFITS = 30;
       earlier = [];
-      putOn = ({ cut, cuffed, short, shorts, cinched, looks, ...rest }) => {
+      putOn = ({ cut, cuffed, short, shorts, cinched, rise, looks, ...rest }) => {
         const { tab: _tab, close: _close, dark: _dark, live: _live, ...before } = S;
         earlier.push(structuredClone(before));
         if (earlier.length > KEEP_OUTFITS) earlier.shift();
         setLongBefore(false);
-        Object.assign(S, BARE, { sockless: rest.shoe === "loafer" }, rest, { cut: { ...PRESETS[cut], cuffed, short, shorts, cinched }, preset: cut, looks: { ...S.looks, ...looks }, close: false });
+        Object.assign(S, BARE, { sockless: rest.shoe === "loafer" }, rest, { cut: { ...PRESETS[cut], cuffed, short, shorts, cinched, ...rise && { rise } }, preset: rise ? "" : cut, looks: { ...S.looks, ...looks }, close: false });
       };
       pick = (all) => all[Math.floor(Math.random() * all.length)];
       chance = (odds) => Math.random() < odds;
@@ -741,6 +752,7 @@ main{display:block;height:auto}
         const extras = [
           () => {
             o.hat = western && chance(0.6) ? "cowboy" : dressy && chance(0.5) ? "fedora" : cold ? pick(["beanie", "beanie", "cap"]) : pick(["cap", "bucket"]);
+            if (!cold && (o.hat === "fedora" || o.hat === "cowboy")) set(o.hat, { material: "straw", color: tone(o.hat, "Natural straw") });
           },
           () => {
             o.bag = pick(rough || fabric === "cargo" ? ["backpack", "crossbody", "sling", "messenger"] : dressy ? ["briefcase", "messenger", "tote"] : ["tote", "crossbody", "backpack", "messenger", "sling"]);
@@ -758,7 +770,7 @@ main{display:block;height:auto}
           }
         ];
         for (let left = wild ? 3 : pick([1, 2, 2]); left > 0; left--) extras.splice(Math.floor(Math.random() * extras.length), 1)[0]();
-        if (chance(0.3)) o.watch = dressy ? "dress" : pick(["dress", "diver"]);
+        if (chance(0.3)) o.watch = dressy ? "dress" : pick(["dress", "diver", "digital"]);
         const MIX_ANYWAY = 0.07, teeHidden = o.mid === "turtleneck" || tooChunky(o.mid), bold = [o.tee, o.shirt, o.scarf, o.outer].filter((id) => !!id && id in BOLD && !(id === "tee" && teeHidden) && BOLD[id].includes((id === "tee" ? o.looks[id].print : o.looks[id].material) ?? ""));
         if (bold.length > 1 && !chance(MIX_ANYWAY)) {
           const star = bold.find((id) => id === "fleece") ?? pick(bold);
@@ -794,11 +806,12 @@ main{display:block;height:auto}
           return score;
         };
         const layered = worn.filter((id) => id !== o.shoe && id !== o.hat && id !== o.bag);
-        for (const id of worn) if (!o.looks[id]?.color) {
+        const dye = (id) => {
           const at = layered.indexOf(id), beside = (at < 0 ? [o.fabric] : [layered[at - 1], layered[at + 1]]).map((k) => k && o.looks[k]?.color).filter((c) => !!c);
           const quiet = DENIM.includes(id) ? ITEMS[id].colors.filter((c) => !BROWNS.includes(c.name)) : ITEMS[id].colors.filter((c) => (isNeutral(c.color) || CLASSICS.includes(c.name)) && !(id === "oxford" && BROWNS.includes(c.name) && o.looks.oxford.material !== "corduroy")), from = quiet.length ? quiet : [...ITEMS[id].colors].sort((a, b) => hueOf(a.color).strong - hueOf(b.color).strong).slice(0, 1);
           set(id, { color: from.map((c) => ({ c, score: suits(c.color, beside) })).sort((a, b) => b.score - a.score)[0].c.color });
-        }
+        };
+        for (const id of worn) if (!o.looks[id]?.color) dye(id);
         if (o.shoe === "loafer") o.sockless = short || chance(0.5);
         const echo = accents.length && chance(0.3) ? ITEMS.sock.colors.filter((c) => !isNeutral(c.color) && hueGap(hueOf(c.color).hue, hueOf(accents[0].option.color).hue) < 25)[0] : void 0;
         set("sock", { color: (echo ?? pick(ITEMS.sock.colors.filter((c) => isNeutral(c.color)))).color });
@@ -812,7 +825,27 @@ main{display:block;height:auto}
         set("pearls", { color: tone("pearls", "Pearl") });
         for (const id of ["shades", "club"]) set(id, { color: tone(id, mood === "warm" ? "Tortoise" : "Black") });
         set("wrap", { color: tone("wrap", mood === "warm" ? "Black" : "Silver") });
-        const named = accents.map(({ id, option }) => {
+        const WEAR_IT_ANYWAY = 0.15, off = (clash) => clash && !chance(WEAR_IT_ANYWAY), calm2 = (id) => {
+          delete o.looks[id].color;
+          dye(id);
+        };
+        const brim2 = o.hat === "fedora" || o.hat === "cowboy", sporty = (o.hat === "cowboy" || !o.coat) && o.scarf !== "tie" && (o.mid === "hoodie" || o.outer === "shell" || fabric === "cargo");
+        if (off(brim2 && sporty)) {
+          o.hat = cold ? "beanie" : "cap";
+          dye(o.hat);
+        } else if (off(brim2 && o.glasses === "wrap")) {
+          o.glasses = "shades";
+          set("shades", { material: "dark" });
+        }
+        const inSleeves = !o.outer && !o.coat && !o.mid;
+        if (off(o.scarf === "scarf" && inSleeves)) set(o.shirt ?? "tee", { sleeves: "long" });
+        const isAccent = (id) => !!id && accents.some((a) => a.id === id);
+        if (o.shoe === "runner" && off(o.looks.runner.color === tone("runner", "Acid green") && (fabric === "wool" || isAccent(o.bag)))) calm2("runner");
+        if (short && !o.sockless && echo && isAccent(o.shoe)) set("sock", { color: tone("sock", "Cream") });
+        const OVERLAP = 0.4, highRise = CROP_HEM_Y + OVERLAP - RISE_BASE_Y, cropped = [o.tee, o.shirt, o.mid].some((id) => !!id && o.looks[id]?.top === "cropped");
+        if (off(cropped && PRESETS[cut].rise < highRise)) o.rise = highRise;
+        const shown2 = accents.filter(({ id, option }) => o.looks[id].color === option.color && [...Object.values(o)].includes(id));
+        const named = shown2.map(({ id, option }) => {
           const tab = Object.keys(STYLES).find((t) => id in STYLES[t]), what = STYLES[tab][id].toLowerCase();
           return `${option.name.toLowerCase()} ${tab !== "pants" ? what : short ? what.replace(" shorts", "") + " shorts" : what + " pants"}`;
         });
@@ -988,7 +1021,9 @@ main{display:block;height:auto}
         if (d.set) {
           const to = d.to;
           if (d.set === "color" || d.set === "fit" || d.set === "material" || d.set === "top" || d.set === "print" || d.set === "collar" || d.set === "sleeves") {
+            const hat = pieceIn(S.tab);
             if (d.set === "material" && pieceIn(S.tab) === "trucker" && to !== materialOf("trucker")) setLook({ color: tone("trucker", to === "suede" ? "Tan" : "Indigo") });
+            if (d.set === "material" && (hat === "fedora" || hat === "cowboy") && to !== materialOf(hat)) setLook({ color: tone(hat, to === "straw" ? "Natural straw" : hat === "fedora" ? "Grey" : "Tan") });
             setLook({ [d.set]: to });
           } else if (d.set === "jacketfront") {
             if (S.tab === "mid") S.knitOpen = to === "open";
@@ -2988,7 +3023,7 @@ main{display:block;height:auto}
   });
 
   // src/scene/art/sheet.ts
-  var showing, setShowing, paintedSheet, ring, box, alongEdge, SEAM_SIDES;
+  var showing, setShowing, paintedSheet, ring, box, alongEdge, SEAM_SIDES, fadedIn;
   var init_sheet = __esm({
     "src/scene/art/sheet.ts"() {
       init_version();
@@ -3106,6 +3141,7 @@ main{display:block;height:auto}
         return [FRONT + side * (gap(y) + off), y];
       });
       SEAM_SIDES = [0, Math.PI];
+      fadedIn = (ref, stage) => (art) => stage({ ...art, tint: fadeFrom(ref, art.tint(ref)) });
     }
   });
 
@@ -4878,6 +4914,7 @@ main{display:block;height:auto}
           }
         ] }
       };
+      ART.chore = { body: ART.chore.body.map((stage, i) => i ? fadedIn(REF.chore, stage) : stage), arm: ART.chore.arm.map((stage, i) => i ? fadedIn(REF.chore, stage) : stage) };
     }
   });
 
@@ -5233,6 +5270,7 @@ main{display:block;height:auto}
       init_shapes();
       init_body2();
       init_brushes();
+      init_color();
       init_sheet();
       init_fronts();
       init_patterns();
@@ -5268,7 +5306,8 @@ main{display:block;height:auto}
           const sewn = id === "trucker" ? truckerThread(art) : art.tint(thread);
           for (const v of [0.07]) line(art, art.c, [[0, v], [TURN, v]], sewn, 1.8, [6, 3]);
           for (const a of [0.07, TURN - 0.07]) line(art, art.c, [[a, 0], [a, 0.55]], sewn, 1.8, [6, 3]);
-        }, ...worn ? [(art) => {
+        }, ...worn ? [(plain) => {
+          const art = id === "chore" ? { ...plain, tint: fadeFrom(REF.chore, plain.tint(REF.chore)) } : plain;
           if (id === "trucker" && art.material === "suede") {
             suedeWear(art, [[[0, 0.01], [TURN, 0.01]]], 0.5);
             return;
@@ -5525,12 +5564,24 @@ main{display:block;height:auto}
           }
         }
         if (art.material === "straw") {
-          const STRAWS = 5200;
-          for (let i = 0; i < STRAWS; i++) {
-            const across = i % 2, len = 10 + art.rnd() * 16, x = art.rnd() * art.size.w, y = art.rnd() * art.size.h;
-            for (const [ctx, a] of [[art.c, 0.22], [art.k, 0.4]]) {
-              ctx.fillStyle = art.rnd() < 0.5 ? `rgba(255,255,255,${a})` : `rgba(50,30,5,${a})`;
-              ctx.fillRect(x, y, across ? len : 2.5, across ? 2.5 : len);
+          const [W, H] = [16, 11], shade = (ctx, light, a, x, y, w, h) => {
+            ctx.fillStyle = light > 0 ? `rgba(255,250,230,${a})` : `rgba(60,34,5,${a})`;
+            ctx.fillRect(x, y, w, h);
+          };
+          for (let row = 0; row * H < art.size.h; row++) for (let col = 0; col * W < art.size.w; col++) {
+            const x = col * W, y = row * H, over = (row + col) % 2, tone2 = art.rnd() - 0.5;
+            shade(art.c, tone2, Math.abs(tone2) * 0.36, x, y, W, H);
+            if (over) {
+              shade(art.c, 1, 0.14, x, y + 2, W, 3);
+              shade(art.k, 1, 0.5, x, y + 2, W, H - 5);
+              shade(art.c, -1, 0.3, x, y + H - 2, W, 2);
+              shade(art.k, -1, 0.7, x, y + H - 2, W, 2);
+            } else {
+              shade(art.c, -1, 0.13, x, y, W, H);
+              for (const side of [x, x + W - 2]) {
+                shade(art.c, -1, 0.34, side, y, 2, H);
+                shade(art.k, -1, 0.8, side, y, 2, H);
+              }
             }
           }
         }
@@ -5939,7 +5990,7 @@ main{display:block;height:auto}
   });
 
   // src/scene/extras/glasses.ts
-  var frameMat, rimMat, tintedLens, solidLens, lensMeshes, glasses, fitGlasses;
+  var studio, METAL, PLASTIC, frameMat, rimMat, tintedLens, solidLens, lensMeshes, glasses, TORTOISE, fitGlasses;
   var init_glasses = __esm({
     "src/scene/extras/glasses.ts"() {
       init_math();
@@ -5949,11 +6000,26 @@ main{display:block;height:auto}
       init_shapes();
       init_head();
       init_brushes();
-      frameMat = mat("#c79a4a", 0.3);
-      rimMat = new THREE.MeshStandardMaterial({ color: "#c9a45a", roughness: 0.28, metalness: 0.45 });
+      studio = (() => {
+        const W = 128, H = 64, c = board(W, H), g = c.getContext("2d"), sky = g.createLinearGradient(0, 0, 0, H);
+        for (const [at, color] of [[0, "#d8d6da"], [0.3, "#7d7a80"], [0.52, "#57525a"], [0.6, "#2c272d"], [1, "#4a4148"]]) sky.addColorStop(at, color);
+        g.fillStyle = sky;
+        g.fillRect(0, 0, W, H);
+        g.fillStyle = "#fff";
+        for (const x of [4, 36, 68, 100]) g.fillRect(x, 10, 11, 22);
+        const map = new THREE.CanvasTexture(c);
+        map.mapping = THREE.EquirectangularReflectionMapping;
+        map.encoding = THREE.sRGBEncoding;
+        return map;
+      })();
+      METAL = { roughness: 0.13, metalness: 0.9, envMapIntensity: 2.6 };
+      PLASTIC = { roughness: 0.3, metalness: 0, envMapIntensity: 0 };
+      frameMat = mat("#c79a4a");
+      rimMat = new THREE.MeshStandardMaterial({ color: "#c9a45a", envMap: studio, ...METAL });
       tintedLens = new THREE.MeshStandardMaterial({ roughness: 0.05, transparent: true, side: THREE.DoubleSide });
       solidLens = mat("#17161b", 0.12);
       lensMeshes = [];
+      frameMat.envMap = studio;
       glasses = Object.fromEntries(["round", "shades", "club", "aviator", "wrap"].map((id) => {
         const g = new THREE.Group();
         g.position.y = -NECK_SHORTEN;
@@ -6029,6 +6095,7 @@ main{display:block;height:auto}
         rod("aviator", [[0.5, 6.02, 4.72], [0, 6.16, 4.9], [-0.5, 6.02, 4.72]], 0.06);
         rod("wrap", [[0.42, 5.9, 4.96], [0, 6.08, 5.08], [-0.42, 5.9, 4.96]], 0.15);
       }
+      TORTOISE = ITEMS.round.colors.find((c) => c.name === "Tortoise").color;
       fitGlasses = () => {
         if (S.glasses === "none") return;
         const lens = LENSES[materialOf(S.glasses)], seeThrough = lens.opacity < 1, m = seeThrough ? tintedLens : solidLens;
@@ -6036,7 +6103,7 @@ main{display:block;height:auto}
         m.opacity = lens.opacity;
         solidLens.metalness = lens.shine ?? 0;
         frameMat.color.set(colorOf(S.glasses));
-        frameMat.metalness = S.glasses === "round" || S.glasses === "aviator" ? 0.45 : 0;
+        Object.assign(frameMat, S.glasses === "aviator" || S.glasses === "round" && colorOf("round") !== TORTOISE ? METAL : PLASTIC);
         for (const mesh of lensMeshes) {
           solid.set(mesh, m);
           mesh.castShadow = !seeThrough;
@@ -6107,7 +6174,7 @@ main{display:block;height:auto}
   });
 
   // src/scene/extras/watches.ts
-  var WRIST, THICK, DIAL_PIXELS, steel, gold, leather, face, faces, linked, watchMats, ROUND, make, watches, strapWatch, shown, paintWatch;
+  var WRIST, THICK, DIAL_PIXELS, steel, gold, leather, resin, face, faces, linked, watchMats, ROUND, make, watches, strapWatch, BARS, paintDigits, shown, paintWatch;
   var init_watches = __esm({
     "src/scene/extras/watches.ts"() {
       init_version();
@@ -6123,13 +6190,14 @@ main{display:block;height:auto}
       steel = new THREE.MeshStandardMaterial({ color: "#b9bec6", roughness: 0.28, metalness: 0.5 });
       gold = new THREE.MeshStandardMaterial({ color: "#cfa04a", roughness: 0.28, metalness: 0.5 });
       leather = mat("#6b3a20", 0.6);
+      resin = mat("#1d1e22", 0.55);
       face = () => {
         const c = board(DIAL_PIXELS, DIAL_PIXELS), map = new THREE.CanvasTexture(c);
         map.encoding = THREE.sRGBEncoding;
         map.anisotropy = 8;
         return { c, map, mat: new THREE.MeshStandardMaterial({ map, roughness: 0.35 }) };
       };
-      faces = { dress: face(), diver: face() };
+      faces = { dress: face(), diver: face(), digital: face() };
       linked = (() => {
         const c = board(32, 32), g = c.getContext("2d"), LINKS2 = 30;
         g.fillStyle = "#fff";
@@ -6146,7 +6214,7 @@ main{display:block;height:auto}
         m.map = map;
         return m;
       })();
-      watchMats = [steel, gold, leather, linked, faces.dress.mat, faces.diver.mat];
+      watchMats = [steel, gold, leather, linked, faces.dress.mat, faces.diver.mat, resin, faces.digital.mat];
       ROUND = DETAIL.polygons ? 20 : 48;
       make = (id, { radius, deep, wide, metal: metal2, band: band2 }) => {
         const watch = new THREE.Group(), front = new THREE.Group(), add = (to, g, m) => {
@@ -6159,25 +6227,59 @@ main{display:block;height:auto}
         add(watch, new THREE.LatheGeometry([[WRIST, -h], [WRIST + THICK, -h + EDGE2], [WRIST + THICK, h - EDGE2], [WRIST, h]].map(([x, y]) => new THREE.Vector2(x, y)), ROUND), band2);
         front.applyMatrix4(new THREE.Matrix4().makeBasis(V(0, -1, 0), V(0, 0, -1), V(1, 0, 0)).setPosition(WRIST - 0.04, 0, 0));
         watch.add(front);
-        add(front, new THREE.CylinderGeometry(radius * 0.94, radius, deep, ROUND).rotateX(Math.PI / 2).translate(0, 0, deep / 2), metal2);
-        add(front, new THREE.TorusGeometry(radius * 0.93, 0.045, 8, ROUND).translate(0, 0, deep), metal2);
-        add(front, new THREE.CircleGeometry(radius * 0.92, ROUND).translate(0, 0, deep + 0.015), faces[id].mat);
-        add(front, new THREE.CylinderGeometry(0.085, 0.085, 0.14, 12).rotateZ(Math.PI / 2).translate(radius + 0.05, 0, deep / 2), metal2);
-        for (const s of [1, -1]) for (const side of [1, -1]) add(front, new THREE.BoxGeometry(0.1, 0.3, deep * 0.7).translate(side * (h + 0.03), s * radius * 0.93, deep * 0.3), metal2);
-        if (id === "dress") add(watch, buckleShape(wide * 0.8, wide + 0.12, 0.07), metal2).applyMatrix4(new THREE.Matrix4().makeRotationY(-Math.PI / 2).setPosition(-WRIST - THICK, 0, 0));
+        if (id === "digital") {
+          const CUT = 0.24, SUNK = 0.16, TALL = 1.06, w = radius, t = radius * TALL, SCREEN = 1.64, BEVEL = 0.05;
+          const outline = new THREE.Shape([[w - CUT, -t], [w, -t + CUT], [w, t - CUT], [w - CUT, t], [CUT - w, t], [-w, t - CUT], [-w, CUT - t], [CUT - w, -t]].map(([x, y]) => new THREE.Vector2(x, y)));
+          add(front, new THREE.ExtrudeGeometry(outline, { depth: deep + SUNK - BEVEL, bevelThickness: BEVEL, bevelSize: BEVEL, bevelOffset: -BEVEL, bevelSegments: 2 }).translate(0, 0, -SUNK), metal2);
+          add(front, new THREE.PlaneGeometry(w * SCREEN, t * SCREEN).translate(0, 0, deep + 0.012), faces[id].mat);
+          for (const [x, y] of [[1, -0.4], [-1, -0.4], [-1, 0.4]]) add(front, new THREE.BoxGeometry(0.08, 0.17, 0.09).translate(x * w, y, deep * 0.45), steel);
+        } else {
+          add(front, new THREE.CylinderGeometry(radius * 0.94, radius, deep, ROUND).rotateX(Math.PI / 2).translate(0, 0, deep / 2), metal2);
+          add(front, new THREE.TorusGeometry(radius * 0.93, 0.045, 8, ROUND).translate(0, 0, deep), metal2);
+          add(front, new THREE.CircleGeometry(radius * 0.92, ROUND).translate(0, 0, deep + 0.015), faces[id].mat);
+          add(front, new THREE.CylinderGeometry(0.085, 0.085, 0.14, 12).rotateZ(Math.PI / 2).translate(radius + 0.05, 0, deep / 2), metal2);
+          for (const s of [1, -1]) for (const side of [1, -1]) add(front, new THREE.BoxGeometry(0.1, 0.3, deep * 0.7).translate(side * (h + 0.03), s * radius * 0.93, deep * 0.3), metal2);
+        }
+        if (id !== "diver") add(watch, buckleShape(wide * 0.8, wide + 0.12, 0.07), id === "dress" ? metal2 : steel).applyMatrix4(new THREE.Matrix4().makeRotationY(-Math.PI / 2).setPosition(-WRIST - THICK, 0, 0));
         const FACING = -0.6;
         watch.rotation.y = FACING;
         watch.visible = false;
         B.fore0.add(watch);
         return watch;
       };
-      watches = { dress: make("dress", { radius: 0.66, deep: 0.2, wide: 0.62, metal: gold, band: leather }), diver: make("diver", { radius: 0.76, deep: 0.27, wide: 0.7, metal: steel, band: linked }) };
+      watches = { dress: make("dress", { radius: 0.66, deep: 0.2, wide: 0.62, metal: gold, band: leather }), diver: make("diver", { radius: 0.76, deep: 0.27, wide: 0.7, metal: steel, band: linked }), digital: make("digital", { radius: 0.62, deep: 0.2, wide: 0.72, metal: resin, band: resin }) };
       strapWatch = (longSleeves) => {
         const BARE_Y = 36.7, CUFFED_Y = 35.05;
         for (const [id, w] of Object.entries(watches)) {
           w.visible = id === S.watch;
           w.position.y = (longSleeves ? CUFFED_Y : BARE_Y) - J.fore0.y;
         }
+      };
+      BARS = { 0: "1111110", 1: "0110000", 8: "1111111" };
+      paintDigits = (g) => {
+        const INK = "#22261f", box2 = (x, y, w, h, style) => {
+          g.fillStyle = style;
+          g.fillRect(x, y, w, h);
+        }, words = (text, x, y, size, style) => {
+          g.fillStyle = style;
+          g.font = `700 ${size}px Arial, sans-serif`;
+          g.textAlign = "center";
+          g.fillText(text, x, y);
+        };
+        box2(0, 0, DIAL_PIXELS, DIAL_PIXELS, "#15161a");
+        g.strokeStyle = "#3f74c4";
+        g.lineWidth = 5;
+        g.strokeRect(12, 12, 232, 232);
+        words("ALARM CHRONO", 128, 46, 21, "#e9e7dc");
+        words("WATER RESIST", 128, 228, 20, "#d9a53c");
+        box2(24, 64, 208, 134, "#a9b29a");
+        words("SU 24", 172, 94, 26, INK);
+        const digit = (n, x, y, w, h, thick) => [[0, 0, w, thick], [w - thick, 0, thick, h / 2], [w - thick, h / 2, thick, h / 2], [0, h - thick, w, thick], [0, h / 2, thick, h / 2], [0, 0, thick, h / 2], [0, (h - thick) / 2, w, thick]].forEach(([dx, dy, dw, dh], i) => {
+          const GAP = 1.5;
+          if (BARS[n][i] === "1") box2(x + dx + GAP, y + dy + GAP, dw - 2 * GAP, dh - 2 * GAP, INK);
+        });
+        [..."1008"].forEach((n, i) => digit(n, [22, 70, 130, 180][i], 108, 40, 76, 10));
+        for (const y of [130, 158]) box2(117, y, 8, 8, INK);
       };
       shown = "";
       paintWatch = () => {
@@ -6186,7 +6288,14 @@ main{display:block;height:auto}
         if (shown === id + color) return;
         shown = id + color;
         if (id === "dress") leather.color.set(color);
-        const { c, map } = faces[id], g = c.getContext("2d"), R = DIAL_PIXELS / 2, diver = id === "diver", dial = diver ? color : "#f1ead9", PALE2 = 0.6, ink = hueOf(dial).light > PALE2 ? "#23232a" : "#f2f0e8", inner = diver ? 0.72 : 0.94;
+        const { c, map } = faces[id], g = c.getContext("2d");
+        if (id === "digital") {
+          resin.color.set(color);
+          paintDigits(g);
+          map.needsUpdate = true;
+          return;
+        }
+        const R = DIAL_PIXELS / 2, diver = id === "diver", dial = diver ? color : "#f1ead9", PALE2 = 0.6, ink = hueOf(dial).light > PALE2 ? "#23232a" : "#f2f0e8", inner = diver ? 0.72 : 0.94;
         const ray = (turn2, from, to, width, style) => {
           const x = Math.sin(turn2 * TURN), y = -Math.cos(turn2 * TURN);
           g.strokeStyle = style;
@@ -6884,7 +6993,8 @@ main{display:block;height:auto}
         fringeMat.color.set(colorOf("scarf"));
         paintWatch();
         if (S.hat !== "none") {
-          ribbonMat.color.set(colorOf("fedora")).multiplyScalar(0.4);
+          if (materialOf("fedora") === "straw") ribbonMat.color.set("#2a2320");
+          else ribbonMat.color.set(colorOf("fedora")).multiplyScalar(0.4);
         }
         if (S.shoe === "runner") {
           const c = new THREE.Color(colorOf("runner"));

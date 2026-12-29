@@ -77,6 +77,7 @@ export const KINDS: Record<string, Kind> = {
   pearls: { words: "pearl necklace", must: /pearl/i, wide: 18 },
   dress: { words: "leather strap dress watch", must: /watch/i, not: /band only|strap only|smart|case|winder|cap\b/i, wide: 14 },
   diver: { words: "stainless steel dive watch", must: /watch/i, not: /band only|strap only|smart|case|winder|cap\b/i, wide: 14 },
+  digital: { words: "retro digital watch resin strap", must: /watch/i, not: /band only|strap only|smart|case|winder|cap\b/i, wide: 14 },
 };
 /** Pieces that a material turns into something else to shop for, keyed by piece and material. Sleeve length works the same way. */
 export const VARIANTS: Record<string, Partial<Kind>> = {

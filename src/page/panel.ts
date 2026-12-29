@@ -99,7 +99,7 @@ $('panel').addEventListener('click', e => {
   if (d.on) { wearPiece(d.on as PieceId, wornIn(d.on as PieceId) === 'none'); }
   if (d.set) {
     const to = d.to!;
-    if (d.set === 'color' || d.set === 'fit' || d.set === 'material' || d.set === 'top' || d.set === 'print' || d.set === 'collar' || d.set === 'sleeves') { if (d.set === 'material' && pieceIn(S.tab) === 'trucker' && to !== materialOf('trucker')) setLook({ color: tone('trucker', to === 'suede' ? 'Tan' : 'Indigo') }); setLook({ [d.set]: to }); } // suede starts out tan, and denim blue
+    if (d.set === 'color' || d.set === 'fit' || d.set === 'material' || d.set === 'top' || d.set === 'print' || d.set === 'collar' || d.set === 'sleeves') { const hat = pieceIn(S.tab); if (d.set === 'material' && pieceIn(S.tab) === 'trucker' && to !== materialOf('trucker')) setLook({ color: tone('trucker', to === 'suede' ? 'Tan' : 'Indigo') }); if (d.set === 'material' && (hat === 'fedora' || hat === 'cowboy') && to !== materialOf(hat)) setLook({ color: tone(hat, to === 'straw' ? 'Natural straw' : hat === 'fedora' ? 'Grey' : 'Tan') }); setLook({ [d.set]: to }); } // suede starts out tan, and denim blue. Straw starts out straw-colored
     else if (d.set === 'jacketfront') { if (S.tab === 'mid') S.knitOpen = to === 'open'; else if (S.tab === 'vest') S.vestShut = to === 'closed'; else S.jacketShut = to === 'closed'; }
     else if (d.set === 'vest') { if (to === 'suit' && S.vest !== 'suit') S.vestShut = true; S.vest = to as VestId; } // a suit vest is nearly always worn buttoned
     else if (d.set === 'sockcolor') dyeSocks(to);

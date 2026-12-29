@@ -18,7 +18,13 @@ const hatCloth = (id: HatStyle) => (art: Art) => {
   if (art.material === 'corduroy') wales(art, 9);
   if (art.material === 'felt') { const FUZZ = 14000; for (let i = 0; i < FUZZ; i++) { art.c.fillStyle = i % 2 ? 'rgba(255,255,255,.06)' : 'rgba(0,0,0,.07)'; art.c.fillRect(art.rnd() * art.size.w, art.rnd() * art.size.h, 4, 1.5); } }
   if (art.material === 'straw') {
-    const STRAWS = 5200; for (let i = 0; i < STRAWS; i++) { const across = i % 2, len = 10 + art.rnd() * 16, x = art.rnd() * art.size.w, y = art.rnd() * art.size.h; for (const [ctx, a] of [[art.c, 0.22], [art.k, 0.4]] as const) { ctx.fillStyle = art.rnd() < 0.5 ? `rgba(255,255,255,${a})` : `rgba(50,30,5,${a})`; ctx.fillRect(x, y, across ? len : 2.5, across ? 2.5 : len); } }
+// Flat strands going over and under each other, each a slightly different shade, with a dark gap where one dips under the next
+    const [W, H] = [16, 11], shade = (ctx: CanvasRenderingContext2D, light: number, a: number, x: number, y: number, w: number, h: number) => { ctx.fillStyle = light > 0 ? `rgba(255,250,230,${a})` : `rgba(60,34,5,${a})`; ctx.fillRect(x, y, w, h); };
+    for (let row = 0; row * H < art.size.h; row++) for (let col = 0; col * W < art.size.w; col++) {
+      const x = col * W, y = row * H, over = (row + col) % 2, tone = art.rnd() - 0.5; shade(art.c, tone, Math.abs(tone) * 0.36, x, y, W, H);
+      if (over) { shade(art.c, 1, 0.14, x, y + 2, W, 3); shade(art.k, 1, 0.5, x, y + 2, W, H - 5); shade(art.c, -1, 0.3, x, y + H - 2, W, 2); shade(art.k, -1, 0.7, x, y + H - 2, W, 2); }
+      else { shade(art.c, -1, 0.13, x, y, W, H); for (const side of [x, x + W - 2]) { shade(art.c, -1, 0.34, side, y, 2, H); shade(art.k, -1, 0.8, side, y, 2, H); } }
+    }
   }
 };
 const PANELS = 6, STITCH_GAP = 0.035;

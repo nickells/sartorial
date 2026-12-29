@@ -4,9 +4,10 @@ import { type FabricId, type FitId, type LensId, type Look, type PieceId, type S
 import { ITEMS, type Option, PRESETS, STYLES } from './items.ts';
 import { S, tooChunky } from './state.ts';
 import { ROOMY_THIGH } from './fit.ts';
+import { CROP_HEM_Y, RISE_BASE_Y } from '../shared/body.ts';
 import { setLongBefore } from '../page/controls.ts';
 
-interface Outfit extends Partial<Omit<State, 'cut' | 'looks'>> { cut: string; cuffed?: boolean; short?: boolean; shorts?: number; cinched?: boolean; looks: Record<string, Look> }
+interface Outfit extends Partial<Omit<State, 'cut' | 'looks'>> { cut: string; cuffed?: boolean; short?: boolean; shorts?: number; cinched?: boolean; /** Lifts the waistband above where the cut puts it. */ rise?: number; looks: Record<string, Look> }
 /** One of a piece's own colors, by name. */
 export const tone = (id: string, name: string) => ITEMS[id].colors.find(c => c.name === name)!.color;
 const look = (id: string, name: string, more: Look = {}): Record<string, Look> => ({ [id]: { ...more, color: tone(id, name) } });
@@ -24,9 +25,9 @@ export const OUTFITS: Record<string, Outfit> = {
 };
 const BARE: Partial<State> = { belt: 'none', tee: 'none', shirt: 'none', front: 'buttoned', jacketShut: false, vestShut: false, knitOpen: false, mid: 'none', vest: 'none', outer: 'none', coat: 'none', scarf: 'none', hat: 'none', bag: 'none', glasses: 'none', chain: 'none', watch: 'none', pinned: null, outfit: '', scheme: '' };
 export const KEEP_OUTFITS = 30, earlier: Partial<State>[] = []; // what he wore before, so a good one is never lost to one press too many
-export const putOn = ({ cut, cuffed, short, shorts, cinched, looks, ...rest }: Outfit) => {
+export const putOn = ({ cut, cuffed, short, shorts, cinched, rise, looks, ...rest }: Outfit) => {
   const { tab: _tab, close: _close, dark: _dark, live: _live, ...before } = S; earlier.push(structuredClone(before)); if (earlier.length > KEEP_OUTFITS) earlier.shift();
-  setLongBefore(false); Object.assign(S, BARE, { sockless: rest.shoe === 'loafer' }, rest, { cut: { ...PRESETS[cut], cuffed, short, shorts, cinched }, preset: cut, looks: { ...S.looks, ...looks }, close: false });
+  setLongBefore(false); Object.assign(S, BARE, { sockless: rest.shoe === 'loafer' }, rest, { cut: { ...PRESETS[cut], cuffed, short, shorts, cinched, ...(rise && { rise }) }, preset: rise ? '' : cut, looks: { ...S.looks, ...looks }, close: false });
 };
 
 export const pick = <T,>(all: readonly T[]) => all[Math.floor(Math.random() * all.length)];
@@ -98,14 +99,14 @@ export const invent = (): Outfit => {
   if (base === 'shirt' && o.scarf !== 'tie' && (o.front ?? 'buttoned') === 'buttoned') { if (chance(0.4)) o.front = pick(['one', 'one', 'two'] as const); }
   if (o.front === 'open' && !o.mid && length === 'tucked' && chance(0.4)) o.front = 'ralph';
   const extras: (() => void)[] = [
-    () => { o.hat = western && chance(0.6) ? 'cowboy' : dressy && chance(0.5) ? 'fedora' : cold ? pick(['beanie', 'beanie', 'cap'] as const) : pick(['cap', 'bucket'] as const); },
+    () => { o.hat = western && chance(0.6) ? 'cowboy' : dressy && chance(0.5) ? 'fedora' : cold ? pick(['beanie', 'beanie', 'cap'] as const) : pick(['cap', 'bucket'] as const); if (!cold && (o.hat === 'fedora' || o.hat === 'cowboy')) set(o.hat, { material: 'straw', color: tone(o.hat, 'Natural straw') }); },
     () => { o.bag = pick(rough || fabric === 'cargo' ? ['backpack', 'crossbody', 'sling', 'messenger'] as const : dressy ? ['briefcase', 'messenger', 'tote'] as const : ['tote', 'crossbody', 'backpack', 'messenger', 'sling'] as const); },
     () => { o.glasses = fabric === 'cargo' || o.outer === 'shell' ? pick(['wrap', 'wrap', 'shades'] as const) : pick(['round', 'shades', 'club', 'aviator'] as const); const lens: LensId[] = { round: ['clear', 'clear', 'yellow', 'rose', 'blue', 'dark'], shades: ['dark', 'dark', 'green', 'brown'], club: ['green', 'dark', 'brown', 'clear'], aviator: ['green', 'brown', 'yellow', 'rose', 'mirror'], wrap: ['mirror', 'fire', 'dark', 'blue'] }[o.glasses] as LensId[]; set(o.glasses, { material: pick(lens) }); },
     () => { if (cold && o.scarf !== 'tie' && o.mid !== 'hoodie' && o.outer !== 'rain' && o.outer !== 'puffer') { o.scarf = 'scarf'; set('scarf', { material: pick(['lambswool', 'check', 'paisley', 'rib']) }); } else if (o.tee && !o.jacketShut) o.chain = pick(['links', 'pearls'] as const); },
   ];
   for (let left = wild ? 3 : pick([1, 2, 2]); left > 0; left--) extras.splice(Math.floor(Math.random() * extras.length), 1)[0]();
 
-  if (chance(0.3)) o.watch = dressy ? 'dress' : pick(['dress', 'diver'] as const);
+  if (chance(0.3)) o.watch = dressy ? 'dress' : pick(['dress', 'diver', 'digital'] as const);
 
   // One bold pattern is plenty. A patterned fleece always keeps its own, and once in a while he gets away with two
   const MIX_ANYWAY = 0.07, teeHidden = o.mid === 'turtleneck' || tooChunky(o.mid), bold = [o.tee, o.shirt, o.scarf, o.outer].filter((id): id is NonNullable<typeof id> => !!id && id in BOLD && !(id === 'tee' && teeHidden) && BOLD[id].includes((id === 'tee' ? o.looks[id].print : o.looks[id].material) ?? ''));
@@ -137,11 +138,12 @@ export const invent = (): Outfit => {
     return score;
   };
   const layered = worn.filter(id => id !== o.shoe && id !== o.hat && id !== o.bag);
-  for (const id of worn) if (!o.looks[id]?.color) {
+  const dye = (id: string) => {
     const at = layered.indexOf(id), beside = (at < 0 ? [o.fabric!] : [layered[at - 1], layered[at + 1]]).map(k => k && o.looks[k]?.color).filter((c): c is string => !!c);
     const quiet = DENIM.includes(id) ? ITEMS[id].colors.filter(c => !BROWNS.includes(c.name)) : ITEMS[id].colors.filter(c => (isNeutral(c.color) || CLASSICS.includes(c.name)) && !(id === 'oxford' && BROWNS.includes(c.name) && o.looks.oxford.material !== 'corduroy')), from = quiet.length ? quiet : [...ITEMS[id].colors].sort((a, b) => hueOf(a.color).strong - hueOf(b.color).strong).slice(0, 1);
     set(id, { color: from.map(c => ({ c, score: suits(c.color, beside) })).sort((a, b) => b.score - a.score)[0].c.color });
-  }
+  };
+  for (const id of worn) if (!o.looks[id]?.color) dye(id);
   // Socks stay quiet, or now and then pick up the accent
   if (o.shoe === 'loafer') o.sockless = short || chance(0.5);
   const echo = accents.length && chance(0.3) ? ITEMS.sock.colors.filter(c => !isNeutral(c.color) && hueGap(hueOf(c.color).hue, hueOf(accents[0].option.color).hue) < 25)[0] : undefined;
@@ -151,7 +153,21 @@ export const invent = (): Outfit => {
   set('strap', { color: tone('strap', brownShoe ? 'Brown' : 'Black') }); set('dress', { color: tone('dress', brownShoe ? 'Brown' : 'Black') }); set('web', { color: tone('web', mood === 'warm' ? 'Olive' : 'Black') });
   const metal = mood === 'warm' ? 'Gold' : 'Silver'; for (const id of ['round', 'aviator']) set(id, { color: tone(id, metal) }); set('links', { color: tone('links', metal) }); set('pearls', { color: tone('pearls', 'Pearl') });
   for (const id of ['shades', 'club']) set(id, { color: tone(id, mood === 'warm' ? 'Tortoise' : 'Black') }); set('wrap', { color: tone('wrap', mood === 'warm' ? 'Black' : 'Silver') });
-  const named = accents.map(({ id, option }) => { const tab = (Object.keys(STYLES) as PieceId[]).find(t => id in STYLES[t])!, what = STYLES[tab][id].toLowerCase(); return `${option.name.toLowerCase()} ${tab !== 'pants' ? what : short ? what.replace(' shorts', '') + ' shorts' : what + ' pants'}`; });
+  // A last look in the mirror. Only the piece that is off gets swapped, and now and then he wears it anyway
+  const WEAR_IT_ANYWAY = 0.15, off = (clash: boolean) => clash && !chance(WEAR_IT_ANYWAY), calm = (id: string) => { delete o.looks[id].color; dye(id); };
+  const brim = o.hat === 'fedora' || o.hat === 'cowboy', sporty = (o.hat === 'cowboy' || !o.coat) && o.scarf !== 'tie' && (o.mid === 'hoodie' || o.outer === 'shell' || fabric === 'cargo'); // a coat or a tie carries a fedora
+  if (off(brim && sporty)) { o.hat = cold ? 'beanie' : 'cap'; dye(o.hat); }
+  else if (off(brim && o.glasses === 'wrap')) { o.glasses = 'shades'; set('shades', { material: 'dark' }); }
+  const inSleeves = !o.outer && !o.coat && !o.mid; // nothing with sleeves over the shirt or T-shirt
+  if (off(o.scarf === 'scarf' && inSleeves)) set(o.shirt ?? 'tee', { sleeves: 'long' });
+  const isAccent = (id?: string) => !!id && accents.some(a => a.id === id);
+  if (o.shoe === 'runner' && off(o.looks.runner.color === tone('runner', 'Acid green') && (fabric === 'wool' || isAccent(o.bag)))) calm('runner');
+  if (short && !o.sockless && echo && isAccent(o.shoe)) set('sock', { color: tone('sock', 'Cream') }); // the same color on sock and shoe looks like a boot
+  // The pants come up to meet a crop, so it only rarely shows skin
+  const OVERLAP = 0.4, highRise = CROP_HEM_Y + OVERLAP - RISE_BASE_Y, cropped = [o.tee, o.shirt, o.mid].some(id => !!id && o.looks[id]?.top === 'cropped');
+  if (off(cropped && PRESETS[cut].rise < highRise)) o.rise = highRise;
+  const shown = accents.filter(({ id, option }) => o.looks[id].color === option.color && [...Object.values(o)].includes(id));
+  const named = shown.map(({ id, option }) => { const tab = (Object.keys(STYLES) as PieceId[]).find(t => id in STYLES[t])!, what = STYLES[tab][id].toLowerCase(); return `${option.name.toLowerCase()} ${tab !== 'pants' ? what : short ? what.replace(' shorts', '') + ' shorts' : what + ' pants'}`; });
   o.scheme = !named.length ? (mood === 'warm' ? 'All neutrals, on the warm side' : 'All neutrals, on the cool side') : named.length === 1 ? `Neutrals and one pop: ${named[0]}` : `Neutrals, with ${named.join(' and ')}: ${rule === 'near' ? 'neighbors' : 'opposites'} on the color wheel`;
   return o;
 };
