@@ -1,0 +1,41 @@
+// Which version of the page this is, and how much detail it draws.
+type Version = 'full' | 'ps2' | 'mini';
+const VERSION = (document.documentElement.dataset.look ?? 'full') as Version;
+/** True in ps2.html, the version of this page drawn like a PlayStation 2 game. */
+export const PS2 = VERSION === 'ps2';
+
+/** The most rows and columns a shape is drawn with, for arms and legs and for everything wider. */
+export interface Polygons { limb: [rows: number, cols: number]; body: [rows: number, cols: number] }
+interface Detail {
+  /** Smooths jagged edges. */ antialias: boolean;
+  /** Width of the shadow picture, in pixels. */ shadow: number;
+  /** Sides of round things: his arms, the floor, and small balls such as eyes. */ arm: number; floor: number; ball: [around: number, down: number];
+  /** Null draws every polygon. */ polygons: Polygons | null;
+  /** How many times smaller painted cloth is kept than it is painted. */ shrink: number;
+  /** Whether cloth can wrinkle as he moves. Without it, he keeps the folds he was dressed with. */ wrinkles: boolean;
+  /** Whether boots are painted before anyone asks for them. */ paintAhead: boolean;
+  /** Whether to draw fewer pixels when the graphics card is slow. */ keepUp: boolean;
+  /** The most pictures drawn each second. */ fps: number;
+}
+const DETAILS: Record<'full' | 'ps2' | 'small', Detail> = {
+  full: { antialias: true, shadow: 2048, arm: 48, floor: 72, ball: [32, 24], polygons: null, shrink: 1, wrinkles: true, paintAhead: true, keepUp: true, fps: Infinity },
+  ps2: { antialias: false, shadow: 256, arm: 20, floor: 24, ball: [12, 8], polygons: { limb: [9, 8], body: [14, 16] }, shrink: 1, wrinkles: true, paintAhead: true, keepUp: false, fps: Infinity },
+  // For drawing him a few hundred pixels tall, where finer detail can't be seen
+  small: { antialias: true, shadow: 512, arm: 24, floor: 48, ball: [16, 12], polygons: { limb: [26, 20], body: [40, 36] }, shrink: 4, wrinkles: false, paintAhead: false, keepUp: false, fps: 30 },
+};
+
+/** How tall he is drawn, in pixels, in the space the page gives him. A narrow space makes him smaller too. */
+const drawnTall = () => { const TALL_FOR_WIDTH = 86 / 46 /* the inches in view when all of him shows */, { clientWidth: w, clientHeight: h } = document.getElementById('view')!; return Math.min(h, w * TALL_FOR_WIDTH); };
+const SMALL_BELOW = 480; // drawn any taller, the smaller cloth sheets start to look soft on a sharp screen
+/** The mini page can be placed at any size, so it goes by the size it gets. The others always have the same detail. */
+const small = VERSION === 'mini' && drawnTall() < SMALL_BELOW;
+export const DETAIL = DETAILS[small ? 'small' : PS2 ? 'ps2' : 'full'];
+/** Starts the mini page again with the other detail once it has been resized past the limit and has settled. */
+export const watchSize = () => {
+  if (VERSION !== 'mini') return;
+  const SETTLED_MS = 300, SLACK = 40; let waiting = 0; // the slack, in pixels, stops it switching back and forth around the limit
+  new ResizeObserver(() => {
+    clearTimeout(waiting);
+    waiting = window.setTimeout(() => { const tall = drawnTall(); if (tall && (small ? tall >= SMALL_BELOW : tall < SMALL_BELOW - SLACK)) location.reload(); }, SETTLED_MS);
+  }).observe(document.getElementById('view')!);
+};

@@ -27,7 +27,7 @@ export interface SavedPiece extends Pick<Offer, "variant" | "title" | "shop" | "
 export interface SavedLook { seed: number; made: string; title: string; pieces: SavedPiece[]; missing: string[] }
 
 interface Worn { id: string; tab: string; belt: boolean; hex: string; kind: Kind }
-const SLOTS = ["hat", "glasses", "coat", "outer", "vest", "mid", "shirt", "tee", "scarf", "chain", "bag", "belt", "fabric", "shoe"];
+const SLOTS = ["hat", "glasses", "coat", "outer", "vest", "mid", "shirt", "tee", "scarf", "chain", "watch", "bag", "belt", "fabric", "shoe"];
 
 const SHORTS: Record<string, RegExp> = { cargo: /cargo.*short|short.*cargo/i, raw: /(denim|jean).*short|short.*denim|jorts?/i, washed: /(denim|jean).*short|short.*denim|jorts?/i };
 
@@ -92,8 +92,8 @@ async function recolor(stage: Stage, jobs: { w: Worn; goal: Rgb }[]) {
 }
 
 const TOPS = ["duster", "overcoat", "blazer", "trucker", "chore", "barn", "field", "bomber", "leather", "shell", "fleece", "puffer", "rain", "quilted", "suit", "fishing", "cardigan", "crewneck", "fisherman", "turtleneck", "hoodie", "oxford", "tee", "tank"];
-const LEGS = ["raw", "washed", "chino", "wool", "cargo", "gym"];
-const CALLED: Record<string, string> = { duster: "long coat", oxford: "shirt", trucker: "denim jacket", chore: "chore coat", barn: "barn coat", field: "field jacket", leather: "leather jacket", shell: "track jacket", fleece: "patterned fleece", rain: "rain jacket", quilted: "quilted vest", suit: "suit vest", fishing: "fishing vest", crewneck: "crew neck sweater", fisherman: "fisherman sweater", tee: "T-shirt", tank: "tank top", raw: "jeans", washed: "jeans", chino: "chinos", wool: "trousers", cargo: "cargo pants", gym: "gym shorts" };
+const LEGS = ["raw", "washed", "chino", "wool", "corduroy", "cargo", "gym"];
+const CALLED: Record<string, string> = { duster: "long coat", oxford: "shirt", trucker: "denim jacket", chore: "chore coat", barn: "barn coat", field: "field jacket", leather: "leather jacket", shell: "track jacket", fleece: "patterned fleece", rain: "rain jacket", quilted: "quilted vest", suit: "suit vest", fishing: "fishing vest", crewneck: "crew neck sweater", fisherman: "fisherman sweater", tee: "T-shirt", tank: "tank top", raw: "jeans", washed: "jeans", chino: "chinos", wool: "trousers", corduroy: "corduroy pants", cargo: "cargo pants", gym: "gym shorts" };
 /** Named for what was really found, since its colors can differ from the ones he started in. */
 function titleOf(found: { w: Worn; m: Match }[]) {
   const [top, legs] = [TOPS, LEGS].map(list => list.map(id => found.find(f => f.w.id === id)).find(f => !!f));

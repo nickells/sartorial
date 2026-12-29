@@ -1,0 +1,95 @@
+// Hats.
+import { clamp, lerp, smooth } from '../../shared/math.ts';
+import { type HatId } from '../../wardrobe/types.ts';
+import { B } from '../stage.ts';
+import { mat, type Mat, tube } from '../shapes.ts';
+import { ball, NECK_SHORTEN } from '../figure/head.ts';
+import { type Geo } from '../cloth/garment.ts';
+import { area, type Art, BACK, clouds, edgeWear, fillWeave, FRONT, line, rub, seam, type Stage, TURN, type WeaveId } from '../art/brushes.ts';
+import { paintedSheet } from '../art/sheet.ts';
+import { REF, wales } from '../art/patterns.ts';
+import { brass, buckleShape } from './belt.ts';
+
+const HAT_SHEET = { w: 1024, h: 512, low: 0, high: 1 }, HAT_RX = 3.42, HAT_RZ = 3.7, HAT_COLS = 72; // inside size of a hat, in inches from its centre: his head at the hat line, with the hair pressed flat
+type HatStyle = Exclude<HatId, 'none'>;
+const hatCloth = (id: HatStyle) => (art: Art) => {
+  const weave: Record<string, WeaveId> = { rib: 'rib', fine: 'fineknit', cotton: 'twill', felt: 'jersey', straw: 'oxford' };
+  fillWeave(art, weave[art.material] ?? 'jersey', REF[id]);
+  if (art.material === 'corduroy') wales(art, 9);
+  if (art.material === 'felt') { const FUZZ = 14000; for (let i = 0; i < FUZZ; i++) { art.c.fillStyle = i % 2 ? 'rgba(255,255,255,.06)' : 'rgba(0,0,0,.07)'; art.c.fillRect(art.rnd() * art.size.w, art.rnd() * art.size.h, 4, 1.5); } }
+  if (art.material === 'straw') {
+    const STRAWS = 5200; for (let i = 0; i < STRAWS; i++) { const across = i % 2, len = 10 + art.rnd() * 16, x = art.rnd() * art.size.w, y = art.rnd() * art.size.h; for (const [ctx, a] of [[art.c, 0.22], [art.k, 0.4]] as const) { ctx.fillStyle = art.rnd() < 0.5 ? `rgba(255,255,255,${a})` : `rgba(50,30,5,${a})`; ctx.fillRect(x, y, across ? len : 2.5, across ? 2.5 : len); } }
+  }
+};
+const PANELS = 6, STITCH_GAP = 0.035;
+const capPanels = (art: Art) => {
+  hatCloth('cap')(art);
+  // Gap at the back with its strap
+  const gapEdge = Array.from({ length: 17 }, (_, i) => { const t = (i / 16) * Math.PI; return [BACK + 0.36 * Math.cos(t), 0.09 + 0.24 * Math.sin(t)]; });
+  area(art, art.c, gapEdge, '#2c1a1c'); line(art, art.c, gapEdge, 'rgba(0,0,0,.4)', 5); seam(art, gapEdge.map(([a, v]) => [BACK + (a - BACK) * 1.15, v * 1.12]), '#7587ad', 1, 0);
+  for (let i = 0; i < PANELS; i++) { const a = FRONT + (i / PANELS) * TURN, low = i === PANELS / 2 ? 0.38 : 0; line(art, art.k, [[a, low], [a, 1]], '#222', 5); for (const s of [1, -1]) line(art, art.c, [[a + s * STITCH_GAP, low], [a + s * STITCH_GAP, 1]], art.tint('#7587ad'), 1.6, [6, 4]); }
+  for (let i = 0; i < PANELS; i++) { const a = FRONT + ((i + 0.5) / PANELS) * TURN; rub(art, a, 0.62, 0.06, 0.022, '#141a2a', 1); }
+};
+/** Rows of stitching round a cap's bill or a bucket hat's brim. */
+const stitchedBrim = (id: HatStyle, thread: string) => (art: Art) => { hatCloth(id)(art); const ROWS = 6; for (let i = 1; i <= ROWS; i++) line(art, art.c, [[0, i * 0.075], [TURN, i * 0.075]], art.tint(thread), 1.8, [7, 4]); };
+const fade = (color: string, amount: number) => (art: Art) => { clouds(art, [color], 60, 0.16, amount); };
+const hatSheet = (id: HatStyle, stages: Stage[], relief: number, rough: number) => paintedSheet(HAT_SHEET, stages, relief, rough, rough, false, REF[id]);
+const BUCKET_THREAD = '#d9c8a2';
+export const hatSheets = {
+  beanie: [hatSheet('beanie', [hatCloth('beanie')], 0.12, 1)],
+  cap: [hatSheet('cap', [capPanels, fade('#7c8db0', 0.2)], 0.05, 0.9), hatSheet('cap', [stitchedBrim('cap', '#7587ad'), art => { fade('#7c8db0', 0.2)(art); edgeWear(art, [[0, 0.5], [TURN, 0.5]], '#a9b6d0', 0.9); }], 0.05, 0.9)],
+  fedora: [hatSheet('fedora', [hatCloth('fedora')], 0.04, 1), hatSheet('fedora', [hatCloth('fedora')], 0.04, 1)],
+  bucket: [hatSheet('bucket', [art => { hatCloth('bucket')(art); for (const at of [0, Math.PI]) seam(art, [[at, 0], [at, 0.66]], BUCKET_THREAD, 1, 0.3); /* side seams */ for (const v of [0.06, 0.64]) line(art, art.c, [[0, v], [TURN, v]], art.tint(BUCKET_THREAD), 1.8, [7, 4]); for (const s of [-1, 1]) for (const a of [-0.13, 0.13]) rub(art, FRONT + s * Math.PI / 2 + a, 0.3, 0.05, 0.02, '#3a3222', 1); /* air holes */ }, fade('#cdb98f', 0.2)], 0.05, 0.95), hatSheet('bucket', [stitchedBrim('bucket', BUCKET_THREAD), fade('#cdb98f', 0.2)], 0.05, 0.95)],
+  cowboy: [hatSheet('cowboy', [hatCloth('cowboy'), fade('#c9a883', 0.22)], 0.04, 1), hatSheet('cowboy', [hatCloth('cowboy'), fade('#c9a883', 0.22)], 0.04, 1)],
+};
+const HAT_Y = 7.35, HAT_Z = 0.2, HAT_TILT = -0.16; // sits just above the brows and lower at the back
+export const hatGroups = Object.fromEntries((Object.keys(hatSheets) as HatStyle[]).map(id => {
+  const g = new THREE.Group(); g.position.set(0, HAT_Y - NECK_SHORTEN, HAT_Z); g.rotation.x = HAT_TILT; g.visible = false; B.head.add(g); return [id, g];
+})) as Record<HatStyle, InstanceType<typeof THREE.Group>>;
+const onHat = (id: HatStyle, g: Geo, m: InstanceType<typeof THREE.Material>) => { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; hatGroups[id].add(o); return o; };
+/** Smooth surface spun from a side profile of [share of the head's size, height]. */
+const spun = (profile: number[][], bend: (p: { x: number; y: number; z: number }, a: number) => { x: number; y: number; z: number } = p => p) => {
+  const ROWS = 48, pts = new THREE.SplineCurve(profile.map(([q, y]) => new THREE.Vector2(q, y))).getSpacedPoints(ROWS);
+  return tube(ROWS, HAT_COLS, (i, a) => { const q = Math.max(0, pts[i].x); return bend({ x: Math.cos(a) * q * HAT_RX, y: pts[i].y, z: Math.sin(a) * q * HAT_RZ }, a); });
+};
+/** A brim or bill with a top and an underside. At gives a point from the head (0) to the outer edge (1). */
+const brim = (at: (t: number, a: number) => { x: number; y: number; z: number }, closed: boolean) => {
+  const HALF = 10, THICK = 0.1;
+  return tube(HALF * 2, HAT_COLS, (i, a) => { const t = 1 - Math.abs(i - HALF) / HALF, p = at(t, a); return { ...p, y: p.y + (i < HALF ? -THICK : i > HALF ? THICK : 0) * Math.min(1, (1 - t) * HALF), v: i / (HALF * 2) }; }, false, closed);
+};
+
+// Beanie: turned-up cuff, then a soft dome that leans back slightly
+onHat('beanie', spun([[1, -0.3], [1.06, -0.5], [1.1, -0.1], [1.12, 0.8], [1.1, 1.7], [1.05, 1.95], [1.02, 1.9], [1.05, 2.3], [1.01, 2.95], [0.9, 3.65], [0.7, 4.2], [0.4, 4.55], [0, 4.68]], p => ({ ...p, z: p.z - 0.5 * smooth(2.5, 5, p.y) })), hatSheets.beanie[0].mat);
+
+// Baseball cap: six panels, a button on top and a curved bill
+onHat('cap', spun([[1, -0.15], [1.03, 0.3], [1.04, 1.25], [1.0, 2.15], [0.87, 3], [0.62, 3.62], [0.32, 3.9], [0, 3.96]]), hatSheets.cap[0].mat);
+const BILL_HALF = 1.12, BILL_REACH = 3.4;
+onHat('cap', brim((t, turn) => {
+  const off = 1 - (turn / TURN) * 2, a = off * BILL_HALF, x = Math.sin(a) * HAT_RX * 1.03 * (1 + 0.05 * t), z = Math.cos(a) * HAT_RZ * 1.03 + t * BILL_REACH * Math.sqrt(Math.max(0, 1 - off * off));
+  return { x, y: 0.12 - 0.075 * x * x * smooth(0, 0.7, t) - 0.45 * t, z };
+}, false), hatSheets.cap[1].mat);
+const capButton = onHat('cap', ball, hatSheets.cap[1].mat); capButton.scale.set(0.32, 0.16, 0.32); capButton.position.y = 3.98;
+
+// Bucket hat: straight sides, a flat top and a short brim that slopes down all round
+onHat('bucket', spun([[1.03, 0], [1.02, 0.8], [0.98, 1.7], [0.92, 2.6], [0.87, 3.1], [0.8, 3.38], [0.65, 3.52], [0.35, 3.6], [0, 3.62]]), hatSheets.bucket[0].mat);
+const BUCKET_BRIM = 1.75, BUCKET_DROP = 1.3;
+onHat('bucket', brim((t, a) => ({ x: Math.cos(a) * (HAT_RX * 1.02 + BUCKET_BRIM * t), y: 0.05 - BUCKET_DROP * t, z: Math.sin(a) * (HAT_RZ * 1.02 + BUCKET_BRIM * t) }), true), hatSheets.bucket[1].mat);
+
+// Fedora and cowboy hat share a shaped felt crown, a wide brim and a band
+interface FeltPlan { height: number; taper: number; groove: number; pinch: number; pinchAt: number; reach: (a: number) => number; lift: (a: number) => number; bandTop: number }
+const feltHat = (id: 'fedora' | 'cowboy', p: FeltPlan, band: Mat) => {
+  const { height: h, taper } = p, side = (y: number) => lerp(1.02, taper, clamp(y / (h * 0.86)));
+  const dent = (a: number, at: number) => { let d = a - at; d -= Math.round(d / TURN) * TURN; return Math.exp(-((d / 0.36) ** 2)); };
+  onHat(id, spun([[1.02, 0], [side(h * 0.3), h * 0.3], [side(h * 0.6), h * 0.6], [side(h * 0.86), h * 0.86], [taper * 0.93, h * 0.97], [taper * 0.75, h], [taper * 0.4, h], [0, h]], (q, a) => {
+    // A groove along the top, and a dent each side of the front where fingers would hold it
+    const top = smooth(h * 0.8, h, q.y), squeeze = 1 - p.pinch * (dent(a, FRONT + p.pinchAt) + dent(a, FRONT - p.pinchAt)) * smooth(h * 0.35, h * 0.9, q.y);
+    return { x: q.x * squeeze, y: q.y - p.groove * top * Math.exp(-((q.x / 1.05) ** 2)) + 0.07 * q.z * top, z: q.z * (squeeze + 1) / 2 };
+  }), hatSheets[id][0].mat);
+  onHat(id, brim((t, a) => { const reach = p.reach(a) * t; return { x: Math.cos(a) * (HAT_RX * 1.0 + reach), y: p.lift(a) * t * t, z: Math.sin(a) * (HAT_RZ * 1.0 + reach) }; }, true), hatSheets[id][1].mat);
+  onHat(id, spun([[1.0, 0.1], [side(0.1) + 0.03, 0.1], [side(p.bandTop / 2) + 0.03, p.bandTop / 2], [side(p.bandTop) + 0.03, p.bandTop], [side(p.bandTop) - 0.02, p.bandTop + 0.04]]), band);
+};
+export const ribbonMat = mat('#2a2320', 0.55), hatStrapMat = mat('#4a2a18', 0.5);
+feltHat('fedora', { height: 4.5, taper: 0.8, groove: 0.95, pinch: 0.13, pinchAt: 0.62, reach: () => 2.5, lift: a => 0.15 - 0.85 * Math.max(0, Math.sin(a)) + 0.95 * Math.max(0, -Math.sin(a)), bandTop: 1.4 }, ribbonMat);
+const bow = onHat('fedora', new THREE.BoxGeometry(0.16, 1.1, 1.5), ribbonMat); bow.position.set(HAT_RX * 1.04, 0.78, 0.2);
+feltHat('cowboy', { height: 5.2, taper: 0.8, groove: 1.05, pinch: 0.15, pinchAt: 0.75, reach: a => lerp(3.7, 2.9, Math.cos(a) ** 2), lift: a => 2.5 * Math.cos(a) ** 4 - 0.75 * Math.sin(a) ** 2, bandTop: 0.7 }, hatStrapMat);
+const hatBuckle = onHat('cowboy', buckleShape(0.7, 0.6, 0.12), brass); hatBuckle.position.set(HAT_RX * 1.05, 0.42, 0); hatBuckle.rotation.y = Math.PI / 2;

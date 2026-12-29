@@ -46,6 +46,7 @@ export const KINDS: Record<string, Kind> = {
   washed: { words: "washed straight jeans", must: /jean|denim/i, not: /jacket|shirt|short|vest|hat/i, wide: 22 },
   chino: { words: "chino pants", must: /chino|pant|trouser/i, not: /short\b|shorts|jacket/i, wide: 22 },
   wool: { words: "pleated wool trousers", must: /trouser|pant|slack/i, not: /short\b|shorts|jacket/i, wide: 22 },
+  corduroy: { words: "corduroy pants", must: /corduroy|\bcords?\b/i, not: /short\b|shorts|jacket|shirt|hat|cap/i, wide: 22 },
   cargo: { words: "cargo pants", must: /cargo|fatigue|utility pant/i, not: /short\b|shorts|jacket/i, wide: 22 },
   gym: { words: "athletic gym shorts", must: /short/i, not: /shirt|sleeve/i, wide: 23 },
   strap: { words: "leather belt", must: /belt/i, not: /bag|loop/i, wide: 24 },
@@ -60,6 +61,7 @@ export const KINDS: Record<string, Kind> = {
   cap: { words: "baseball cap", must: /\bcap\b|\bhat\b|ballcap|snapback|strapback/i, not: /beanie|bucket|knit|watch/i, wide: 23 },
   fedora: { words: "felt fedora hat", must: /fedora|\bhat\b|trilby/i, not: /beanie|bucket|baseball|\bcap\b/i, wide: 25 },
   cowboy: { words: "western cowboy hat", must: /cowboy|western|\bhat\b|cattleman/i, not: /beanie|bucket|baseball|\bcap\b/i, wide: 26 },
+  bucket: { words: "bucket hat", must: /bucket/i, not: /bag|beanie/i, wide: 23 },
   crossbody: { words: "small crossbody bag", must: /cross ?body|shoulder|sacoche|bag/i, not: /tote|backpack|duffle/i, wide: 22 },
   sling: { words: "sling bag", must: /sling|hip|fanny|waist|bag/i, not: /tote|backpack|duffle/i, wide: 22 },
   messenger: { words: "messenger bag", must: /messenger|satchel|brief/i, wide: 25 },
@@ -73,6 +75,8 @@ export const KINDS: Record<string, Kind> = {
   wrap: { words: "wraparound sport sunglasses", must: /./, not: /cleaner|case|cloth|cord/i, wide: 22 },
   links: { words: "chain necklace", must: /chain|necklace/i, not: /wallet|key/i, wide: 18 },
   pearls: { words: "pearl necklace", must: /pearl/i, wide: 18 },
+  dress: { words: "leather strap dress watch", must: /watch/i, not: /band only|strap only|smart|case|winder|cap\b/i, wide: 14 },
+  diver: { words: "stainless steel dive watch", must: /watch/i, not: /band only|strap only|smart|case|winder|cap\b/i, wide: 14 },
 };
 /** Pieces that a material turns into something else to shop for, keyed by piece and material. Sleeve length works the same way. */
 export const VARIANTS: Record<string, Partial<Kind>> = {

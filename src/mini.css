@@ -1,0 +1,6 @@
+/* Only him, on a see-through background, to place inside another page at any size. Loaded after the normal styles, and only in mini.html */
+:root[data-look=mini]{color-scheme:normal}
+body,#stage{background:none}
+main{display:block;height:100%}
+#stage{height:100%;min-height:0;position:relative}
+#panel,h1,.bar{display:none}
