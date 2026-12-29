@@ -1,7 +1,7 @@
 // What he is wearing now, and questions about it.
 import { smooth } from '../shared/math.ts';
 import { TURTLENECK_HEM_Y } from '../shared/body.ts';
-import { type CollarId, type FitId, type MidId, type PrintId, type SleevesId, type State, type TopId } from './types.ts';
+import { type CollarId, type FitId, type MidId, type OuterId, type PrintId, type SleevesId, type State, type TopId, type WrapId } from './types.ts';
 import { ITEMS, PRESETS, STYLES } from './items.ts';
 
 export const colorOf = (id: string) => S.looks[id]?.color ?? ITEMS[id].colors[0].color;
@@ -12,6 +12,10 @@ export const PRINTS: Record<PrintId, string> = { none: 'Plain', stripe: 'Striped
 /** The button-down's collar and sleeves. Until he picks his own, a Hawaiian print comes with a camp collar and short sleeves, and any other fabric with neither. */
 const chosenCollar = (): CollarId => S.looks.oxford?.collar ?? (materialOf('oxford') === 'hawaiian' ? 'camp' : 'down');
 export const sleevesOf = (id: string): SleevesId => S.looks[id]?.sleeves ?? (id === 'tee' || (id === 'oxford' && materialOf(id) === 'hawaiian') ? 'short' : 'long');
+/** Jackets whose collar stands so high or thick that it hides or cuts through a loose loop of scarf. */
+export const HIGH_COLLARS: Partial<Record<OuterId, true>> = { shearling: true, shell: true, fleece: true, puffer: true };
+/** Until he picks a way to wear it, a scarf is bundled up inside a high collar or a zipped rain shell, and hangs loose with anything else. */
+export const wrapOf = (): WrapId => S.looks.scarf?.wrap ?? (S.outer in HIGH_COLLARS || (S.outer === 'rain' && isShut('rain')) ? 'bundled' : 'loose');
 export const printOf = (id: string): PrintId => { const print = S.looks[id]?.print; return print && print in PRINTS ? print : 'none'; }; // a saved outfit may have a print that has since been removed
 export const fitOf = (id: string): FitId => S.looks[id]?.fit ?? 'regular';
 export const materialOf = (id: string) => { const all = Object.keys(ITEMS[id].materials ?? { '': '' }), chosen = S.looks[id]?.material; return chosen && all.includes(chosen) ? chosen : all[0]; }; // a saved material may no longer exist

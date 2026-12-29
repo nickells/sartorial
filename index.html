@@ -346,7 +346,7 @@ main{display:block;height:auto}
   });
 
   // src/wardrobe/state.ts
-  var colorOf, FASTENS, isShut, PRINTS, chosenCollar, sleevesOf, printOf, fitOf, materialOf, FITS, TOPS, S, vestInside, tooChunky, inPullover, ALL_BUT_ONE, collarOf, campCollar, shirtsSeen, CREASE_STEPS, creased, turtleneckEnd, topOf;
+  var colorOf, FASTENS, isShut, PRINTS, chosenCollar, sleevesOf, HIGH_COLLARS, wrapOf, printOf, fitOf, materialOf, FITS, TOPS, S, vestInside, tooChunky, inPullover, ALL_BUT_ONE, collarOf, campCollar, shirtsSeen, CREASE_STEPS, creased, turtleneckEnd, topOf;
   var init_state = __esm({
     "src/wardrobe/state.ts"() {
       init_math();
@@ -358,6 +358,8 @@ main{display:block;height:auto}
       PRINTS = { none: "Plain", stripe: "Striped", ringer: "Ringer", pocket: "Pocket", sun: "Sunset", words: "Punk band", daisy: "Daisy", varsity: "Varsity", mushroom: "Mushrooms", wave: "Big wave" };
       chosenCollar = () => S.looks.oxford?.collar ?? (materialOf("oxford") === "hawaiian" ? "camp" : "down");
       sleevesOf = (id) => S.looks[id]?.sleeves ?? (id === "tee" || id === "oxford" && materialOf(id) === "hawaiian" ? "short" : "long");
+      HIGH_COLLARS = { shearling: true, shell: true, fleece: true, puffer: true };
+      wrapOf = () => S.looks.scarf?.wrap ?? (S.outer in HIGH_COLLARS || S.outer === "rain" && isShut("rain") ? "bundled" : "loose");
       printOf = (id) => {
         const print = S.looks[id]?.print;
         return print && print in PRINTS ? print : "none";
@@ -541,6 +543,7 @@ main{display:block;height:auto}
           if (id === "oxford") out.push(block("Collar", choices("collar", { down: "Button-down", camp: "Camp" })), block("Sleeves", choices("sleeves", { long: "Long", cuffed: "Cuffed", short: "Short" })));
           if (id === "tee") out.push(block("Sleeves", choices("sleeves", { short: "Short", long: "Long" })));
           if (id === "oxford") out.push(block("Front", choices("front", { buttoned: "Buttoned", one: "1 undone", two: "2 undone", ralph: "Ralph tuck", open: "Open" })));
+          if (id === "scarf") out.push(block("Worn", choices("wrap", { loose: "Hanging", bundled: "Bundled up" })));
           if (id in FASTENS) out.push(block("Front", choices("jacketfront", { open: "Open", closed: FASTENS[id] })));
           if (tab === "tee" || tab === "shirt" || id === "turtleneck") out.push(block("Length", choices("top", id === "oxford" && S.front === "open" ? { cropped: TOPS.cropped, regular: TOPS.regular, long: TOPS.long } : id === "oxford" && S.front === "ralph" ? { tucked: TOPS.tucked } : id === "oxford" ? TOPS : { tucked: TOPS.tucked, cropped: TOPS.cropped, regular: TOPS.regular, long: TOPS.long })));
           if (id === "tee") out.push(block("Print", choices("print", PRINTS)));
@@ -767,9 +770,10 @@ main{display:block;height:auto}
             set(o.glasses, { material: pick(lens) });
           },
           () => {
-            if (cold && o.scarf !== "tie" && o.mid !== "hoodie" && o.outer !== "rain" && o.outer !== "puffer") {
+            if (cold && o.scarf !== "tie") {
+              const snug = o.mid === "hoodie" || o.outer === "rain" || (o.outer ?? "none") in HIGH_COLLARS;
               o.scarf = "scarf";
-              set("scarf", { material: pick(["lambswool", "check", "paisley", "rib"]) });
+              set("scarf", { material: pick(["lambswool", "check", "paisley", "rib"]), wrap: snug ? "bundled" : pick(["loose", "bundled"]) });
             } else if (o.tee && !o.jacketShut) o.chain = pick(["links", "pearls"]);
           }
         ];
@@ -906,7 +910,7 @@ main{display:block;height:auto}
             $("o-" + s.key).textContent = S.cut[s.key].toFixed(1) + " in";
           }
         }
-        const now2 = off ? {} : { ...S.tab === "pants" ? { pants: S.fabric, hem: S.cut.cinched ? "cinched" : S.cut.cuffed ? "cuffed" : "plain", length: S.cut.short ? "shorts" : "full", belt: S.belt, beltcolor: colorOf(pieceIn("belt")) } : { [S.tab]: id }, sockcolor: colorOf("sock"), front: S.front, jacketfront: isShut(id) ? "closed" : "open", top: topOf(id), print: printOf(id), color: colorOf(id), fit: fitOf(id), material: materialOf(id), collar: collarOf(), sleeves: sleevesOf(id) };
+        const now2 = off ? {} : { ...S.tab === "pants" ? { pants: S.fabric, hem: S.cut.cinched ? "cinched" : S.cut.cuffed ? "cuffed" : "plain", length: S.cut.short ? "shorts" : "full", belt: S.belt, beltcolor: colorOf(pieceIn("belt")) } : { [S.tab]: id }, sockcolor: colorOf("sock"), front: S.front, jacketfront: isShut(id) ? "closed" : "open", top: topOf(id), print: printOf(id), color: colorOf(id), fit: fitOf(id), material: materialOf(id), collar: collarOf(), sleeves: sleevesOf(id), wrap: wrapOf() };
         $("any-color").value = colorOf(id);
         const anyBelt = document.getElementById("any-beltcolor");
         if (anyBelt) anyBelt.value = colorOf(S.belt);
@@ -1024,7 +1028,7 @@ main{display:block;height:auto}
         }
         if (d.set) {
           const to = d.to;
-          if (d.set === "color" || d.set === "fit" || d.set === "material" || d.set === "top" || d.set === "print" || d.set === "collar" || d.set === "sleeves") {
+          if (d.set === "color" || d.set === "fit" || d.set === "material" || d.set === "top" || d.set === "print" || d.set === "collar" || d.set === "sleeves" || d.set === "wrap") {
             const hat = pieceIn(S.tab);
             if (d.set === "material" && pieceIn(S.tab) === "trucker" && to !== materialOf("trucker")) setLook({ color: tone("trucker", to === "suede" ? "Tan" : "Indigo") });
             if (d.set === "material" && FELT_HATS[hat] && to !== materialOf(hat)) setLook({ color: tone(hat, to === "straw" ? "Natural straw" : FELT_HATS[hat]) });
@@ -7572,7 +7576,7 @@ main{display:block;height:auto}
         const SLOPE_FITTED = 0.4, SLOPE_BOXY = 0.74;
         setShoulderSlope(layersOn.some((id) => id !== "none" && !(id in STYLES.vest) && fitHere(id) === "boxy") ? SLOPE_BOXY : SLOPE_FITTED);
         const wear = (id, build) => {
-          const top = tops[id], key2 = JSON.stringify([layersOn.map((k) => k !== "none" && [fitOf(k), materialOf(k), topOf(k), isShut(k)]), S.cut.rise, S.cut.thigh, S.shoe, beltOn(), layersOn, open, undone, S.bag, S.scarf, id === "oxford" && [creased(), campCollar()], sleevesOf(id)]);
+          const top = tops[id], key2 = JSON.stringify([layersOn.map((k) => k !== "none" && [fitOf(k), materialOf(k), topOf(k), isShut(k)]), S.cut.rise, S.cut.thigh, S.shoe, beltOn(), layersOn, open, undone, S.bag, S.scarf, scarfOn && wrapOf(), id === "oxford" && [creased(), campCollar()], sleevesOf(id)]);
           if (top.key === key2) return;
           const make2 = () => {
             setSlack(fitOf(id) === "boxy" ? BOXY_SLACK : 1);
@@ -7810,10 +7814,41 @@ main{display:block;height:auto}
             b.position.set(q.x * 1.02, q.y - SPINE_Y, q.z + 0.06);
           });
         }
-        const scarfOver = scarfOn && S.outer in WRAPPED_OVER && !coatOn && S.mid !== "hoodie";
-        const scarfTucked = isShut(S.outer) && !scarfOver;
+        const bundled = scarfOn && wrapOf() === "bundled", scarfOver = scarfOn && !bundled && S.outer in WRAPPED_OVER && !coatOn && S.mid !== "hoodie";
+        const scarfTucked = bundled || isShut(S.outer) && !scarfOver;
         fringe.visible = scarfOn && !scarfTucked;
+        const layBundle = () => {
+          const under2 = outside, held2 = jacketOn || coatOn || S.mid === "hoodie", TURN_ROWS = 120, TURN_COLS = 36, NECK2 = 2.15, NECKLINE = COLLAR_BASE_Y + 0.5, LOOSE_OVER = 0.45, SPILL = 2, CLEAR = 0.08, MOST_PUSH = 0.35;
+          const TALL_COLLAR = 61.1, WOOL_COLLAR = 60.6, FOLDED_COLLAR = 60.1, tall = S.mid === "hoodie" || S.outer === "rain" || S.outer in HIGH_COLLARS && S.outer !== "shearling", collarTop = tall ? TALL_COLLAR : S.outer === "shearling" ? WOOL_COLLAR : FOLDED_COLLAR;
+          const most2 = (a, y) => held2 ? 2.35 + roomAt(neckRoom + SCARF_ROOM, a) - CLEAR + SPILL * smooth(collarTop, collarTop + LOOSE_OVER, y) : Infinity;
+          const TURNS = [{ y: 59.5, half: 1, out: 1.8, dip: 0.75, slant: 0.16, way: 0.4 }, { y: 60.6, half: 0.95, out: 1.95, dip: 0.5, slant: 0.24, way: 2.6 }, { y: 61.6, half: 0.85, out: 1.65, dip: 0.25, slant: 0.2, way: 5.2 }];
+          const turn2 = (n, amount) => {
+            const { y, half, out, dip, slant, way } = TURNS[n], base2 = NECK2 + (held2 ? 0.3 : 0);
+            return tube(TURN_ROWS, TURN_COLS, (i, t) => {
+              const a = FRONT - i / TURN_ROWS * TURN, front = Math.max(0, Math.sin(a)), puff = 1 + 0.1 * Math.sin(a * 2 + n * 2.3) + 0.07 * Math.sin(a * 5 + n);
+              const wide = (out * puff + base2 - NECK2) / 2, outer = Math.max(0, Math.cos(t));
+              const pleat = amount * outer ** 0.5 * (0.2 * ridge(Math.sin(t) * 2.6 + 0.7 * Math.sin(a * 2 + n) + a * (n % 2 ? 1 : -1)) + 0.09 * ridge(a * 4.5 + Math.sin(t) * 1.3 + n * 1.7 + Math.sin(a * 2)));
+              const up = y + slant * Math.sin(a + way) - dip * front ** 2 + Math.sin(t) * (half * puff + pleat * 0.6), far = Math.min(NECK2 + wide + Math.cos(t) * wide + pleat, most2(a, up) + pleat * 0.3), q = { x: Math.cos(a) * far, y: up, z: Math.sin(a) * far };
+              if (!held2 && outer && up < NECKLINE) {
+                const on = restOn(under2, { ...q }, CLEAR), pushed = Math.hypot(on.x - q.x, on.y - q.y, on.z - q.z), share = (1 - smooth(COLLAR_BASE_Y, NECKLINE, up)) * Math.min(1, MOST_PUSH / Math.max(pushed, MOST_PUSH));
+                q.x = lerp(q.x, on.x, share);
+                q.y = lerp(q.y, on.y, share);
+                q.z = lerp(q.z, on.z, share);
+              }
+              return { ...q, w: [["spine", 1]] };
+            });
+          };
+          wear("scarf", () => {
+            const feel = { stiff: 0.12, shade: 0.7, limit: () => held2 ? { reach: 0.06, inward: 0.06, outward: 0.04 } : { reach: 0.1, inward: 0.08, outward: 0.12 } };
+            return TURNS.map((_, n) => makePiece(turn2(n, 0), turn2(n, 1), TURN_ROWS, TURN_COLS, true, feel));
+          });
+          neckRoom += SCARF_ROOM;
+        };
         const layScarf = () => {
+          if (bundled) {
+            layBundle();
+            return;
+          }
           const hoodOn = S.mid === "hoodie", outside0 = outside;
           const CHEST_TOP = 51, chest = (y) => {
             const at = { ...outside0(y) };

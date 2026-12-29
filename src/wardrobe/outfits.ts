@@ -2,7 +2,7 @@
 import { rgb } from '../shared/color.ts';
 import { type FabricId, type FitId, type LensId, type Look, type PieceId, type State, type TopId } from './types.ts';
 import { FELT_HATS, ITEMS, type Option, PRESETS, STYLES } from './items.ts';
-import { S, tooChunky } from './state.ts';
+import { HIGH_COLLARS, S, tooChunky } from './state.ts';
 import { ROOMY_THIGH } from './fit.ts';
 import { CROP_HEM_Y, RISE_BASE_Y } from '../shared/body.ts';
 import { setLongBefore } from '../page/controls.ts';
@@ -102,7 +102,7 @@ export const invent = (): Outfit => {
     () => { o.hat = western && chance(0.6) ? pick(['cowboy', 'cowboy', 'openroad'] as const) : dressy && chance(0.5) ? pick(['fedora', 'openroad', 'widebrim'] as const) : cold ? pick(['beanie', 'beanie', 'cap'] as const) : pick(['cap', 'bucket'] as const); if (!cold && FELT_HATS[o.hat]) set(o.hat, { material: 'straw', color: tone(o.hat, 'Natural straw') }); },
     () => { o.bag = pick(rough || fabric === 'cargo' ? ['backpack', 'crossbody', 'sling', 'messenger'] as const : dressy ? ['briefcase', 'messenger', 'tote'] as const : ['tote', 'crossbody', 'backpack', 'messenger', 'sling'] as const); },
     () => { o.glasses = fabric === 'cargo' || o.outer === 'shell' ? pick(['wrap', 'wrap', 'shades'] as const) : pick(['round', 'shades', 'club', 'aviator'] as const); const lens: LensId[] = { round: ['clear', 'clear', 'yellow', 'rose', 'blue', 'dark'], shades: ['dark', 'dark', 'green', 'brown'], club: ['green', 'dark', 'brown', 'clear'], aviator: ['green', 'brown', 'yellow', 'rose', 'mirror'], wrap: ['mirror', 'fire', 'dark', 'blue'] }[o.glasses] as LensId[]; set(o.glasses, { material: pick(lens) }); },
-    () => { if (cold && o.scarf !== 'tie' && o.mid !== 'hoodie' && o.outer !== 'rain' && o.outer !== 'puffer') { o.scarf = 'scarf'; set('scarf', { material: pick(['lambswool', 'check', 'paisley', 'rib']) }); } else if (o.tee && !o.jacketShut) o.chain = pick(['links', 'pearls'] as const); },
+    () => { if (cold && o.scarf !== 'tie') { const snug = o.mid === 'hoodie' || o.outer === 'rain' || (o.outer ?? 'none') in HIGH_COLLARS; /* no room for a loose one */ o.scarf = 'scarf'; set('scarf', { material: pick(['lambswool', 'check', 'paisley', 'rib']), wrap: snug ? 'bundled' : pick(['loose', 'bundled'] as const) }); } else if (o.tee && !o.jacketShut) o.chain = pick(['links', 'pearls'] as const); },
   ];
   for (let left = wild ? 3 : pick([1, 2, 2]); left > 0; left--) extras.splice(Math.floor(Math.random() * extras.length), 1)[0]();
 

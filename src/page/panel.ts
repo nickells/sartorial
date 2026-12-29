@@ -2,7 +2,7 @@
 import { BODY_THIGH_FLAT, BOMBER_HEM_Y, CARDIGAN_HEM_Y, CHORE_HEM_Y, CROP_HEM_Y, FISHERMAN_HEM_Y, FISHING_HEM_Y, HEIGHT, KNEE_Y, LONG_HEM_Y, RAIN_HEM_Y, REGULAR_HEM_Y, SUIT_VEST_HEM_Y, TRUCKER_HEM_Y, VEST_HEM_Y } from '../shared/body.ts';
 import { type FabricId, type Look, type Measure, type PieceId, type ShoeId, type TabId, type VestId } from '../wardrobe/types.ts';
 import { FELT_HATS, PRESETS, SLIDERS, STYLES } from '../wardrobe/items.ts';
-import { collarOf, colorOf, fitOf, inPullover, isShut, materialOf, printOf, S, shirtsSeen, sleevesOf, tooChunky, topOf, turtleneckEnd } from '../wardrobe/state.ts';
+import { collarOf, colorOf, fitOf, inPullover, isShut, materialOf, printOf, S, shirtsSeen, sleevesOf, tooChunky, topOf, turtleneckEnd, wrapOf } from '../wardrobe/state.ts';
 import { fit, SHORTS_INSEAM, shortsName } from '../wardrobe/fit.ts';
 import { $, beltOn, isGym, legsOf, longBefore, onAge, onLook, onWear, pieceIn, setLongBefore, tabBody, TABS, wearPiece, wornIn } from './controls.ts';
 import { earlier, invent, OUTFITS, putOn, tone } from '../wardrobe/outfits.ts';
@@ -39,7 +39,7 @@ export const paint = () => {
     $('o-' + s.key).textContent = S.cut[s.key].toFixed(1) + ' in';
   }
   // Nothing is marked as chosen while the piece is off
-  const now: Record<string, string> = off ? {} : { ...S.tab === 'pants' ? { pants: S.fabric, hem: S.cut.cinched ? 'cinched' : S.cut.cuffed ? 'cuffed' : 'plain', length: S.cut.short ? 'shorts' : 'full', belt: S.belt, beltcolor: colorOf(pieceIn('belt')) } : { [S.tab]: id }, sockcolor: colorOf('sock'), front: S.front, jacketfront: isShut(id) ? 'closed' : 'open', top: topOf(id), print: printOf(id), color: colorOf(id), fit: fitOf(id), material: materialOf(id), collar: collarOf(), sleeves: sleevesOf(id) };
+  const now: Record<string, string> = off ? {} : { ...S.tab === 'pants' ? { pants: S.fabric, hem: S.cut.cinched ? 'cinched' : S.cut.cuffed ? 'cuffed' : 'plain', length: S.cut.short ? 'shorts' : 'full', belt: S.belt, beltcolor: colorOf(pieceIn('belt')) } : { [S.tab]: id }, sockcolor: colorOf('sock'), front: S.front, jacketfront: isShut(id) ? 'closed' : 'open', top: topOf(id), print: printOf(id), color: colorOf(id), fit: fitOf(id), material: materialOf(id), collar: collarOf(), sleeves: sleevesOf(id), wrap: wrapOf() };
   $<HTMLInputElement>('any-color').value = colorOf(id); const anyBelt = document.getElementById('any-beltcolor') as HTMLInputElement | null; if (anyBelt) anyBelt.value = colorOf(S.belt); const anySock = document.getElementById('any-sockcolor') as HTMLInputElement | null; if (anySock) anySock.value = colorOf('sock');
   $<HTMLInputElement>('s-wear').value = String(S.wear); $('o-wear').textContent = wearName(S.wear);
   press('[data-cut]', d => d.cut === S.preset); press('[data-set]', d => now[d.set!] === d.to);
@@ -99,7 +99,7 @@ $('panel').addEventListener('click', e => {
   if (d.on) { wearPiece(d.on as PieceId, wornIn(d.on as PieceId) === 'none'); }
   if (d.set) {
     const to = d.to!;
-    if (d.set === 'color' || d.set === 'fit' || d.set === 'material' || d.set === 'top' || d.set === 'print' || d.set === 'collar' || d.set === 'sleeves') { const hat = pieceIn(S.tab); if (d.set === 'material' && pieceIn(S.tab) === 'trucker' && to !== materialOf('trucker')) setLook({ color: tone('trucker', to === 'suede' ? 'Tan' : 'Indigo') }); if (d.set === 'material' && FELT_HATS[hat] && to !== materialOf(hat)) setLook({ color: tone(hat, to === 'straw' ? 'Natural straw' : FELT_HATS[hat]!) }); setLook({ [d.set]: to }); } // suede starts out tan, and denim blue. Straw starts out straw-colored
+    if (d.set === 'color' || d.set === 'fit' || d.set === 'material' || d.set === 'top' || d.set === 'print' || d.set === 'collar' || d.set === 'sleeves' || d.set === 'wrap') { const hat = pieceIn(S.tab); if (d.set === 'material' && pieceIn(S.tab) === 'trucker' && to !== materialOf('trucker')) setLook({ color: tone('trucker', to === 'suede' ? 'Tan' : 'Indigo') }); if (d.set === 'material' && FELT_HATS[hat] && to !== materialOf(hat)) setLook({ color: tone(hat, to === 'straw' ? 'Natural straw' : FELT_HATS[hat]!) }); setLook({ [d.set]: to }); } // suede starts out tan, and denim blue. Straw starts out straw-colored
     else if (d.set === 'jacketfront') { if (S.tab === 'mid') S.knitOpen = to === 'open'; else if (S.tab === 'vest') S.vestShut = to === 'closed'; else S.jacketShut = to === 'closed'; }
     else if (d.set === 'vest') { if (to === 'suit' && S.vest !== 'suit') S.vestShut = true; S.vest = to as VestId; } // a suit vest is nearly always worn buttoned
     else if (d.set === 'sockcolor') dyeSocks(to);

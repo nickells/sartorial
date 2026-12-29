@@ -30,7 +30,9 @@ export type FitId = 'slim' | 'regular' | 'boxy';
 export type PrintId = 'none' | 'stripe' | 'ringer' | 'pocket' | 'sun' | 'words' | 'daisy' | 'varsity' | 'mushroom' | 'wave';
 export type CollarId = 'down' | 'camp';
 export type SleevesId = 'long' | 'cuffed' | 'short';
-export interface Look { color?: string; fit?: FitId; material?: string; top?: TopId; print?: PrintId; collar?: CollarId; sleeves?: SleevesId }
+/** How a scarf is worn: looped once with its ends hanging, or wound up snug under the chin with its ends tucked in. */
+export type WrapId = 'loose' | 'bundled';
+export interface Look { color?: string; fit?: FitId; material?: string; top?: TopId; print?: PrintId; collar?: CollarId; sleeves?: SleevesId; wrap?: WrapId }
 /** A name for a random guy, and a line about him. */
 export interface State { cut: Cut; preset: string; fabric: FabricId; shoe: ShoeId; belt: BeltId; tee: TeeId; shirt: ShirtId; front: FrontId; /** Whether jackets are done up. Shared, so it carries over from one jacket to the next. */ jacketShut: boolean; /** The same for vests, so a buttoned vest can go under an open jacket. */ vestShut: boolean; /** Whether a cardigan is worn open. */ knitOpen: boolean; mid: MidId; vest: VestId; outer: OuterId; coat: CoatId; scarf: ScarfId; hat: HatId; bag: BagId; glasses: GlassesId; chain: ChainId; watch: WatchId; dark: boolean; live: boolean; close: boolean; tab: TabId;
   /** What to put back on when a piece is switched on again. */
