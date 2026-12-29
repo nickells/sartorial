@@ -66,7 +66,7 @@ export const invent = (): Outfit => {
   if (chance(cold ? 0.85 : 0.2)) {
     const layer = pick(cold ? ['jacket', 'jacket', 'jacket', 'coat', 'both', 'vest'] : ['jacket', 'vest']);
     const tailored = fabric !== 'cargo' && fabric !== 'gym' ? ['blazer', 'blazer'] as const : [];
-    if (layer === 'jacket') o.outer = pick([...tailored, ...(cold ? ['trucker', 'chore', 'barn', 'field', 'bomber', 'leather', 'shell', 'fleece', 'fleece', 'puffer', 'rain'] as const : ['trucker', 'chore', 'bomber', 'shell', 'rain'] as const)]);
+    if (layer === 'jacket') o.outer = pick([...tailored, ...(cold ? ['trucker', 'chore', 'barn', 'field', 'bomber', 'leather', 'shearling', 'shell', 'fleece', 'fleece', 'puffer', 'rain'] as const : ['trucker', 'chore', 'bomber', 'shell', 'rain'] as const)]);
     if (layer === 'both') o.outer = pick([...tailored, 'trucker', 'bomber', 'leather'] as const);
     if (o.outer === 'trucker' && chance(0.35)) set('trucker', { material: 'suede', color: tone('trucker', pick(['Tan', 'Chocolate'])) });
     if (o.outer === 'fleece') set('fleece', { material: pick(['mountains', 'zigzag', 'nineties']) });

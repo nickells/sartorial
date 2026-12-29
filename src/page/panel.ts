@@ -47,7 +47,7 @@ export const paint = () => {
   const pin = document.getElementById('pin'); if (pin) pin.textContent = S.pinned ? 'Unpin' : 'Pin to compare';
   const f = fit(S.cut, S.shoe);
   const vestClosed = isShut(S.vest);
-  const JACKET_ENDS: Record<string, number> = { trucker: TRUCKER_HEM_Y, bomber: BOMBER_HEM_Y, leather: BOMBER_HEM_Y, shell: BOMBER_HEM_Y, fleece: BOMBER_HEM_Y, puffer: BOMBER_HEM_Y, rain: RAIN_HEM_Y }, jacketEnd = isShut(S.outer) ? JACKET_ENDS[S.outer] ?? CHORE_HEM_Y : f.waistY;
+  const JACKET_ENDS: Record<string, number> = { trucker: TRUCKER_HEM_Y, bomber: BOMBER_HEM_Y, leather: BOMBER_HEM_Y, shearling: BOMBER_HEM_Y, shell: BOMBER_HEM_Y, fleece: BOMBER_HEM_Y, puffer: BOMBER_HEM_Y, rain: RAIN_HEM_Y }, jacketEnd = isShut(S.outer) ? JACKET_ENDS[S.outer] ?? CHORE_HEM_Y : f.waistY;
   // Anything closed at the front covers the waist. An open jacket or coat still shows it between the edges.
   const seen = shirtsSeen(), endOf = (id: string) => ({ tucked: f.waistY, cropped: CROP_HEM_Y, regular: REGULAR_HEM_Y, long: LONG_HEM_Y })[topOf(id)];
   const shirtEnd = Math.min(seen.oxford && !seen.open ? endOf('oxford') : f.waistY, seen.tee ? endOf(S.tee) : f.waistY);

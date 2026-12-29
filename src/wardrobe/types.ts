@@ -11,7 +11,7 @@ export type ShirtId = 'none' | 'oxford';
 /** How the button-down is worn. Open, it hangs loose and shows the T-shirt. */
 type FrontId = 'buttoned' | 'one' | 'two' | /** Open over a T-shirt with only the bottom button done up, and tucked in all round. */ 'ralph' | 'open';
 export type MidId = 'none' | 'cardigan' | 'crewneck' | 'fisherman' | 'turtleneck' | 'hoodie';
-export type OuterId = 'none' | 'blazer' | 'trucker' | 'chore' | 'barn' | 'field' | 'bomber' | 'leather' | 'shell' | 'fleece' | 'puffer' | 'rain';
+export type OuterId = 'none' | 'blazer' | 'trucker' | 'chore' | 'barn' | 'field' | 'bomber' | 'leather' | 'shearling' | 'shell' | 'fleece' | 'puffer' | 'rain';
 export type VestId = 'none' | 'quilted' | 'suit' | 'fishing';
 export type CoatId = 'none' | 'overcoat' | 'duster';
 type BagId = 'none' | 'crossbody' | 'sling' | 'messenger' | 'tote' | 'backpack' | 'briefcase';

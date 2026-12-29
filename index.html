@@ -176,7 +176,7 @@ main{display:block;height:auto}
       SHOES = { sneaker: "Sneakers", runner: "Chunky runners", loafer: "Penny loafers", boot: "Lace-up boots", chelsea: "Chelsea boots", snow: "Snow boots" };
       SHIRTS = { tee: { name: "T-shirt", color: "#ddd5cb" }, oxford: { name: "Button-down", color: "#a9c3e0" } };
       MIDS = { none: { name: "None", color: "" }, cardigan: { name: "Cardigan", color: "#48654f" }, crewneck: { name: "Crew neck sweater", color: "#2f3a56" }, fisherman: { name: "Fisherman sweater", color: "#e0d4bc" }, turtleneck: { name: "Turtleneck", color: "#3a393e" }, hoodie: { name: "Hoodie", color: "#8d8c91" } };
-      OUTERS = { none: { name: "None", color: "" }, blazer: { name: "Blazer", color: "#2a3452" }, trucker: { name: "Trucker", color: "#2f4170" }, chore: { name: "Chore coat", color: "#34559c" }, barn: { name: "Barn coat", color: "#8f6c43" }, field: { name: "Field jacket", color: "#5a5c3c" }, bomber: { name: "Nylon bomber", color: "#2c2b31" }, leather: { name: "Leather jacket", color: "#472418" }, shell: { name: "Shiny shell", color: "#a9afb9" }, fleece: { name: "Zip fleece", color: "#d9cbb0" }, puffer: { name: "Puffer", color: "#26262b" }, rain: { name: "Rain shell", color: "#d9622b" } };
+      OUTERS = { none: { name: "None", color: "" }, blazer: { name: "Blazer", color: "#2a3452" }, trucker: { name: "Trucker", color: "#2f4170" }, chore: { name: "Chore coat", color: "#34559c" }, barn: { name: "Barn coat", color: "#8f6c43" }, field: { name: "Field jacket", color: "#5a5c3c" }, bomber: { name: "Nylon bomber", color: "#2c2b31" }, leather: { name: "Leather jacket", color: "#472418" }, shearling: { name: "Shearling bomber", color: "#472418" }, shell: { name: "Shiny shell", color: "#a9afb9" }, fleece: { name: "Zip fleece", color: "#d9cbb0" }, puffer: { name: "Puffer", color: "#26262b" }, rain: { name: "Rain shell", color: "#d9622b" } };
       paints = (list) => list.split(", ").map((c) => {
         const at = c.lastIndexOf(" ");
         return { name: c.slice(0, at), color: c.slice(at + 1) };
@@ -208,6 +208,7 @@ main{display:block;height:auto}
         field: { fits: true, colors: paints("Army olive #5a5c3c, Khaki #a08e68, Navy #2d364c, Black #29292b") },
         bomber: { fits: true, colors: paints("Black #2c2b31, Sage #59614a, Navy #2a3350, Burgundy #552430") },
         leather: { fits: true, colors: paints("Dark brown #472418, Black #211d1e, Tan #8d5630, Oxblood #521a1e") },
+        shearling: { fits: true, colors: paints("Dark brown #472418, Black #211d1e, Tan #8d5630") },
         hoodie: { fits: true, colors: paints("Grey #8d8c91, Black #28272b, Cream #ddd3c0, Forest #34503f, Washed purple #6d5a80, Orange #cf5f28") },
         shell: { fits: true, colors: paints("Silver #a9afb9, Black #1f2025, Cobalt #2446c4, Acid green #a9c92f, Orange #e2602a, Pink #dc7fa6") },
         fleece: { fits: true, materialsTitle: "Pattern", materials: { mountains: "Mountains", zigzag: "Zigzag", nineties: "Nineties", plain: "Plain" }, colors: paints("Oatmeal #d9cbb0, Navy #27365c, Forest #2f5746, Purple #57407f, Brick #b04a30, Black #2a292e") },
@@ -265,7 +266,7 @@ main{display:block;height:auto}
         tee: { tee: "T-shirt", tank: "Tank top" },
         shirt: { oxford: "Button-down" },
         mid: { cardigan: "Cardigan", crewneck: "Crew neck", fisherman: "Fisherman", turtleneck: "Turtleneck", hoodie: "Hoodie" },
-        outer: { blazer: "Blazer", trucker: "Trucker", chore: "Chore coat", barn: "Barn coat", field: "Field jacket", bomber: "Bomber", leather: "Leather jacket", shell: "Shiny shell", fleece: "Zip fleece", puffer: "Puffer", rain: "Rain shell" },
+        outer: { blazer: "Blazer", trucker: "Trucker", chore: "Chore coat", barn: "Barn coat", field: "Field jacket", bomber: "Bomber", leather: "Leather jacket", shearling: "Shearling bomber", shell: "Shiny shell", fleece: "Zip fleece", puffer: "Puffer", rain: "Rain shell" },
         bag: { crossbody: "Crossbody", sling: "Sling", messenger: "Messenger", tote: "Tote", backpack: "Backpack", briefcase: "Briefcase" },
         glasses: { round: "Round", shades: "Wayfarer", club: "Clubmaster", aviator: "Aviator", wrap: "Y2K wrap" },
         chain: { links: "Chain", pearls: "Pearls" },
@@ -352,7 +353,7 @@ main{display:block;height:auto}
       init_body();
       init_items();
       colorOf = (id) => S.looks[id]?.color ?? ITEMS[id].colors[0].color;
-      FASTENS = { blazer: "Buttoned", trucker: "Buttoned", chore: "Buttoned", barn: "Buttoned", field: "Snapped", bomber: "Zipped", leather: "Zipped", shell: "Zipped", fleece: "Zipped", puffer: "Zipped", rain: "Zipped", quilted: "Buttoned", suit: "Buttoned", fishing: "Zipped", cardigan: "Buttoned" };
+      FASTENS = { blazer: "Buttoned", trucker: "Buttoned", chore: "Buttoned", barn: "Buttoned", field: "Snapped", bomber: "Zipped", leather: "Zipped", shearling: "Zipped", shell: "Zipped", fleece: "Zipped", puffer: "Zipped", rain: "Zipped", quilted: "Buttoned", suit: "Buttoned", fishing: "Zipped", cardigan: "Buttoned" };
       isShut = (id) => id in FASTENS && (id === "cardigan" ? !S.knitOpen : id in STYLES.vest ? S.vestShut : S.jacketShut);
       PRINTS = { none: "Plain", stripe: "Striped", ringer: "Ringer", pocket: "Pocket", sun: "Sunset", words: "Punk band", daisy: "Daisy", varsity: "Varsity", mushroom: "Mushrooms", wave: "Big wave" };
       chosenCollar = () => S.looks.oxford?.collar ?? (materialOf("oxford") === "hawaiian" ? "camp" : "down");
@@ -708,7 +709,7 @@ main{display:block;height:auto}
         if (chance(cold ? 0.85 : 0.2)) {
           const layer = pick(cold ? ["jacket", "jacket", "jacket", "coat", "both", "vest"] : ["jacket", "vest"]);
           const tailored = fabric !== "cargo" && fabric !== "gym" ? ["blazer", "blazer"] : [];
-          if (layer === "jacket") o.outer = pick([...tailored, ...cold ? ["trucker", "chore", "barn", "field", "bomber", "leather", "shell", "fleece", "fleece", "puffer", "rain"] : ["trucker", "chore", "bomber", "shell", "rain"]]);
+          if (layer === "jacket") o.outer = pick([...tailored, ...cold ? ["trucker", "chore", "barn", "field", "bomber", "leather", "shearling", "shell", "fleece", "fleece", "puffer", "rain"] : ["trucker", "chore", "bomber", "shell", "rain"]]);
           if (layer === "both") o.outer = pick([...tailored, "trucker", "bomber", "leather"]);
           if (o.outer === "trucker" && chance(0.35)) set("trucker", { material: "suede", color: tone("trucker", pick(["Tan", "Chocolate"])) });
           if (o.outer === "fleece") set("fleece", { material: pick(["mountains", "zigzag", "nineties"]) });
@@ -923,7 +924,7 @@ main{display:block;height:auto}
         if (pin) pin.textContent = S.pinned ? "Unpin" : "Pin to compare";
         const f = fit(S.cut, S.shoe);
         const vestClosed = isShut(S.vest);
-        const JACKET_ENDS = { trucker: TRUCKER_HEM_Y, bomber: BOMBER_HEM_Y, leather: BOMBER_HEM_Y, shell: BOMBER_HEM_Y, fleece: BOMBER_HEM_Y, puffer: BOMBER_HEM_Y, rain: RAIN_HEM_Y }, jacketEnd = isShut(S.outer) ? JACKET_ENDS[S.outer] ?? CHORE_HEM_Y : f.waistY;
+        const JACKET_ENDS = { trucker: TRUCKER_HEM_Y, bomber: BOMBER_HEM_Y, leather: BOMBER_HEM_Y, shearling: BOMBER_HEM_Y, shell: BOMBER_HEM_Y, fleece: BOMBER_HEM_Y, puffer: BOMBER_HEM_Y, rain: RAIN_HEM_Y }, jacketEnd = isShut(S.outer) ? JACKET_ENDS[S.outer] ?? CHORE_HEM_Y : f.waistY;
         const seen = shirtsSeen(), endOf = (id2) => ({ tucked: f.waistY, cropped: CROP_HEM_Y, regular: REGULAR_HEM_Y, long: LONG_HEM_Y })[topOf(id2)];
         const shirtEnd = Math.min(seen.oxford && !seen.open ? endOf("oxford") : f.waistY, seen.tee ? endOf(S.tee) : f.waistY);
         const knitEnd = S.mid === "cardigan" ? S.knitOpen ? f.waistY : CARDIGAN_HEM_Y : inPullover() ? FISHERMAN_HEM_Y : seen.turtle ? turtleneckEnd(endOf("turtleneck")) : f.waistY;
@@ -3149,7 +3150,7 @@ main{display:block;height:auto}
   });
 
   // src/scene/art/fronts.ts
-  var V_BOTTOM, BUTTON_ANGLE, LAPEL_LOW_Y, BLAZER_HEM_Y, cutaway, blazerShut, blazerOpen, NECK_SIDE, NECK_JOIN_Y, NECK_HALF, straightEdge, knitFront, knitGap, RALPH_BUTTON, undoneTo, undoneWide, FIRST_BUTTON_Y, SHIRT_COLLAR_GAP, shirtGap, choreGap, bomberGap, buttonedGap, zippedGap, PANEL_PULL, buttonedEdge, zippedEdge, pulledIn, VEST_V_BOTTOM, FISHING_POCKETS, INNER_V_BOTTOM, INNER_OPEN, fishingGap, QUILTED_TOP, quiltedGap, vestGap, coatGap, COPPER, TRUCKER_BAND_Y, TRUCKER_YOKE_Y, TRUCKER_CUFF_Y, TRUCKER_FLAPS, TRUCKER_SEAMS, RIB_HEIGHT, BOMBER_END_Y, SHIRT_BUTTON_GAP;
+  var V_BOTTOM, BUTTON_ANGLE, LAPEL_LOW_Y, BLAZER_HEM_Y, cutaway, blazerShut, blazerOpen, NECK_SIDE, NECK_JOIN_Y, NECK_HALF, straightEdge, knitFront, knitGap, RALPH_BUTTON, undoneTo, undoneWide, FIRST_BUTTON_Y, SHIRT_COLLAR_GAP, shirtGap, choreGap, bomberGap, buttonedGap, zippedGap, PANEL_PULL, buttonedEdge, zippedEdge, pulledIn, VEST_V_BOTTOM, FISHING_POCKETS, INNER_V_BOTTOM, INNER_OPEN, fishingGap, QUILTED_TOP, quiltedGap, vestGap, coatGap, COPPER, TRUCKER_BAND_Y, TRUCKER_YOKE_Y, TRUCKER_CUFF_Y, TRUCKER_FLAPS, TRUCKER_SEAMS, WOOL_HEM_Y, WOOL_CUFF_Y, RIB_HEIGHT, BOMBER_END_Y, SHIRT_BUTTON_GAP;
   var init_fronts = __esm({
     "src/scene/art/fronts.ts"() {
       init_math();
@@ -3215,6 +3216,8 @@ main{display:block;height:auto}
           [[BACK + s * 0.8, 52.6], [BACK + s * 0.4, TRUCKER_BAND_Y]]
         ])
       ];
+      WOOL_HEM_Y = BOMBER_HEM_Y + 0.5;
+      WOOL_CUFF_Y = 38.2;
       RIB_HEIGHT = 2.2;
       BOMBER_END_Y = BOMBER_HEM_Y - 1.7;
       SHIRT_BUTTON_GAP = 3.3;
@@ -3222,7 +3225,7 @@ main{display:block;height:auto}
   });
 
   // src/scene/art/patterns.ts
-  var REF, CHORE_POCKETS, FLAP_POCKETS, shetland, FIELD_WAIST_Y, patch, cable, aran, QUILT, padding, quilt, wales, suiting, melton, splash, inchesOf, scatter, blob, teardrop, beads, EDGE, EDGE_BEADS, BORDER, LAYERS, HEART, paisley, hawaiian, SHORT_SLEEVE_Y, CUFFED_SLEEVE_Y, ROLL_HIGH, TEE_CUFF_Y, SHIRT_COLLAR_INCHES, shirting, suede, suedeWear, truckerThread, hide, scuffs, pilling, fluff, armRib, ribAndZip, SHELL_SHUT, SHELL_ZIPS, sweatCloth, drape, lettering, letteringReady, insideTank, cutTank, dyeTee, WHOLE_TEE, printOn, BAFFLE, baffleY, plump, quiltRows, frontZip, slitPocket, FLEECE_COLORS, fleeceColors, pileTiles, pileFleece, nylonOn;
+  var REF, CHORE_POCKETS, FLAP_POCKETS, shetland, FIELD_WAIST_Y, patch, cable, aran, QUILT, padding, quilt, wales, suiting, melton, splash, inchesOf, scatter, blob, teardrop, beads, EDGE, EDGE_BEADS, BORDER, LAYERS, HEART, paisley, hawaiian, SHORT_SLEEVE_Y, CUFFED_SLEEVE_Y, ROLL_HIGH, TEE_CUFF_Y, SHIRT_COLLAR_INCHES, shirting, suede, suedeWear, truckerThread, hide, scuffs, pilling, fluff, armRib, ribAndZip, SHELL_SHUT, SHELL_ZIPS, sweatCloth, drape, lettering, letteringReady, insideTank, cutTank, dyeTee, WHOLE_TEE, printOn, BAFFLE, baffleY, plump, quiltRows, frontZip, slitPocket, FLEECE_COLORS, fleeceColors, pileTiles, WOOL, wool, pileFleece, nylonOn;
   var init_patterns = __esm({
     "src/scene/art/patterns.ts"() {
       init_math();
@@ -3893,6 +3896,25 @@ main{display:block;height:auto}
         }
         return tiles;
       })();
+      WOOL = "#e6d8ba";
+      wool = (art, where, squash = 1) => {
+        const curls = (g, tile) => {
+          const p = g.createPattern(tile, "repeat");
+          p.setTransform(new DOMMatrix().scale(1, squash));
+          return p;
+        };
+        area(art, art.c, where, WOOL);
+        area(art, art.c, where, curls(art.c, pileTiles[0]));
+        area(
+          art,
+          art.c,
+          where,
+          "rgba(236,224,198,.5)"
+          /* softens the curls */
+        );
+        area(art, art.k, where, "#808080");
+        area(art, art.k, where, curls(art.k, pileTiles[1]));
+      };
       pileFleece = (art, pattern) => {
         const { size, c, k } = art, onArm = size.w === ARM_SHEET.w, INCHES_ROUND = onArm ? 13 : 40, INCH = TURN / INCHES_ROUND, [one, two, three, pale] = fleeceColors(art), RAGGED = 0.035;
         fillWeave(art, "jersey", REF.fleece);
@@ -3983,7 +4005,7 @@ main{display:block;height:auto}
   });
 
   // src/scene/art/garments.ts
-  var ART;
+  var BINDING_WIDE, binding, shearlingTrim, shearlingCuff, ART;
   var init_garments = __esm({
     "src/scene/art/garments.ts"() {
       init_body();
@@ -3992,6 +4014,33 @@ main{display:block;height:auto}
       init_sheet();
       init_fronts();
       init_patterns();
+      BINDING_WIDE = 30;
+      binding = (art, path) => {
+        line(art, art.c, path, "rgba(0,0,0,.35)", BINDING_WIDE + 5);
+        line(art, art.c, path, art.tint("#2c160e"), BINDING_WIDE);
+        line(art, art.k, path, "#b4b4b4", BINDING_WIDE);
+        for (const off of [-0.04, 0.04]) seam(art, path.map(([a, y]) => [a + off * (path[0][0] === path[1][0] ? 1 : 0), y + off * 6 * (path[0][0] === path[1][0] ? 0 : 1)]), "#6b4a31", 1, 0.2);
+      };
+      shearlingTrim = (art) => {
+        const flat2 = [[Math.PI + 0.2, 54.4], [TURN - 0.2, 54.4]];
+        binding(art, flat2);
+        for (const a of SEAM_SIDES) binding(art, [[a, 37], [a, 53]]);
+        binding(art, [[BACK, 37], [BACK, 54.4]]);
+        for (const s of [1, -1]) {
+          const at = [FRONT + s * 0.9, 41.4, FRONT + s * 1.05, 45.8];
+          binding(art, [[at[0], at[1]], [at[2], at[3]]]);
+          slitPocket(art, ...at, "#1c0e09");
+        }
+        ribAndZip(art, "#2e1b14");
+        wool(art, box(0, TURN, 34, WOOL_HEM_Y));
+        line(art, art.c, ring(WOOL_HEM_Y), "rgba(0,0,0,.35)", 5);
+      };
+      shearlingCuff = (art) => {
+        binding(art, [[Math.PI, 36], [Math.PI, 55]]);
+        binding(art, ring(54, 0.5));
+        wool(art, box(0, TURN, 33, WOOL_CUFF_Y));
+        line(art, art.c, ring(WOOL_CUFF_Y), "rgba(0,0,0,.35)", 5);
+      };
       ART = {
         fleece: {
           body: [(art) => {
@@ -4775,6 +4824,42 @@ main{display:block;height:auto}
             pilling(art, box(0, TURN, 33.5, 38), 400);
           }
         ] },
+        shearling: { body: [
+          (art) => {
+            hide(art);
+            shearlingTrim(art);
+          },
+          (art) => {
+            clouds(art, ["#7d4526", "#8c5230", "#3a1c11"], 110, 4, 0.26);
+            rub(art, BACK, 53, 1.6, 4, "#8f532f", 0.6);
+            rub(art, FRONT, 55, 2, 3, "#8f532f", 0.5);
+            crinkle(art, FRONT, 46, 4.5, 13, 80, 0.5, "#bd8252", 0.5);
+            crinkle(art, BACK, 46, 2.8, 13, 70, 0.4, "#bd8252", 0.45);
+            shearlingTrim(art);
+          },
+          (art) => {
+            clouds(art, ["#b3764a", "#5a2f1c", "#c48b5c"], 90, 3, 0.26);
+            scuffs(art, 260, "#d3a273");
+            shearlingTrim(art);
+            for (const s of [1, -1]) edgeWear(art, alongEdge(art.shut ? zippedEdge : bomberGap, s, 0.09, 40, 58), "#e0b98c", 0.8);
+          }
+        ], arm: [
+          (art) => {
+            hide(art);
+            shearlingCuff(art);
+          },
+          (art) => {
+            clouds(art, ["#7d4526", "#8c5230", "#3a1c11"], 60, 3.5, 0.28);
+            rub(art, BACK, 45, 1.3, 4, "#a8683a", 0.7);
+            crinkle(art, FRONT, 45.2, 3.4, 7, 60, 0.5, "#c58b5a", 0.55);
+            shearlingCuff(art);
+          },
+          (art) => {
+            rub(art, BACK, 45, 0.9, 2.6, "#d3a273", 0.8);
+            scuffs(art, 90, "#d9a878");
+            shearlingCuff(art);
+          }
+        ] },
         quilted: { body: [
           (art) => {
             fillWeave(art, "nylon", REF.quilted);
@@ -4922,7 +5007,7 @@ main{display:block;height:auto}
   });
 
   // src/scene/tops/shapes.ts
-  var WRAPPED_OVER, SCARF_NUDGE, SCARF_NUDGE_OVER, SCARF_ROOM, COLLAR_BASE_Y, SHIRT_TOP_Y, BODY_ROWS, BODY_COLS, ARM_ROWS, ARM_COLS, ridge, armpitFan, bodyFolds, armFolds, buttonTrim, SLUNG, slungBag, CROSSES_AT, strapPlane, pressedBy, pressedByStrap, bodyPiece, SLEEVE_RADIUS, slack, setSlack, shoulderSlope, setShoulderSlope, PUFF, PUFF_Y, armPiece;
+  var WRAPPED_OVER, SCARF_NUDGE, SCARF_NUDGE_OVER, SCARF_ROOM, COLLAR_BASE_Y, SHIRT_TOP_Y, BODY_ROWS, BODY_COLS, ARM_ROWS, ARM_COLS, ridge, armpitFan, bodyFolds, armFolds, buttonTrim, SLUNG, slungBag, CROSSES_AT, strapPlane, pressedBy, pressedByStrap, bodyPiece, SLEEVE_RADIUS, RIM_ROWS, rimAt, slack, setSlack, shoulderSlope, setShoulderSlope, PUFF, PUFF_Y, armPiece;
   var init_shapes2 = __esm({
     "src/scene/tops/shapes.ts"() {
       init_math();
@@ -5025,10 +5110,10 @@ main{display:block;height:auto}
         const { size, hem, gap } = p, topY = p.top ?? SHIRT_TOP_Y, sheet2 = p.sheet ?? BODY_SHEET, depth = p.depth ?? slack;
         const FACING = 0.5, FACED_GIVE = 0.12, facing2 = (away2, y) => p.faced && gap ? lerp(FACED_GIVE, 1, smooth(0, FACING, away2 - gap(y))) : 1;
         const shape = (amount) => tube(rows, cols, (i, turn2) => {
-          const u = turn2 / TURN, y0 = lerp(hem(FRONT + turn2), topY, i / rows), g = gap ? gap(y0) : 0, a = gap ? FRONT + g + u * (TURN - 2 * g) : turn2, y = lerp(hem(a), topY, i / rows), { rx, rz } = size(y);
+          const u = turn2 / TURN, rim2 = rimAt(i, p.rim ?? 0), from = p.rim ? RIM_ROWS : 0, high = (low) => rim2 ? low + rim2.up : lerp(low + (p.rim ?? 0) / 2, topY, (i - from) / (rows - from)), y0 = high(hem(FRONT + turn2)), g = gap ? gap(y0) : 0, a = gap ? FRONT + g + u * (TURN - 2 * g) : turn2, y = high(hem(a)), { rx, rz } = size(y);
           const first = turn2 < Math.PI, away2 = first ? a - FRONT : FRONT + TURN - a;
           const edge = p.shut && !first ? -0.07 * (1 - smooth(0.03, 0.09, away2)) : p.swing ? p.swing * Math.exp(-(((away2 - g) / 0.4) ** 2)) * (1 - smooth(40, 54, y)) : 0;
-          const d = ((amount && p.folds(a, y) * depth * facing2(away2, y)) + edge) * (1 - PRESS * pressed(Math.cos(a) * rx, y, Math.sin(a) * rz)), shift = p.drawnGap ? (p.drawnGap(y0) - g) * (1 - smooth(g, g + 0.95, away2)) : 0, painted = p.drawnGap ? first ? FRONT + away2 + shift : FRONT + TURN - away2 - shift : p.shut ? first ? FRONT + pulledIn(away2) : FRONT + TURN - pulledIn(away2) : a;
+          const d = ((amount && p.folds(a, y) * depth * facing2(away2, y)) + edge) * (1 - PRESS * pressed(Math.cos(a) * rx, y, Math.sin(a) * rz)) - (rim2 ? rim2.inside * Math.sqrt(1 - (1 - clamp((away2 - g) * rx / p.rim)) ** 2) : 0), shift = p.drawnGap ? (p.drawnGap(y0) - g) * (1 - smooth(g, g + 0.95, away2)) : 0, painted = p.drawnGap ? first ? FRONT + away2 + shift : FRONT + TURN - away2 - shift : p.shut ? first ? FRONT + pulledIn(away2) : FRONT + TURN - pulledIn(away2) : a;
           const across = Math.sin(a), out = p.square ? Math.sign(across) * Math.abs(across) ** p.square(y) : across;
           return { x: Math.cos(a) * (rx + d), y, z: out * (rz + d), w: p.weights?.(Math.cos(a) * rx, y) ?? torsoWeights(y), u: gap ? (p.wholeSheet ? FRONT + turn2 : painted) / TURN : void 0, v: (y - sheet2.low) / (sheet2.high - sheet2.low) };
         }, false, !gap);
@@ -5043,6 +5128,13 @@ main{display:block;height:auto}
         } }, spots?.length ? buttonTrim(spots, p.buttonSize ?? 0.2, cols, p.lift ?? 0.03) : void 0);
       };
       SLEEVE_RADIUS = [[35, 1.5], [42, 1.95], [47.5, 2.2], [51, 2.15], [SHOULDER_Y, 2.05]];
+      RIM_ROWS = 7;
+      rimAt = (i, thick) => {
+        const DEEP = 1.1;
+        if (!thick || i >= RIM_ROWS) return null;
+        const t = (i - 1) / (RIM_ROWS - 1) * Math.PI;
+        return i ? { inside: thick / 2 * (1 + Math.cos(t)), up: thick / 2 * (1 - Math.sin(t)) } : { inside: thick, up: DEEP };
+      };
       slack = 1;
       setSlack = (to) => {
         slack = to;
@@ -5056,8 +5148,8 @@ main{display:block;height:auto}
       armPiece = (p, n) => {
         const CAP_START = Math.round(ARM_ROWS * 0.8), drop = p.drop ?? 0, dome = 1.75 + (p.extra - drop) * 0.4, SLOPE = shoulderSlope, puff = PUFF * Math.min(0.45, drop), folds = armFolds(p.folds, p.end, p.cuff), depth = p.depth ?? slack;
         const shape = (amount) => tube(ARM_ROWS, ARM_COLS, (i, a) => {
-          const rise = Math.max(0, i - CAP_START) / (ARM_ROWS - CAP_START) * (Math.PI / 2), y = i <= CAP_START ? lerp(p.end, SHOULDER_Y, i / CAP_START) : SHOULDER_Y + dome * Math.sin(rise);
-          const r = Math.max(0.02, (along(SLEEVE_RADIUS, y) + p.extra - drop * smooth(46, 53, y) + puff * Math.exp(-(((y - PUFF_Y) / 2.6) ** 2)) * (0.6 + 0.4 * Math.cos(a)) + (p.shape?.(y) ?? 0)) * Math.cos(rise)) + (amount && folds(a, y, n) * depth * Math.cos(rise));
+          const rise = Math.max(0, i - CAP_START) / (ARM_ROWS - CAP_START) * (Math.PI / 2), rim2 = rimAt(i, p.rim ?? 0), first = p.rim ? RIM_ROWS : 0, y = rim2 ? p.end + rim2.up : i <= CAP_START ? lerp(p.end + (p.rim ?? 0) / 2, SHOULDER_Y, (i - first) / (CAP_START - first)) : SHOULDER_Y + dome * Math.sin(rise);
+          const r = Math.max(0.02, (along(SLEEVE_RADIUS, y) + p.extra - drop * smooth(46, 53, y) + puff * Math.exp(-(((y - PUFF_Y) / 2.6) ** 2)) * (0.6 + 0.4 * Math.cos(a)) + (p.shape?.(y) ?? 0)) * Math.cos(rise)) + (amount && folds(a, y, n) * depth * Math.cos(rise)) - (rim2?.inside ?? 0);
           return { x: SHOULDER_X + Math.cos(a) * r, y: y - SLOPE * Math.sin(2 * rise) * Math.max(0, Math.cos(a)), z: Math.sin(a) * r, w: armWeights(y, n), v: (y - ARM_SHEET.low) / (ARM_SHEET.high - ARM_SHEET.low) };
         }, n === 1);
         const spots = p.buttons?.map(([a, y]) => ({ row: (y - p.end) / (SHOULDER_Y - p.end) * CAP_START, col: a / TURN * ARM_COLS }));
@@ -5070,7 +5162,7 @@ main{display:block;height:auto}
   });
 
   // src/scene/tops/tops.ts
-  var RELIEF_SOFT, RELIEF_KNIT, buttonFace, liningSheet, makeTop, truckerLining, fleeceLining, choreLining, dusterLining, fieldLining, fieldButtons, vestLining, suitLining, fishingLining, suitButtons, vestSnaps, coatLining, blazerLining, blazerButtons, choreButtons, coatButtons, scarfSheet, tieSheet, tie, layTie, fringeMat, fringe, tops;
+  var RELIEF_SOFT, RELIEF_KNIT, buttonFace, liningSheet, shearlingLining, makeTop, truckerLining, fleeceLining, choreLining, dusterLining, fieldLining, fieldButtons, vestLining, suitLining, fishingLining, suitButtons, vestSnaps, coatLining, blazerLining, blazerButtons, choreButtons, coatButtons, scarfSheet, tieSheet, tie, layTie, fringeMat, fringe, tops;
   var init_tops = __esm({
     "src/scene/tops/tops.ts"() {
       init_math();
@@ -5131,6 +5223,8 @@ main{display:block;height:auto}
         m.side = THREE.BackSide;
         return m;
       };
+      shearlingLining = liningSheet(WOOL, "");
+      shearlingLining.roughness = 1;
       makeTop = (id, relief, rough, wornRough, trim, lining, sheet2 = BODY_SHEET) => {
         const body = paintedSheet(sheet2, ART[id].body, relief, rough, wornRough, !!lining, REF[id]), arm = paintedSheet(ARM_SHEET, ART[id].arm, relief, rough, wornRough, false, REF[id]);
         return { body, arm, key: "", cloth: makeGarment([{ cloth: body.mat, trim, lining }, { cloth: arm.mat, trim: id === "oxford" ? trim : void 0 }, { cloth: arm.mat, trim: id === "oxford" ? trim : void 0 }]) };
@@ -5246,6 +5340,7 @@ main{display:block;height:auto}
         field: makeTop("field", RELIEF_SOFT, 0.9, 0.95, fieldButtons, fieldLining),
         bomber: makeTop("bomber", 0.08, 0.4, 0.55, void 0, liningSheet("#e0662a", "rgba(120,40,10,.55)")),
         leather: makeTop("leather", RELIEF_SOFT, 0.5, 0.36, void 0, liningSheet("#6d3b22", "")),
+        shearling: makeTop("shearling", 0.1, 0.55, 0.42, void 0, shearlingLining),
         suit: makeTop("suit", RELIEF_SOFT, 0.92, 0.96, suitButtons, suitLining),
         fishing: makeTop("fishing", RELIEF_SOFT, 0.92, 0.96, void 0, fishingLining),
         quilted: makeTop("quilted", 0.22, 0.5, 0.6, vestSnaps, vestLining),
@@ -5262,8 +5357,209 @@ main{display:block;height:auto}
     }
   });
 
+  // src/scene/shoes/leather.ts
+  var speck, noise, CAP_Z, UPPER_LOW, UPPER_HIGH, DEEP_CREASES, FINE_CREASES, bootCreases, creaseAt, leatherAt, leatherSheet, upperRing, shoePoint, BOOTS, perBoot, loaferPoint, loaferLeather, bootUppers, upperLeather, SHAFT_LOW, SHAFT_HIGH, shaftLeather, shoeTube, shafts, SHAFT_TOP;
+  var init_leather = __esm({
+    "src/scene/shoes/leather.ts"() {
+      init_math();
+      init_body();
+      init_shapes();
+      init_outline();
+      init_brushes();
+      init_sheet();
+      init_patterns();
+      speck = (x, y, z) => {
+        const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453;
+        return s - Math.floor(s);
+      };
+      noise = (x, y, z) => {
+        const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), ease = (t) => t * t * (3 - 2 * t), u = ease(x - i), v = ease(y - j), w = ease(z - k);
+        const e00 = lerp(speck(i, j, k), speck(i + 1, j, k), u), e10 = lerp(speck(i, j + 1, k), speck(i + 1, j + 1, k), u), e01 = lerp(speck(i, j, k + 1), speck(i + 1, j, k + 1), u), e11 = lerp(speck(i, j + 1, k + 1), speck(i + 1, j + 1, k + 1), u);
+        return lerp(lerp(e00, e10, v), lerp(e01, e11, v), w);
+      };
+      CAP_Z = 6.75;
+      UPPER_LOW = 1.05;
+      UPPER_HIGH = 4.7;
+      DEEP_CREASES = [
+        [{ z: 5.75, from: -2.7, to: 1.9, slope: 0.1, bow: 0.1, width: 0.1, depth: 1, phase: 0.4 }, { z: 5.2, from: -1.1, to: 3.1, slope: -0.13, bow: 0.13, width: 0.075, depth: 0.8, phase: 2.1 }, { z: 6.3, from: 0.3, to: 2.6, slope: -0.2, bow: 0.05, width: 0.055, depth: 0.55, phase: 4 }],
+        [{ z: 5.95, from: -1.6, to: 2.9, slope: -0.09, bow: 0.12, width: 0.09, depth: 0.9, phase: 1.3 }, { z: 5.35, from: -3, to: 0.8, slope: 0.17, bow: 0.09, width: 0.1, depth: 1, phase: 3.2 }]
+      ];
+      FINE_CREASES = 20;
+      bootCreases = DEEP_CREASES.map((deep, foot) => {
+        const rnd = dice(31 + foot * 17), all = [...deep];
+        for (let i = 0; i < FINE_CREASES; i++) {
+          const near = deep[Math.floor(rnd() * deep.length)], middle = lerp(near.from, near.to, rnd()), half = 0.2 + rnd() * rnd() * 1.1, slope = near.slope + (rnd() - 0.5) * 0.9;
+          all.push({ z: near.z + (rnd() - 0.5) * 1.1 - slope * middle, from: middle - half, to: middle + half, slope, bow: near.bow, width: 0.02 + rnd() * 0.03, depth: 0.2 + rnd() * 0.45, phase: rnd() * 6 });
+        }
+        return all;
+      });
+      creaseAt = (x, y, z, foot) => {
+        let valley = 0, crest = 0;
+        const FLAT_TOP_Y = 2.6, s = x + Math.sign(x) * Math.max(0, FLAT_TOP_Y - y) * 0.8;
+        for (const c of bootCreases[foot]) {
+          if (s < c.from || s > c.to) continue;
+          const d = z - (c.z + c.slope * s - c.bow * s * s + 0.09 * Math.sin(s * 2.3 + c.phase) + 0.04 * Math.sin(s * 6.1 + c.phase * 3)), REACH = 6;
+          if (Math.abs(d) > c.width * REACH) continue;
+          const t = (s - c.from) / (c.to - c.from), taper = smooth(0, 0.3, t) * (1 - smooth(0.65, 1, t)), uneven = 0.7 + 0.3 * Math.sin(s * 3.1 + c.phase * 2), w = c.width * (0.6 + 0.6 * taper * uneven), depth = c.depth * taper * uneven;
+          valley = Math.max(valley, depth * Math.exp(-((d / w) ** 2)));
+          crest = Math.max(crest, depth * Math.exp(-(((d - w * 2.4) / (w * 1.7)) ** 2)), 0.5 * depth * Math.exp(-(((d + w * 2) / (w * 1.3)) ** 2)));
+        }
+        return { valley, crest };
+      };
+      leatherAt = (x, y, z, shaft, stage, foot, kind) => {
+        const mix2 = (a, b, t) => {
+          t = clamp(t);
+          return t ? [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t] : a;
+        };
+        const grain = noise(x * 22, y * 22, z * 22), cloud = noise(x * 0.9 + 5, y * 0.9, z * 0.9) * 0.6 + noise(x * 2.6, y * 2.6 + 9, z * 2.6) * 0.4;
+        let color = mix2([92, 40, 22], [112, 52, 29], cloud), relief = 0.5 + (grain - 0.5) * 0.12;
+        const stitches = (d, pathAt) => {
+          if (Math.abs(d) < 0.05) {
+            color = mix2(color, [25, 9, 5], 0.8);
+            relief -= 0.3;
+          }
+          for (const row of [0.13, 0.25]) if (Math.abs(d - row) < 0.028 && pathAt * 7 % 1 < 0.62) {
+            color = [205, 168, 118];
+            relief += 0.12;
+          }
+        };
+        const STRAP = [4.95, 5.95], onStrap = kind === "loafer" && z > STRAP[0] && z < STRAP[1];
+        if (kind === "loafer") {
+          const apron = Math.hypot(x / 1.45, Math.max(0, z - 5.7) / 1.65) - 1, SEAM_HALF = 0.06;
+          if (!onStrap && z > 3.2 && Math.abs(apron) < SEAM_HALF * 2) {
+            const ridge2 = Math.abs(apron) < SEAM_HALF, pucker = Math.sin((z + Math.abs(x)) * 24);
+            color = mix2(color, ridge2 ? [128, 66, 38] : [28, 10, 6], ridge2 ? 0.35 + 0.25 * pucker : 0.6);
+            relief += ridge2 ? 0.22 + 0.1 * pucker : -0.25;
+          }
+          if (onStrap) relief += 0.2;
+          const strapEdge = Math.min(Math.abs(z - STRAP[0]), Math.abs(z - STRAP[1]));
+          if (strapEdge < 0.05) {
+            color = mix2(color, [20, 7, 4], 0.85);
+            relief -= 0.35;
+          } else if (onStrap && Math.abs(strapEdge - 0.13) < 0.022 && (Math.abs(x) + y) * 7 % 1 < 0.62) color = mix2(color, [168, 112, 74], 0.7);
+          const slot = Math.abs(z - 5.45), slotHalf = 0.09 + 0.1 * (1 - smooth(0, 0.45, Math.abs(x)));
+          if (Math.abs(x) < 0.62 && slot < slotHalf) return [19, 17, 18, 0.1];
+          stitches(z + 0.6 - (2.9 - y) * 0.3, y);
+        } else if (kind === "chelsea") {
+          const PANEL_LOW = 4.25, across = Math.abs(z - 0.1), half = 0.5 + 0.13 * (y - 2.6), up = y - PANEL_LOW - half, edge = up > 0 ? across - half : Math.hypot(across, up) - half;
+          if (shaft && Math.abs(x) > 0.9) {
+            if (edge < 0) {
+              const rib = Math.sin(z * 26);
+              return [36 + rib * 9, 35 + rib * 9, 36 + rib * 9, 0.35 + rib * 0.2];
+            }
+            stitches(edge, up > 0 ? y : Math.atan2(up, across) * half);
+          }
+        } else if (kind === "snow") {
+          if (!shaft) stitches(z + 0.4 - (4.7 - y) * 0.35, y);
+        } else if (!shaft) {
+          stitches(CAP_Z - z + 0.12 * x * x * 0.3, Math.abs(x) + y);
+          stitches(z + 0.4 - (4.7 - y) * 0.35, y);
+          if (z > 0) stitches(Math.abs(x) - 1.15 - (4.7 - y) * 0.12 + (z > 5 ? 9 : 0), z);
+        } else stitches(Math.abs(x) - 1.05 + (z < 0 ? 9 : 0), y);
+        if (!stage) return [...color, relief];
+        const mottle = 0.5 * noise(x * 2.3 + 3, y * 2.3, z * 2.3) + 0.3 * noise(x * 6, y * 6 + 7, z * 6) + 0.2 * noise(x * 15, y * 15, z * 15 + 2);
+        let valley = 0, crest = 0, fine = 0;
+        if (shaft) {
+          const wave = y * 2.4 + 3.2 * noise(x * 0.7 + foot * 9, y * 0.9, z * 0.7) + 0.25 * z, fold = Math.abs(Math.sin(wave)), bent = (1 - smooth(6.2, 8, y)) * smooth(0.25, 0.7, noise(x * 0.9, y * 1.4 + foot * 5, z * 0.9));
+          valley = Math.pow(1 - fold, 4) * bent;
+          crest = smooth(0.5, 0.95, fold) * bent * 0.6;
+        } else if (z > 2 && y > 1.2) {
+          const zc = kind === "loafer" ? z - 0.95 : z, bent = onStrap ? 0 : (1 - smooth(CAP_Z - 0.3, CAP_Z - 0.05, zc)) * smooth(1.2, 1.7, y), c = creaseAt(x, y, zc, foot);
+          valley = c.valley * bent;
+          crest = c.crest * bent;
+          const flex = smooth(4.2, 5.2, z) * bent, crackle = Math.abs(noise(x * 2.2 + foot * 7, y * 2.2, z * 6.5) - 0.5);
+          fine = (1 - smooth(0, 0.035, crackle)) * flex * smooth(0.4, 0.7, noise(x * 1.1, y + foot * 4, z * 1.1)) * 0.5;
+        }
+        color = mix2(color, [142, 78, 41], 0.3 + 0.45 * mottle);
+        color = mix2(color, [172, 105, 60], crest * 0.5);
+        color = mix2(color, [30, 11, 6], valley * 0.95 + fine * 0.35);
+        relief += crest * 0.25 - valley * 0.6 - fine * 0.15;
+        const toe = shaft ? 0 : smooth(6.7, 8.2, z), heel = shaft ? 0 : 1 - smooth(-2.4, -0.9, z), base = shaft ? 0 : 1 - smooth(1.1, 1.9, y);
+        color = mix2(color, [52, 23, 13], base * 0.65);
+        color = mix2(color, [176, 112, 66], (toe * (1 - base * 0.6) + heel * 0.6) * 0.5 * smooth(0.25, 0.7, mottle));
+        if (stage > 1) {
+          const bare = (toe * 0.95 + heel * 0.7 + crest * 0.35) * smooth(0.3, 0.8, mottle), scratch2 = smooth(0.8, 0.9, noise(x * 1.2 + z * 0.8, y * 13 + z * 2, z * 0.9 - x)) * (0.35 + toe);
+          color = mix2(color, [92, 47, 25], 0.28);
+          color = mix2(color, [200, 146, 97], bare * 0.7);
+          color = mix2(color, [205, 156, 108], scratch2 * 0.6);
+          color = mix2(color, [48, 22, 13], smooth(0.55, 0.85, noise(x * 0.8 + 20, y * 0.8, z * 0.8)) * 0.4 * (1 - toe));
+          relief -= scratch2 * 0.25;
+        }
+        return [...color, clamp(relief)];
+      };
+      leatherSheet = (h, at, shaft, foot, kind) => {
+        const size = { w: 640, h, low: 0, high: 1 };
+        const stages = [0, 1, 2].map((stage) => {
+          let color = null, bump = null, j = 0;
+          const rows = (until) => {
+            color ??= new ImageData(size.w, h);
+            bump ??= new ImageData(size.w, h);
+            for (; j < h && performance.now() < until; j++) for (let i = 0, p = j * size.w * 4, row = at(1 - j / h); i < size.w; i++, p += 4) {
+              const [x, y, z] = row(i / size.w * TURN), [r, g, b, k] = leatherAt(x, y, z, shaft, stage, foot, kind);
+              color.data[p] = r;
+              color.data[p + 1] = g;
+              color.data[p + 2] = b;
+              bump.data[p] = bump.data[p + 1] = bump.data[p + 2] = k * 255;
+              color.data[p + 3] = bump.data[p + 3] = 255;
+            }
+            return j === h;
+          };
+          return { rows, paint: (art) => {
+            rows(Infinity);
+            art.c.putImageData(color, 0, 0);
+            art.k.putImageData(bump, 0, 0);
+            color = bump = null;
+            j = 0;
+          } };
+        });
+        const painted = paintedSheet(size, stages.map((q) => q.paint), 0.1, 0.46, 0.34, false, REF.boot, true);
+        painted.inParts((stage, until) => stages[stage]?.rows(until) ?? true);
+        return painted;
+      };
+      upperRing = (v) => {
+        const y = lerp(UPPER_LOW, UPPER_HIGH, v);
+        return [y, ...[1, 2, 3].map((k) => along(UPPER_RINGS.map((r) => [r[0], r[k]]), y))];
+      };
+      shoePoint = ([y, cz, rx, rz], a) => {
+        const sn = Math.sin(a), heel = 1 - 0.16 * smooth(0, 1, -sn);
+        return { x: Math.sign(Math.cos(a)) * Math.pow(Math.abs(Math.cos(a)), 0.8) * rx * heel, y, z: cz + sn * rz };
+      };
+      BOOTS = ["boot", "chelsea", "snow"];
+      perBoot = (make2) => Object.fromEntries(BOOTS.map((k) => [k, make2(k)]));
+      loaferPoint = (v, a) => {
+        const front = Math.sin(a), edge = 2.45 + 1.1 * smooth(0.45, 0.92, front) + 0.6 * smooth(0.4, 1, -front), y = lerp(UPPER_LOW, edge, v), DROP = 0.33;
+        const p = shoePoint(upperRing((y - UPPER_LOW) / (UPPER_HIGH - UPPER_LOW)), a);
+        return { ...p, y: p.y - DROP * (1 - smooth(UPPER_LOW, 2.6, y)) };
+      };
+      loaferLeather = [0, 1].map((foot) => leatherSheet(256, (v) => (a) => {
+        const p = loaferPoint(v, a);
+        return [p.x, p.y, p.z];
+      }, false, foot, "loafer"));
+      bootUppers = perBoot((kind) => [0, 1].map((foot) => leatherSheet(256, (v) => {
+        const at = upperRing(v);
+        return (a) => {
+          const p = shoePoint(at, a);
+          return [p.x, p.y, p.z];
+        };
+      }, false, foot, kind)));
+      upperLeather = { ...bootUppers, loafer: loaferLeather };
+      SHAFT_LOW = 3.8;
+      SHAFT_HIGH = 8.6;
+      shaftLeather = perBoot((kind) => leatherSheet(128, (v) => {
+        const y = lerp(SHAFT_LOW, SHAFT_HIGH, v), r = along(BOOT_SHAFT, y);
+        return (a) => [Math.cos(a) * r, y, Math.sin(a) * r];
+      }, true, 0, kind));
+      shoeTube = (rings) => tube(rings.length - 1, 56, (i, a) => {
+        const p = shoePoint(rings[i], a);
+        return { ...p, y: p.y - ANKLE_Y };
+      });
+      shafts = [0, 1].map(() => skin(new THREE.BufferGeometry(), shaftLeather.boot.mat));
+      SHAFT_TOP = { boot: 8.6, chelsea: 7.4, snow: 6.4 };
+    }
+  });
+
   // src/scene/tops/collars.ts
-  var collarSheet, COLLAR_ROWS, DEPTH_ROOM, roomAt, restOn, onto, COLLAR_STEPS, FOOT_OUT, sewnOn, endAngle, collarPoint, collar, collarSheets, shirtCollar, outerCollar, coatCollar, knitNeck, TAILORED, OVER_LAYER, LAPEL_OFF, LAPEL_ROLL, SEAM_SHARE, makeLapels, jacketLapels, coatLapels, campLapels, CAMP, CAMP_STAND_OVER, OVER_LAPELS, necked, foldLine, hung, tailor, collarButtons;
+  var collarSheet, COLLAR_ROWS, DEPTH_ROOM, roomAt, restOn, onto, COLLAR_STEPS, FOOT_OUT, sewnOn, endAngle, collarPoint, collar, woolCollar, collarSheets, shirtCollar, outerCollar, coatCollar, knitNeck, TAILORED, OVER_LAYER, LAPEL_OFF, LAPEL_ROLL, SEAM_SHARE, makeLapels, jacketLapels, coatLapels, campLapels, CAMP, CAMP_STAND_OVER, OVER_LAPELS, necked, foldLine, hung, tailor, collarButtons;
   var init_collars = __esm({
     "src/scene/tops/collars.ts"() {
       init_version();
@@ -5272,6 +5568,7 @@ main{display:block;height:auto}
       init_stage();
       init_shapes();
       init_body2();
+      init_leather();
       init_brushes();
       init_color();
       init_sheet();
@@ -5279,7 +5576,7 @@ main{display:block;height:auto}
       init_patterns();
       init_shapes2();
       collarSheet = (id, kind, base, thread, rough, worn) => {
-        const tailored = id === "blazer" || id === "overcoat" || id === "duster", size = tailored ? { w: 2048, h: 256, low: 0, high: 1 } : { w: 1024, h: 128, low: 0, high: 1 };
+        const tailored = id === "blazer" || id === "overcoat" || id === "duster", size = tailored || id === "shearling" ? { w: 2048, h: 256, low: 0, high: 1 } : { w: 1024, h: 128, low: 0, high: 1 };
         return paintedSheet(size, [(art) => {
           if (id === "oxford") {
             shirting(art);
@@ -5288,6 +5585,7 @@ main{display:block;height:auto}
               line(art, art.c, [[0, 0.93], [TURN, 0.93]], art.tint(thread), 1.8, [6, 3]);
             }
           } else if (id === "trucker" && art.material === "suede") suede(art, base);
+          else if (id === "shearling") wool(art, box(0, TURN, 0, 1), 0.4);
           else if (id === "overcoat") melton(art);
           else if (id === "blazer") suiting(art);
           else if (id === "fleece") {
@@ -5393,6 +5691,77 @@ main{display:block;height:auto}
         return { ...at, w: [["spine", 1]] };
       };
       collar = (plan) => tube(COLLAR_ROWS, 72, (row, turn2) => collarPoint(plan, 7 * (1 - row / COLLAR_ROWS), turn2 / TURN), false, false);
+      woolCollar = (size, gap, extra, underHood) => {
+        const THICK2 = underHood ? 0.32 : 0.5, STAND = underHood ? 0.4 : 1.05, BACK_LONG = 2.7, POINT_LONG = 3.9, SLANT = 2, CLEAR = 0.1, ENDS_ROUND = 0.5, HALF_ROUND = 9, LEAST_APART = 0.3;
+        const STEP = 0.08, STEPS = 110, rings = Array.from({ length: STEPS + 1 }, (_, n) => size(COLLAR_BASE_Y - n * STEP)), far = (n, a) => 1 / Math.hypot(Math.cos(a) / rings[n].rx, Math.sin(a) / rings[n].rz);
+        const down = (a, inches) => {
+          let left = inches, r = far(0, a);
+          for (let n = 1; n <= STEPS; n++) {
+            const next = far(n, a), long = Math.hypot(next - r, STEP);
+            if (long >= left) {
+              const t = left / long;
+              return { r: lerp(r, next, t), y: COLLAR_BASE_Y - (n - 1 + t) * STEP };
+            }
+            left -= long;
+            r = next;
+          }
+          return { r, y: COLLAR_BASE_Y - STEPS * STEP };
+        };
+        const ends = (f) => {
+          let g = 0.2;
+          for (let n = 0; n < 4; n++) {
+            const { r, y } = down(FRONT + g, f * POINT_LONG), at = Math.min(y, SHIRT_TOP_Y);
+            g = Math.asin(Math.min(0.9, (Math.max(LEAST_APART, Math.sin(gap(at)) * size(at).rx) + SLANT * f) / r));
+          }
+          return g;
+        };
+        const LEAF = 24, endsAt = Array.from({ length: LEAF + 1 }, (_, n) => ends(n / LEAF)), endAt = (f) => {
+          const n = Math.min(LEAF - 1, Math.floor(f * LEAF));
+          return lerp(endsAt[n], endsAt[n + 1], f * LEAF - n);
+        };
+        const under = (f, u) => {
+          const g = endAt(f), a = FRONT + g + u * (TURN - 2 * g), front = Math.abs(2 * u - 1), on = down(a, f * lerp(BACK_LONG, POINT_LONG, smooth(0.5, 1, front))), foot = far(0, a), neck = Math.max(foot, 2.45 + roomAt(extra, a));
+          return { a, r: on.r + CLEAR * f + (neck - foot) * (1 - f) ** 2, y: on.y + CLEAR + STAND * (1 - 0.3 * smooth(0.4, 1, front)) * (1 - f) ** 1.8 };
+        };
+        const [FOOT, ROLL, EDGE2, BENEATH] = [4, 6, 6, 3], ROWS = FOOT + ROLL + LEAF + EDGE2 + BENEATH, COLS = 96, CROWD = 0.75;
+        const section = (part, u) => {
+          const inFoot = part < FOOT, over = part - FOOT - ROLL, past = over - LEAF;
+          const f = clamp(over / LEAF), h = 0.02, at = under(f, u), before = under(Math.max(0, f - h), u), after = under(Math.min(1, f + h), u), long = Math.hypot(after.r - before.r, after.y - before.y) || 1, tr = (after.r - before.r) / long, ty = (after.y - before.y) / long;
+          const near = Math.min(1, (1 - Math.abs(2 * u - 1)) * HALF_ROUND / ENDS_ROUND), c = Math.cos(at.a), z = Math.sin(at.a), lump = 0.82 + 0.36 * noise(c * at.r * 1.5, at.y * 1.5, z * at.r * 1.5), thick = Math.max(0.03, THICK2 * lump * Math.sqrt(1 - (1 - near) ** 2));
+          let off = 0, on = 0, r = at.r, y = at.y;
+          if (inFoot) {
+            const t = part / FOOT;
+            r = lerp(far(0, at.a) - 0.05, at.r, t);
+            y = lerp(COLLAR_BASE_Y - 0.3, at.y, t);
+          } else if (over < 0) {
+            const t = (part - FOOT) / ROLL * Math.PI;
+            off = thick / 2 * (1 - Math.cos(t));
+            on = -(thick / 2) * Math.sin(t);
+          } else if (past <= 0) off = thick;
+          else if (past <= EDGE2) {
+            const t = past / EDGE2 * Math.PI;
+            off = thick / 2 * (1 + Math.cos(t));
+            on = thick / 2 * Math.sin(t);
+          } else {
+            const back = under(1 - 0.12 * (past - EDGE2), u);
+            return back;
+          }
+          r += -ty * off + tr * on;
+          y += tr * off + ty * on;
+          return { a: at.a, r, y };
+        };
+        const outline = (angle) => {
+          const away2 = ((angle - FRONT) % TURN + TURN) % TURN;
+          return Array.from({ length: ROWS + 1 }, (_, part) => {
+            const g = endAt(clamp((part - FOOT - ROLL) / LEAF));
+            return section(part, clamp((away2 - g) / (TURN - 2 * g)));
+          });
+        };
+        return { outline, gap: endsAt[0], shape: tube(ROWS, COLS, (row, turn2) => {
+          const { a, r, y } = section(ROWS - row, turn2 / TURN - CROWD * Math.sin(turn2) / TURN);
+          return { x: Math.cos(a) * r, y, z: Math.sin(a) * r, w: [["spine", 1]] };
+        }, false, false) };
+      };
       collarSheets = {
         oxford: collarSheet("oxford", "oxford", "#8fb0d8", "rgba(235,243,252,.9)", 0.88),
         chore: collarSheet("chore", "twill", OUTERS.chore.color, "#5d82c4", 0.9, "#c3d2e8"),
@@ -5401,6 +5770,7 @@ main{display:block;height:auto}
         field: collarSheet("field", "twill", OUTERS.field.color, "#767852", 0.9, "#9a9b78"),
         bomber: collarSheet("bomber", "rib", "#1d1c21", "", 1),
         leather: collarSheet("leather", "leather", OUTERS.leather.color, "#6b4a31", 0.48, "#b3764a"),
+        shearling: collarSheet("shearling", "jersey", WOOL, "", 1),
         crewneck: collarSheet("crewneck", "rib", "#2b354f", "", 1),
         fisherman: collarSheet("fisherman", "rib", "#d3c6ac", "", 1),
         turtleneck: collarSheet("turtleneck", "rib", "#36353a", "", 0.95),
@@ -5755,6 +6125,7 @@ main{display:block;height:auto}
           if (found) return found;
           const fromFront = GAP + turn2 / TURN * (TURN - 2 * GAP);
           found = collars.flatMap((plan) => {
+            if (plan.outline) return plan.outline(FRONT + fromFront);
             const u = clamp((fromFront - plan.gap) / (TURN - 2 * plan.gap));
             return Array.from({ length: SAMPLES + 1 }, (_, i) => {
               const q = collarPoint(plan, 7 * i / SAMPLES, u);
@@ -6502,207 +6873,6 @@ main{display:block;height:auto}
     }
   });
 
-  // src/scene/shoes/leather.ts
-  var speck, noise, CAP_Z, UPPER_LOW, UPPER_HIGH, DEEP_CREASES, FINE_CREASES, bootCreases, creaseAt, leatherAt, leatherSheet, upperRing, shoePoint, BOOTS, perBoot, loaferPoint, loaferLeather, bootUppers, upperLeather, SHAFT_LOW, SHAFT_HIGH, shaftLeather, shoeTube, shafts, SHAFT_TOP;
-  var init_leather = __esm({
-    "src/scene/shoes/leather.ts"() {
-      init_math();
-      init_body();
-      init_shapes();
-      init_outline();
-      init_brushes();
-      init_sheet();
-      init_patterns();
-      speck = (x, y, z) => {
-        const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453;
-        return s - Math.floor(s);
-      };
-      noise = (x, y, z) => {
-        const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), ease = (t) => t * t * (3 - 2 * t), u = ease(x - i), v = ease(y - j), w = ease(z - k);
-        const e00 = lerp(speck(i, j, k), speck(i + 1, j, k), u), e10 = lerp(speck(i, j + 1, k), speck(i + 1, j + 1, k), u), e01 = lerp(speck(i, j, k + 1), speck(i + 1, j, k + 1), u), e11 = lerp(speck(i, j + 1, k + 1), speck(i + 1, j + 1, k + 1), u);
-        return lerp(lerp(e00, e10, v), lerp(e01, e11, v), w);
-      };
-      CAP_Z = 6.75;
-      UPPER_LOW = 1.05;
-      UPPER_HIGH = 4.7;
-      DEEP_CREASES = [
-        [{ z: 5.75, from: -2.7, to: 1.9, slope: 0.1, bow: 0.1, width: 0.1, depth: 1, phase: 0.4 }, { z: 5.2, from: -1.1, to: 3.1, slope: -0.13, bow: 0.13, width: 0.075, depth: 0.8, phase: 2.1 }, { z: 6.3, from: 0.3, to: 2.6, slope: -0.2, bow: 0.05, width: 0.055, depth: 0.55, phase: 4 }],
-        [{ z: 5.95, from: -1.6, to: 2.9, slope: -0.09, bow: 0.12, width: 0.09, depth: 0.9, phase: 1.3 }, { z: 5.35, from: -3, to: 0.8, slope: 0.17, bow: 0.09, width: 0.1, depth: 1, phase: 3.2 }]
-      ];
-      FINE_CREASES = 20;
-      bootCreases = DEEP_CREASES.map((deep, foot) => {
-        const rnd = dice(31 + foot * 17), all = [...deep];
-        for (let i = 0; i < FINE_CREASES; i++) {
-          const near = deep[Math.floor(rnd() * deep.length)], middle = lerp(near.from, near.to, rnd()), half = 0.2 + rnd() * rnd() * 1.1, slope = near.slope + (rnd() - 0.5) * 0.9;
-          all.push({ z: near.z + (rnd() - 0.5) * 1.1 - slope * middle, from: middle - half, to: middle + half, slope, bow: near.bow, width: 0.02 + rnd() * 0.03, depth: 0.2 + rnd() * 0.45, phase: rnd() * 6 });
-        }
-        return all;
-      });
-      creaseAt = (x, y, z, foot) => {
-        let valley = 0, crest = 0;
-        const FLAT_TOP_Y = 2.6, s = x + Math.sign(x) * Math.max(0, FLAT_TOP_Y - y) * 0.8;
-        for (const c of bootCreases[foot]) {
-          if (s < c.from || s > c.to) continue;
-          const d = z - (c.z + c.slope * s - c.bow * s * s + 0.09 * Math.sin(s * 2.3 + c.phase) + 0.04 * Math.sin(s * 6.1 + c.phase * 3)), REACH = 6;
-          if (Math.abs(d) > c.width * REACH) continue;
-          const t = (s - c.from) / (c.to - c.from), taper = smooth(0, 0.3, t) * (1 - smooth(0.65, 1, t)), uneven = 0.7 + 0.3 * Math.sin(s * 3.1 + c.phase * 2), w = c.width * (0.6 + 0.6 * taper * uneven), depth = c.depth * taper * uneven;
-          valley = Math.max(valley, depth * Math.exp(-((d / w) ** 2)));
-          crest = Math.max(crest, depth * Math.exp(-(((d - w * 2.4) / (w * 1.7)) ** 2)), 0.5 * depth * Math.exp(-(((d + w * 2) / (w * 1.3)) ** 2)));
-        }
-        return { valley, crest };
-      };
-      leatherAt = (x, y, z, shaft, stage, foot, kind) => {
-        const mix2 = (a, b, t) => {
-          t = clamp(t);
-          return t ? [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t] : a;
-        };
-        const grain = noise(x * 22, y * 22, z * 22), cloud = noise(x * 0.9 + 5, y * 0.9, z * 0.9) * 0.6 + noise(x * 2.6, y * 2.6 + 9, z * 2.6) * 0.4;
-        let color = mix2([92, 40, 22], [112, 52, 29], cloud), relief = 0.5 + (grain - 0.5) * 0.12;
-        const stitches = (d, pathAt) => {
-          if (Math.abs(d) < 0.05) {
-            color = mix2(color, [25, 9, 5], 0.8);
-            relief -= 0.3;
-          }
-          for (const row of [0.13, 0.25]) if (Math.abs(d - row) < 0.028 && pathAt * 7 % 1 < 0.62) {
-            color = [205, 168, 118];
-            relief += 0.12;
-          }
-        };
-        const STRAP = [4.95, 5.95], onStrap = kind === "loafer" && z > STRAP[0] && z < STRAP[1];
-        if (kind === "loafer") {
-          const apron = Math.hypot(x / 1.45, Math.max(0, z - 5.7) / 1.65) - 1, SEAM_HALF = 0.06;
-          if (!onStrap && z > 3.2 && Math.abs(apron) < SEAM_HALF * 2) {
-            const ridge2 = Math.abs(apron) < SEAM_HALF, pucker = Math.sin((z + Math.abs(x)) * 24);
-            color = mix2(color, ridge2 ? [128, 66, 38] : [28, 10, 6], ridge2 ? 0.35 + 0.25 * pucker : 0.6);
-            relief += ridge2 ? 0.22 + 0.1 * pucker : -0.25;
-          }
-          if (onStrap) relief += 0.2;
-          const strapEdge = Math.min(Math.abs(z - STRAP[0]), Math.abs(z - STRAP[1]));
-          if (strapEdge < 0.05) {
-            color = mix2(color, [20, 7, 4], 0.85);
-            relief -= 0.35;
-          } else if (onStrap && Math.abs(strapEdge - 0.13) < 0.022 && (Math.abs(x) + y) * 7 % 1 < 0.62) color = mix2(color, [168, 112, 74], 0.7);
-          const slot = Math.abs(z - 5.45), slotHalf = 0.09 + 0.1 * (1 - smooth(0, 0.45, Math.abs(x)));
-          if (Math.abs(x) < 0.62 && slot < slotHalf) return [19, 17, 18, 0.1];
-          stitches(z + 0.6 - (2.9 - y) * 0.3, y);
-        } else if (kind === "chelsea") {
-          const PANEL_LOW = 4.25, across = Math.abs(z - 0.1), half = 0.5 + 0.13 * (y - 2.6), up = y - PANEL_LOW - half, edge = up > 0 ? across - half : Math.hypot(across, up) - half;
-          if (shaft && Math.abs(x) > 0.9) {
-            if (edge < 0) {
-              const rib = Math.sin(z * 26);
-              return [36 + rib * 9, 35 + rib * 9, 36 + rib * 9, 0.35 + rib * 0.2];
-            }
-            stitches(edge, up > 0 ? y : Math.atan2(up, across) * half);
-          }
-        } else if (kind === "snow") {
-          if (!shaft) stitches(z + 0.4 - (4.7 - y) * 0.35, y);
-        } else if (!shaft) {
-          stitches(CAP_Z - z + 0.12 * x * x * 0.3, Math.abs(x) + y);
-          stitches(z + 0.4 - (4.7 - y) * 0.35, y);
-          if (z > 0) stitches(Math.abs(x) - 1.15 - (4.7 - y) * 0.12 + (z > 5 ? 9 : 0), z);
-        } else stitches(Math.abs(x) - 1.05 + (z < 0 ? 9 : 0), y);
-        if (!stage) return [...color, relief];
-        const mottle = 0.5 * noise(x * 2.3 + 3, y * 2.3, z * 2.3) + 0.3 * noise(x * 6, y * 6 + 7, z * 6) + 0.2 * noise(x * 15, y * 15, z * 15 + 2);
-        let valley = 0, crest = 0, fine = 0;
-        if (shaft) {
-          const wave = y * 2.4 + 3.2 * noise(x * 0.7 + foot * 9, y * 0.9, z * 0.7) + 0.25 * z, fold = Math.abs(Math.sin(wave)), bent = (1 - smooth(6.2, 8, y)) * smooth(0.25, 0.7, noise(x * 0.9, y * 1.4 + foot * 5, z * 0.9));
-          valley = Math.pow(1 - fold, 4) * bent;
-          crest = smooth(0.5, 0.95, fold) * bent * 0.6;
-        } else if (z > 2 && y > 1.2) {
-          const zc = kind === "loafer" ? z - 0.95 : z, bent = onStrap ? 0 : (1 - smooth(CAP_Z - 0.3, CAP_Z - 0.05, zc)) * smooth(1.2, 1.7, y), c = creaseAt(x, y, zc, foot);
-          valley = c.valley * bent;
-          crest = c.crest * bent;
-          const flex = smooth(4.2, 5.2, z) * bent, crackle = Math.abs(noise(x * 2.2 + foot * 7, y * 2.2, z * 6.5) - 0.5);
-          fine = (1 - smooth(0, 0.035, crackle)) * flex * smooth(0.4, 0.7, noise(x * 1.1, y + foot * 4, z * 1.1)) * 0.5;
-        }
-        color = mix2(color, [142, 78, 41], 0.3 + 0.45 * mottle);
-        color = mix2(color, [172, 105, 60], crest * 0.5);
-        color = mix2(color, [30, 11, 6], valley * 0.95 + fine * 0.35);
-        relief += crest * 0.25 - valley * 0.6 - fine * 0.15;
-        const toe = shaft ? 0 : smooth(6.7, 8.2, z), heel = shaft ? 0 : 1 - smooth(-2.4, -0.9, z), base = shaft ? 0 : 1 - smooth(1.1, 1.9, y);
-        color = mix2(color, [52, 23, 13], base * 0.65);
-        color = mix2(color, [176, 112, 66], (toe * (1 - base * 0.6) + heel * 0.6) * 0.5 * smooth(0.25, 0.7, mottle));
-        if (stage > 1) {
-          const bare = (toe * 0.95 + heel * 0.7 + crest * 0.35) * smooth(0.3, 0.8, mottle), scratch2 = smooth(0.8, 0.9, noise(x * 1.2 + z * 0.8, y * 13 + z * 2, z * 0.9 - x)) * (0.35 + toe);
-          color = mix2(color, [92, 47, 25], 0.28);
-          color = mix2(color, [200, 146, 97], bare * 0.7);
-          color = mix2(color, [205, 156, 108], scratch2 * 0.6);
-          color = mix2(color, [48, 22, 13], smooth(0.55, 0.85, noise(x * 0.8 + 20, y * 0.8, z * 0.8)) * 0.4 * (1 - toe));
-          relief -= scratch2 * 0.25;
-        }
-        return [...color, clamp(relief)];
-      };
-      leatherSheet = (h, at, shaft, foot, kind) => {
-        const size = { w: 640, h, low: 0, high: 1 };
-        const stages = [0, 1, 2].map((stage) => {
-          let color = null, bump = null, j = 0;
-          const rows = (until) => {
-            color ??= new ImageData(size.w, h);
-            bump ??= new ImageData(size.w, h);
-            for (; j < h && performance.now() < until; j++) for (let i = 0, p = j * size.w * 4, row = at(1 - j / h); i < size.w; i++, p += 4) {
-              const [x, y, z] = row(i / size.w * TURN), [r, g, b, k] = leatherAt(x, y, z, shaft, stage, foot, kind);
-              color.data[p] = r;
-              color.data[p + 1] = g;
-              color.data[p + 2] = b;
-              bump.data[p] = bump.data[p + 1] = bump.data[p + 2] = k * 255;
-              color.data[p + 3] = bump.data[p + 3] = 255;
-            }
-            return j === h;
-          };
-          return { rows, paint: (art) => {
-            rows(Infinity);
-            art.c.putImageData(color, 0, 0);
-            art.k.putImageData(bump, 0, 0);
-            color = bump = null;
-            j = 0;
-          } };
-        });
-        const painted = paintedSheet(size, stages.map((q) => q.paint), 0.1, 0.46, 0.34, false, REF.boot, true);
-        painted.inParts((stage, until) => stages[stage]?.rows(until) ?? true);
-        return painted;
-      };
-      upperRing = (v) => {
-        const y = lerp(UPPER_LOW, UPPER_HIGH, v);
-        return [y, ...[1, 2, 3].map((k) => along(UPPER_RINGS.map((r) => [r[0], r[k]]), y))];
-      };
-      shoePoint = ([y, cz, rx, rz], a) => {
-        const sn = Math.sin(a), heel = 1 - 0.16 * smooth(0, 1, -sn);
-        return { x: Math.sign(Math.cos(a)) * Math.pow(Math.abs(Math.cos(a)), 0.8) * rx * heel, y, z: cz + sn * rz };
-      };
-      BOOTS = ["boot", "chelsea", "snow"];
-      perBoot = (make2) => Object.fromEntries(BOOTS.map((k) => [k, make2(k)]));
-      loaferPoint = (v, a) => {
-        const front = Math.sin(a), edge = 2.45 + 1.1 * smooth(0.45, 0.92, front) + 0.6 * smooth(0.4, 1, -front), y = lerp(UPPER_LOW, edge, v), DROP = 0.33;
-        const p = shoePoint(upperRing((y - UPPER_LOW) / (UPPER_HIGH - UPPER_LOW)), a);
-        return { ...p, y: p.y - DROP * (1 - smooth(UPPER_LOW, 2.6, y)) };
-      };
-      loaferLeather = [0, 1].map((foot) => leatherSheet(256, (v) => (a) => {
-        const p = loaferPoint(v, a);
-        return [p.x, p.y, p.z];
-      }, false, foot, "loafer"));
-      bootUppers = perBoot((kind) => [0, 1].map((foot) => leatherSheet(256, (v) => {
-        const at = upperRing(v);
-        return (a) => {
-          const p = shoePoint(at, a);
-          return [p.x, p.y, p.z];
-        };
-      }, false, foot, kind)));
-      upperLeather = { ...bootUppers, loafer: loaferLeather };
-      SHAFT_LOW = 3.8;
-      SHAFT_HIGH = 8.6;
-      shaftLeather = perBoot((kind) => leatherSheet(128, (v) => {
-        const y = lerp(SHAFT_LOW, SHAFT_HIGH, v), r = along(BOOT_SHAFT, y);
-        return (a) => [Math.cos(a) * r, y, Math.sin(a) * r];
-      }, true, 0, kind));
-      shoeTube = (rings) => tube(rings.length - 1, 56, (i, a) => {
-        const p = shoePoint(rings[i], a);
-        return { ...p, y: p.y - ANKLE_Y };
-      });
-      shafts = [0, 1].map(() => skin(new THREE.BufferGeometry(), shaftLeather.boot.mat));
-      SHAFT_TOP = { boot: 8.6, chelsea: 7.4, snow: 6.4 };
-    }
-  });
-
   // src/scene/shoes/shoes.ts
   var CUFF, fleece, cuffs, canvasMat, rubber, darkSole, welt, bootLace, lace, buildShoe, BOOT_LIFT, treadMat, tread, hasLugs, lugSole, SLAB, BOOT_LACES, SHELL_TOP, SHELL_ROWS, shellRubber, heelBlock, darkWelt, runnerMesh, runnerSuede, runnerLining, runnerPop, makeShoe, shoes;
   var init_shoes = __esm({
@@ -7178,7 +7348,7 @@ main{display:block;height:auto}
       chestOut = 5;
       backOut = 5;
       sleeveThick = 2;
-      POCKETS = { hoodie: [0.52, 44, 0.9], blazer: [1, 40.4, 0], chore: [1, 40, 0], barn: [0.92, 45, 0.45], field: [1, 40.6, 0], rain: [1.05, 42, 0.2], bomber: [0.92, 43.4, 0.45], leather: [0.92, 45.4, 0], shell: [0.94, 43.4, 0.45], fleece: [0.94, 43.4, 0.45], puffer: [0.94, 43.4, 0.45], overcoat: [1.18, 38, 0], duster: [1.22, 40, 0] };
+      POCKETS = { hoodie: [0.52, 44, 0.9], blazer: [1, 40.4, 0], chore: [1, 40, 0], barn: [0.92, 45, 0.45], field: [1, 40.6, 0], rain: [1.05, 42, 0.2], bomber: [0.92, 43.4, 0.45], leather: [0.92, 45.4, 0], shearling: [0.94, 43.8, 0.45], shell: [0.94, 43.4, 0.45], fleece: [0.94, 43.4, 0.45], puffer: [0.94, 43.4, 0.45], overcoat: [1.18, 38, 0], duster: [1.22, 40, 0] };
       findPockets = (f, outside, hem) => {
         const top = [S.coat, S.outer, S.vest, S.mid].find((id) => id !== "none") ?? "none", LOW_HEM = 35, HIP_POCKET = 1.12;
         const waist = f.waistY - 2.6, own = [HIP_POCKET, hem > LOW_HEM ? Math.min(waist, hem - 0.3) : waist, 0], [round, y, turnIn] = POCKETS[top] ?? own, leg = f.section(y);
@@ -7703,15 +7873,19 @@ main{display:block;height:auto}
         outerCollar.visible = jacket !== "none";
         for (const { mesh } of [...jacketLapels, ...coatLapels]) mesh.visible = false;
         if (jacket !== "none") {
-          const rainOn = jacket === "rain", puffy = jacket === "puffer", straight = jacket === "chore" || jacket === "barn" || jacket === "field" || jacket === "blazer" || rainOn, tailoredOn = jacket === "blazer", funnel = jacket === "shell" || jacket === "fleece" || rainOn || puffy, leatherOn = jacket === "leather", denimOn = jacket === "trucker", end = rainOn ? RAIN_HEM_Y : tailoredOn ? BLAZER_HEM_Y : straight ? CHORE_HEM_Y : denimOn ? TRUCKER_HEM_Y : BOMBER_END_Y, base2 = layerOver(outside, outsideHem, puffy ? 0.85 : straight || denimOn ? 0.55 : 0.7, tailoredOn ? 0.6 : straight ? 1 : denimOn ? 0.5 : 0.9, jacket), arm = sleeveRoom + sleeveAir(puffy ? 0.75 : straight || denimOn ? 0.5 : 0.6, coatOn) + armFit(jacket);
+          const rainOn = jacket === "rain", puffy = jacket === "puffer", straight = jacket === "chore" || jacket === "barn" || jacket === "field" || jacket === "blazer" || rainOn, tailoredOn = jacket === "blazer", funnel = jacket === "shell" || jacket === "fleece" || rainOn || puffy, woolly = jacket === "shearling", leatherOn = jacket === "leather" || woolly, denimOn = jacket === "trucker", end = rainOn ? RAIN_HEM_Y : tailoredOn ? BLAZER_HEM_Y : straight ? CHORE_HEM_Y : denimOn ? TRUCKER_HEM_Y : BOMBER_END_Y, base2 = layerOver(outside, outsideHem, puffy || woolly ? 0.85 : straight || denimOn ? 0.55 : 0.7, tailoredOn ? 0.6 : straight ? 1 : denimOn ? 0.5 : 0.9, jacket), arm = sleeveRoom + sleeveAir(puffy || woolly ? 0.75 : straight || denimOn ? 0.5 : 0.6, coatOn) + armFit(jacket);
           drop += roomyArm(jacket);
           const dropNow = drop;
+          const RIM = 0.55, WOOL_THICK = 0.36, woolEnd = (y, top) => {
+            const ROUND2 = 0.9;
+            return WOOL_THICK * Math.sqrt(1 - clamp((y - top + ROUND2) / ROUND2) ** 2);
+          };
           const inside = outside, innerHem = outsideHem, CINCH_ROOM = 0.55;
           const puff = (denimOn ? 0.12 : puffy ? 0 : leatherOn ? 0.35 : 0.7) * puffOf(jacket), shape2 = overBoxy(jacket) ? base2 : jacket === "field" || tailoredOn ? (y) => {
             const b = base2(y), pull = tailoredOn ? 0.5 * Math.exp(-(((y - LAPEL_LOW_Y) / 3.4) ** 2)) : 0.45 * Math.exp(-(((y - FIELD_WAIST_Y) / 1.6) ** 2)), u = y >= innerHem || tailoredOn ? inside(Math.max(y, innerHem)) : null;
             return { rx: Math.max(b.rx - pull, u ? Math.min(b.rx, u.rx + CINCH_ROOM) : 0), rz: Math.max(b.rz - pull, u ? Math.min(b.rz, u.rz + CINCH_ROOM) : 0) };
           } : straight ? base2 : (y) => {
-            const b = base2(y), d = puff * Math.exp(-(((y - BOMBER_HEM_Y - 2.4) / 2.2) ** 2)) - 0.15 * (1 - smooth(BOMBER_HEM_Y, BOMBER_HEM_Y + 1, y));
+            const b = base2(y), d = puff * Math.exp(-(((y - BOMBER_HEM_Y - 2.4) / 2.2) ** 2)) + (woolly ? woolEnd(y, WOOL_HEM_Y) : -0.15 * (1 - smooth(BOMBER_HEM_Y, BOMBER_HEM_Y + 1, y)));
             return { rx: b.rx + d, rz: b.rz + d };
           };
           const neck = Math.max(2.4 + neckRoom - (S.shirt === "none" && S.mid === "none" && !scarfOn ? 0.4 : 0), inside(59).rx + 0.2), neckDepth = Math.max(2.4 + roomAt(neckRoom, FRONT), inside(59).rz + 0.2), EVEN = [-3, -2, -1, 0, 1, 2, 3], evened = (y) => {
@@ -7742,9 +7916,9 @@ main{display:block;height:auto}
             if (denimOn) for (let y = TRUCKER_HEM_Y + 0.8; y < 56; y += 2.9) buttons.push([buttonAt(y), y]);
             const stiff = rainOn ? 0.12 : puffy ? 0.3 : straight || denimOn ? 0.2 : leatherOn ? 0.24 : 0.07, depth = coatOn ? UNDER : void 0, room = coatOn ? under : tailoredOn ? { reach: 0.4, inward: 0.25, outward: 0.35 } : puffy ? { reach: 0.32, inward: 0.15, outward: 0.35 } : { reach: straight || denimOn ? 0.6 : leatherOn ? 0.55 : 0.8, inward: 0.3, outward: 0.9 };
             const folds = bodyFolds(tailoredOn ? { fan: 0.12, drape: 0.1, crumple: 0.05, gather: 0, gatherY: 0 } : straight ? { fan: 0.22, drape: 0.2, crumple: 0.12, gather: 0, gatherY: 0 } : denimOn ? { fan: 0.2, drape: 0.06, crumple: 0.12, gather: 0, gatherY: 0 } : puffy ? { fan: 0.12, drape: 0.05, crumple: 0.14, gather: 0, gatherY: 0 } : leatherOn ? { fan: 0.24, drape: 0.08, crumple: 0.2, gather: 0.05, gatherY: BOMBER_HEM_Y + 1 } : { fan: 0.26, drape: 0.1, crumple: 0.26, gather: 0.12, gatherY: BOMBER_HEM_Y + 1.2 });
-            const sleeve = straight ? { drop: dropNow, end: 36, extra: arm, cuff: 1.2, folds: { elbow: 0.32, stack: 0.18, roll: 0.08, hang: 0.16 }, room, stiff, depth } : denimOn ? { drop: dropNow, end: 35.8, extra: arm, cuff: 2.1, folds: { elbow: 0.34, stack: 0.2, roll: 0.1, hang: 0.14 }, shape: (y) => -(0.25 + roomyArm(jacket)) * (1 - smooth(TRUCKER_CUFF_Y - 0.4, TRUCKER_CUFF_Y + 0.5, y)), room, stiff, depth } : puffy ? { drop: dropNow, end: 35.8, extra: arm, cuff: 0.8, folds: { elbow: 0.2, stack: 0.05, roll: 0.05, hang: 0.08 }, shape: (y) => 0.5 * plump(y) * smooth(36, 38, y) * (1 - smooth(52, 54.5, y)) - 0.35 * (1 - smooth(36, 37.4, y)), room, stiff, depth } : { drop: dropNow, end: 35.6, extra: arm, cuff: 2.4, folds: leatherOn ? { elbow: 0.36, stack: 0.28, roll: 0.14, hang: 0.16 } : { elbow: 0.34, stack: 0.3, roll: 0.3, hang: 0.18 }, shape: (y) => -(0.4 + Math.max(0, arm - sleeveRoom - 0.6)) * (1 - smooth(37.9, 38.8, y)) + (leatherOn ? 0.1 : 0.3) * smooth(38, 40.5, y) * (1 - smooth(50, 55, y)), room, stiff, depth };
+            const sleeve = straight ? { drop: dropNow, end: 36, extra: arm, cuff: 1.2, folds: { elbow: 0.32, stack: 0.18, roll: 0.08, hang: 0.16 }, room, stiff, depth } : denimOn ? { drop: dropNow, end: 35.8, extra: arm, cuff: 2.1, folds: { elbow: 0.34, stack: 0.2, roll: 0.1, hang: 0.14 }, shape: (y) => -(0.25 + roomyArm(jacket)) * (1 - smooth(TRUCKER_CUFF_Y - 0.4, TRUCKER_CUFF_Y + 0.5, y)), room, stiff, depth } : puffy ? { drop: dropNow, end: 35.8, extra: arm, cuff: 0.8, folds: { elbow: 0.2, stack: 0.05, roll: 0.05, hang: 0.08 }, shape: (y) => 0.5 * plump(y) * smooth(36, 38, y) * (1 - smooth(52, 54.5, y)) - 0.35 * (1 - smooth(36, 37.4, y)), room, stiff, depth } : { drop: dropNow, end: 35.6, extra: arm, cuff: 2.4, folds: leatherOn ? { elbow: 0.36, stack: 0.28, roll: 0.14, hang: 0.16 } : { elbow: 0.34, stack: 0.3, roll: 0.3, hang: 0.18 }, shape: (y) => (woolly ? woolEnd(y, WOOL_CUFF_Y) : -(0.4 + Math.max(0, arm - sleeveRoom - 0.6)) * (1 - smooth(37.9, 38.8, y))) + (leatherOn ? 0.1 : 0.3) * smooth(38, 40.5, y) * (1 - smooth(50, 55, y)), room, stiff, depth, rim: woolly ? RIM : 0 };
             const ROUNDED = 2.4, CORNER_WIDE = 0.34, hem = (a) => tailoredOn ? end + ROUNDED * (1 - Math.min(1, Math.max(0, Math.abs(Math.atan2(Math.cos(a), Math.sin(a))) - gap(end)) / CORNER_WIDE)) ** 2.4 : end;
-            return [bodyPiece({ size: bodySize, hem, weights: straight ? withLegs : void 0, folds: (a, y) => folds(a, y) * (straight ? 1 : smooth(BOMBER_HEM_Y, BOMBER_HEM_Y + 0.8, y)), gap, drawnGap: shut || tailoredOn ? void 0 : drawnOpen, shut, faced: tailoredOn, swing: shut || tailoredOn ? 0 : coatOn ? 0.1 : 0.5, stiff, depth, shade: straight ? 0.5 : 0.35, room, still: straight ? void 0 : (y) => lerp(0.15, 1, smooth(BOMBER_HEM_Y, BOMBER_HEM_Y + 1.5, y)), buttons, buttonSize: 0.36, lift: 0.06 }), armPiece(sleeve, 0), armPiece(sleeve, 1)];
+            return [bodyPiece({ size: bodySize, hem, weights: straight ? withLegs : void 0, folds: (a, y) => folds(a, y) * (straight ? 1 : smooth(BOMBER_HEM_Y, BOMBER_HEM_Y + 0.8, y)), gap, drawnGap: shut || tailoredOn ? void 0 : drawnOpen, shut, faced: tailoredOn, swing: shut || tailoredOn ? 0 : coatOn ? 0.1 : 0.5, stiff, depth, shade: straight ? 0.5 : 0.35, room, still: straight ? void 0 : (y) => lerp(0.15, 1, smooth(BOMBER_HEM_Y, BOMBER_HEM_Y + 1.5, y)), buttons, buttonSize: 0.36, lift: 0.06, rim: woolly ? RIM : 0 }), armPiece(sleeve, 0), armPiece(sleeve, 1)];
           });
           const underHood = S.mid === "hoodie" && !rainOn, NECK_STAND = underHood ? puffy ? 1.5 : 1.1 : puffy ? 2.6 : funnel ? 2.3 : scarfOver ? 0.8 : 1.5, NECK_ROWS = puffy ? 20 : 8;
           const OPEN_SLOPE = 0.55, PRESSED_STAND = 0.4, UNDER_ENDS = 0.3, OVER_SHIRT = 0.3;
@@ -7758,6 +7932,10 @@ main{display:block;height:auto}
               tailor({ ...campCut, stand: CAMP_STAND_OVER }, oxfordSize, shirtFront, campNeck, false, campLapels, shirtCollar, collarSheets.oxford, [1 / SHIRT_COLLAR_INCHES[0], 1 / SHIRT_COLLAR_INCHES[1]], [...underCollar, { size, gap, padded: OVER_LAPELS }]);
               setCollarUnderStrap(RIDES_UP + OVER_LAPELS);
             }
+          } else if (woolly && !coatOn) {
+            const { outline, gap: from, shape: shape3 } = woolCollar(size, gap, neckRoom, underHood);
+            noted({ extra: neckRoom, gap: from, stand: 1, fall: 2.5, point: 1.5, spread: 0.6, on: size, outline });
+            swap(outerCollar, shape3);
           } else swap(outerCollar, jacket === "bomber" || funnel ? tube(NECK_ROWS, 60, (row, turn2) => collarPoint(upright, COLLAR_STEPS * row / NECK_ROWS, turn2 / TURN), false, false) : collar(noted({ ...PS2 && coatOn ? { extra: neckRoom, gap: straight ? 0.46 : 0.44, stand: 0.7, fall: 0.6, point: 0.2, spread: 0.3, on: size, flat: true } : straight ? { extra: neckRoom, gap: shut ? scarfOver ? UNDER_ENDS : 0.2 : 0.46, stand: scarfOver ? PRESSED_STAND : 0.85, fall: scarfOver ? 1.7 : 2.1, point: 1.7, spread: coatOn ? 0.2 : 0.85, on: size, flat: coatOn, close: true, slope: shut ? 0 : OPEN_SLOPE } : { extra: neckRoom, gap: shut ? scarfOver ? UNDER_ENDS : 0.2 : 0.44, stand: scarfOver ? PRESSED_STAND : 0.8, fall: scarfOver ? 1.6 : 1.9, point: 1.9, spread: coatOn ? 0.2 : 0.85, on: size, flat: coatOn, close: true, slope: shut ? 0 : OPEN_SLOPE }, ...shut ? {} : sewnOn(size, gap, neckRoom) })));
           outerCollar.visible = !rainOn;
           outerCollar.material = collarSheets[jacket].mat;
@@ -8418,8 +8596,8 @@ main{display:block;height:auto}
       ps2 = PS2 ? ps2Stage() : null;
       if (PS2) {
         const JACKET = 0.55, JACKET_COLLAR = 0.9, COAT = 0.7, COAT_COLLAR = 1.2, HOOD = 1.6;
-        const garments2 = { tank: 0.05, tee: 0.05, oxford: 0.1, turtleneck: 0.1, crewneck: 0.2, fisherman: 0.2, hoodie: 0.2, suit: 0.25, cardigan: 0.3, quilted: 0.35, fishing: 0.35, scarf: SCARF_NUDGE, blazer: JACKET, trucker: JACKET, chore: JACKET, barn: JACKET, field: JACKET, bomber: JACKET, leather: JACKET, shell: JACKET, fleece: JACKET, puffer: JACKET, rain: JACKET, overcoat: COAT, duster: COAT };
-        const collars = { turtleneck: 0.2, crewneck: 0.8, fisherman: 0.8, oxford: 0.6, blazer: JACKET_COLLAR, trucker: JACKET_COLLAR, chore: JACKET_COLLAR, barn: JACKET_COLLAR, field: JACKET_COLLAR, bomber: JACKET_COLLAR, leather: JACKET_COLLAR, shell: JACKET_COLLAR, fleece: JACKET_COLLAR, puffer: JACKET_COLLAR, overcoat: COAT_COLLAR, duster: COAT_COLLAR, hoodie: HOOD, rain: HOOD };
+        const garments2 = { tank: 0.05, tee: 0.05, oxford: 0.1, turtleneck: 0.1, crewneck: 0.2, fisherman: 0.2, hoodie: 0.2, suit: 0.25, cardigan: 0.3, quilted: 0.35, fishing: 0.35, scarf: SCARF_NUDGE, blazer: JACKET, trucker: JACKET, chore: JACKET, barn: JACKET, field: JACKET, bomber: JACKET, leather: JACKET, shearling: JACKET, shell: JACKET, fleece: JACKET, puffer: JACKET, rain: JACKET, overcoat: COAT, duster: COAT };
+        const collars = { turtleneck: 0.2, crewneck: 0.8, fisherman: 0.8, oxford: 0.6, blazer: JACKET_COLLAR, trucker: JACKET_COLLAR, chore: JACKET_COLLAR, barn: JACKET_COLLAR, field: JACKET_COLLAR, bomber: JACKET_COLLAR, leather: JACKET_COLLAR, shearling: JACKET_COLLAR, shell: JACKET_COLLAR, fleece: JACKET_COLLAR, puffer: JACKET_COLLAR, overcoat: COAT_COLLAR, duster: COAT_COLLAR, hoodie: HOOD, rain: HOOD };
         const LAYERS2 = [
           ...Object.entries(garments2).map(([id, by]) => [by, tops[id].cloth.materials]),
           ...Object.entries(collars).map(([id, by]) => [by, [collarSheets[id].mat]]),

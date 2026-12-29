@@ -45,6 +45,8 @@ export const TRUCKER_SEAMS: number[][][] = [
   ...[1, -1].flatMap(s => [[[FRONT + s * 0.5, TRUCKER_YOKE_Y], [FRONT + s * 1.35, TRUCKER_YOKE_Y]], [[FRONT + s * 0.65, 51], [FRONT + s * 0.58, TRUCKER_BAND_Y]], [[FRONT + s * 1.09, 51], [FRONT + s * 0.78, TRUCKER_BAND_Y]],
     [[FRONT + s * 1.36, 45.4], [FRONT + s * 1.12, 41.4]], [[BACK + s * 0.8, 52.6], [BACK + s * 0.4, TRUCKER_BAND_Y]]]),
 ];
+/** Where the turned-back wool on a shearling's hem and cuffs meets the leather. */
+export const WOOL_HEM_Y = BOMBER_HEM_Y + 0.5, WOOL_CUFF_Y = 38.2;
 export const RIB_HEIGHT = 2.2, BOMBER_END_Y = BOMBER_HEM_Y - 1.7;
 
 export const SHIRT_BUTTON_GAP = 3.3;

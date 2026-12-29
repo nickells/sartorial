@@ -34,6 +34,7 @@ export const KINDS: Record<string, Kind> = {
   field: { words: "M-65 field jacket", must: /field|m-?65|m-?43|military/i, not: /pant|hat|cap|bag|vest/i, wide: 27 },
   bomber: { words: "MA-1 nylon bomber jacket", must: /bomber|ma-?1|flight/i, not: /vest|hat/i, wide: 27 },
   leather: { words: "leather jacket", must: /leather.*(jacket|racer|blouson)|(jacket|racer|blouson).*leather|cafe racer/i, not: /vest/i, wide: 27 },
+  shearling: { words: "shearling leather bomber jacket", must: /shearling|sherpa|b-?3|sheepskin/i, not: /vest|slipper|boot|denim/i, wide: 28 },
   shell: { words: "lightweight nylon track jacket", must: /jacket|windbreaker|track|coach/i, not: /pant|vest|leather|denim|puffer/i, wide: 27 },
   fleece: { words: "patterned full zip pile fleece jacket", must: /fleece|sherpa|synchilla|deep pile|retro-?x/i, not: /pant|vest|hat|blanket|lined/i, wide: 27 },
   puffer: { words: "down puffer jacket", must: /puffer|down|puffy/i, not: /vest|button/i, wide: 28 },

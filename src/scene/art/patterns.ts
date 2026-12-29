@@ -296,6 +296,12 @@ const pileTiles = (() => {
   for (let i = 0; i < LOOPS; i++) { const x = rnd() * SIDE, y = rnd() * SIDE, size = 2.2 + rnd() * 2.4, from = rnd() * TURN; for (const dx of [-SIDE, 0, SIDE]) for (const dy of [-SIDE, 0, SIDE]) { if (x + dx < -8 || x + dx > SIDE + 8 || y + dy < -8 || y + dy > SIDE + 8) continue; for (const [g, dark, pale] of [[c, 0.15, 0.075], [k, 0.5, 0.6]] as const) for (const [shift, style] of [[1.3, `rgba(0,0,0,${dark})`], [0, `rgba(255,255,255,${pale})`]] as const) { g.strokeStyle = style; g.lineWidth = 1.8; g.beginPath(); g.arc(x + dx + shift, y + dy + shift, size, from, from + 3.8); g.stroke(); } } }
   return tiles;
 })();
+/** Cream sheep's wool, which keeps its own color whatever the leather is dyed. */
+export const WOOL = '#e6d8ba';
+export const wool = (art: Art, where: number[][], squash = 1 /* for sheets with fewer dots to the inch going up than across */) => {
+  const curls = (g: typeof art.c, tile: HTMLCanvasElement) => { const p = g.createPattern(tile, 'repeat')!; p.setTransform(new DOMMatrix().scale(1, squash)); return p; };
+  area(art, art.c, where, WOOL); area(art, art.c, where, curls(art.c, pileTiles[0])); area(art, art.c, where, 'rgba(236,224,198,.5)' /* softens the curls */); area(art, art.k, where, '#808080'); area(art, art.k, where, curls(art.k, pileTiles[1]));
+};
 /** Patterned pile fleece, drawn at the same heights on the body and the sleeves, so the pattern carries on across his arms. */
 export const pileFleece = (art: Art, pattern: string) => {
   const { size, c, k } = art, onArm = size.w === ARM_SHEET.w, INCHES_ROUND = onArm ? 13 : 40, INCH = TURN / INCHES_ROUND, [one, two, three, pale] = fleeceColors(art), RAGGED = 0.035;

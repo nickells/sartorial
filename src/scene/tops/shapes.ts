@@ -57,7 +57,7 @@ const buttonTrim = (spots: { row: number; col: number }[], radius: number, cols:
   return { trim: { corner: Uint32Array.from(corner), within: Float32Array.from(within), local: Float32Array.from(local), facing: Float32Array.from(facing) }, look: { index, uv } };
 };
 export interface Room { reach: number; inward: number; outward: number }
-interface BodyPlan { /** Rows and columns of points, when a piece needs finer detail than usual. */ grid?: [number, number]; /** Height of the neckline, where it stops short of the usual one. */ top?: number; /** Front edges stiffened from inside, as on a tailored coat, so they hang flat instead of rippling. */ faced?: boolean; size: Size; hem: (a: number) => number; folds: (a: number, y: number) => number; gap?: (y: number) => number;
+interface BodyPlan { /** As in ArmPlan. */ rim?: number; /** Rows and columns of points, when a piece needs finer detail than usual. */ grid?: [number, number]; /** Height of the neckline, where it stops short of the usual one. */ top?: number; /** Front edges stiffened from inside, as on a tailored coat, so they hang flat instead of rippling. */ faced?: boolean; size: Size; hem: (a: number) => number; folds: (a: number, y: number) => number; gap?: (y: number) => number;
   /** Fits the whole sheet between the open edges, so each edge keeps its half of the button strip. */
   wholeSheet?: boolean; /** Where the front edge is painted on the sheet, when the garment is worn with a different opening. */ drawnGap?: (y: number) => number; /** Done up: the two front edges barely move, so they never part. */ shut?: boolean; /** Worn open: how far the loose front edges swing out, in inches. */ swing?: number; room: Room; /** How still the cloth is held, by height and by angle round the body. */ still?: (y: number, a: number) => number; stiff: number; shade?: number; buttons?: number[][]; buttonSize?: number; lift?: number; depth?: number; sheet?: SheetSize;
   /** Below 1, squares off the oval cross-section so the sides reach round the arms. */
@@ -92,11 +92,11 @@ export const bodyPiece = (p: BodyPlan) => {
   const { size, hem, gap } = p, topY = p.top ?? SHIRT_TOP_Y, sheet = p.sheet ?? BODY_SHEET, depth = p.depth ?? slack;
   const FACING = 0.5, FACED_GIVE = 0.12, facing = (away: number, y: number) => p.faced && gap ? lerp(FACED_GIVE, 1, smooth(0, FACING, away - gap(y))) : 1; // how freely the cloth moves, from the front edge inwards
   const shape = (amount: number) => tube(rows, cols, (i, turn) => {
-    const u = turn / TURN, y0 = lerp(hem(FRONT + turn), topY, i / rows), g = gap ? gap(y0) : 0, a = gap ? FRONT + g + u * (TURN - 2 * g) : turn, y = lerp(hem(a), topY, i / rows), { rx, rz } = size(y);
+    const u = turn / TURN, rim = rimAt(i, p.rim ?? 0), from = p.rim ? RIM_ROWS : 0, high = (low: number) => rim ? low + rim.up : lerp(low + (p.rim ?? 0) / 2, topY, (i - from) / (rows - from)), y0 = high(hem(FRONT + turn)), g = gap ? gap(y0) : 0, a = gap ? FRONT + g + u * (TURN - 2 * g) : turn, y = high(hem(a)), { rx, rz } = size(y);
     const first = turn < Math.PI, away = first ? a - FRONT : FRONT + TURN - a; // angle from the middle of the front, on either side
     // Done up, one edge lies just under the other. Open, the edges swing out, more so lower down.
     const edge = p.shut && !first ? -0.07 * (1 - smooth(0.03, 0.09, away)) : p.swing ? p.swing * Math.exp(-(((away - g) / 0.4) ** 2)) * (1 - smooth(40, 54, y)) : 0;
-    const d = ((amount && p.folds(a, y) * depth * facing(away, y)) + edge) * (1 - PRESS * pressed(Math.cos(a) * rx, y, Math.sin(a) * rz)), shift = p.drawnGap ? (p.drawnGap(y0) - g) * (1 - smooth(g, g + 0.95, away)) : 0, painted = p.drawnGap ? (first ? FRONT + away + shift : FRONT + TURN - away - shift) : p.shut ? (first ? FRONT + pulledIn(away) : FRONT + TURN - pulledIn(away)) : a;
+    const d = ((amount && p.folds(a, y) * depth * facing(away, y)) + edge) * (1 - PRESS * pressed(Math.cos(a) * rx, y, Math.sin(a) * rz)) - (rim ? rim.inside * Math.sqrt(1 - (1 - clamp(((away - g) * rx) / p.rim!)) ** 2) : 0), shift = p.drawnGap ? (p.drawnGap(y0) - g) * (1 - smooth(g, g + 0.95, away)) : 0, painted = p.drawnGap ? (first ? FRONT + away + shift : FRONT + TURN - away - shift) : p.shut ? (first ? FRONT + pulledIn(away) : FRONT + TURN - pulledIn(away)) : a;
     const across = Math.sin(a), out = p.square ? Math.sign(across) * Math.abs(across) ** p.square(y) : across;
     return { x: Math.cos(a) * (rx + d), y, z: out * (rz + d), w: p.weights?.(Math.cos(a) * rx, y) ?? torsoWeights(y), u: gap ? (p.wholeSheet ? FRONT + turn : painted) / TURN : undefined, v: (y - sheet.low) / (sheet.high - sheet.low) };
   }, false, !gap);
@@ -108,7 +108,9 @@ export const bodyPiece = (p: BodyPlan) => {
   } }, spots?.length ? buttonTrim(spots, p.buttonSize ?? 0.2, cols, p.lift ?? 0.03) : undefined);
 };
 const SLEEVE_RADIUS = [[35, 1.5], [42, 1.95], [47.5, 2.2], [51, 2.15], [SHOULDER_Y, 2.05]];
-export interface ArmPlan { end: number; extra: number; cuff: number; /** Room that belongs to the sleeve only. It fades out towards the shoulder, which slopes down instead of getting wider. */ drop?: number; folds: ArmFolds; shape?: (y: number) => number; room: Room; stiff: number; shade?: number; depth?: number; buttons?: number[][] }
+export interface ArmPlan { end: number; extra: number; cuff: number; /** Room that belongs to the sleeve only. It fades out towards the shoulder, which slopes down instead of getting wider. */ drop?: number; folds: ArmFolds; shape?: (y: number) => number; room: Room; stiff: number; shade?: number; depth?: number; buttons?: number[][]; /** Turns the end back inside with a rounded edge this thick, in inches. */ rim?: number }
+/** Turned-back ends: the first few rows start inside the garment and come round its edge. Gives how far in each row is and how high above the end, or null past the turn. */
+const RIM_ROWS = 7, rimAt = (i: number, thick: number) => { const DEEP = 1.1; if (!thick || i >= RIM_ROWS) return null; const t = ((i - 1) / (RIM_ROWS - 1)) * Math.PI; return i ? { inside: (thick / 2) * (1 + Math.cos(t)), up: (thick / 2) * (1 - Math.sin(t)) } : { inside: thick, up: DEEP }; };
 /** Loose cloth folds more. Set for each garment as it is built. */
 let slack = 1;
 export const setSlack = (to: typeof slack) => { slack = to; };
@@ -121,8 +123,8 @@ export const armPiece = (p: ArmPlan, n: number) => {
   // The sleeve ends in a dome centred on the shoulder joint, so it stays put and stays round however the arm swings.
   const CAP_START = Math.round(ARM_ROWS * 0.8), drop = p.drop ?? 0, dome = 1.75 + (p.extra - drop) * 0.4, SLOPE = shoulderSlope, puff = PUFF * Math.min(0.45, drop), folds = armFolds(p.folds, p.end, p.cuff), depth = p.depth ?? slack;
   const shape = (amount: number) => tube(ARM_ROWS, ARM_COLS, (i, a) => {
-    const rise = (Math.max(0, i - CAP_START) / (ARM_ROWS - CAP_START)) * (Math.PI / 2), y = i <= CAP_START ? lerp(p.end, SHOULDER_Y, i / CAP_START) : SHOULDER_Y + dome * Math.sin(rise);
-    const r = Math.max(0.02, (along(SLEEVE_RADIUS, y) + p.extra - drop * smooth(46, 53, y) + puff * Math.exp(-(((y - PUFF_Y) / 2.6) ** 2)) * (0.6 + 0.4 * Math.cos(a)) + (p.shape?.(y) ?? 0)) * Math.cos(rise)) + (amount && folds(a, y, n) * depth * Math.cos(rise));
+    const rise = (Math.max(0, i - CAP_START) / (ARM_ROWS - CAP_START)) * (Math.PI / 2), rim = rimAt(i, p.rim ?? 0), first = p.rim ? RIM_ROWS : 0, y = rim ? p.end + rim.up : i <= CAP_START ? lerp(p.end + (p.rim ?? 0) / 2, SHOULDER_Y, (i - first) / (CAP_START - first)) : SHOULDER_Y + dome * Math.sin(rise);
+    const r = Math.max(0.02, (along(SLEEVE_RADIUS, y) + p.extra - drop * smooth(46, 53, y) + puff * Math.exp(-(((y - PUFF_Y) / 2.6) ** 2)) * (0.6 + 0.4 * Math.cos(a)) + (p.shape?.(y) ?? 0)) * Math.cos(rise)) + (amount && folds(a, y, n) * depth * Math.cos(rise)) - (rim?.inside ?? 0);
     return { x: SHOULDER_X + Math.cos(a) * r, y: y - SLOPE * Math.sin(2 * rise) * Math.max(0, Math.cos(a)), z: Math.sin(a) * r, w: armWeights(y, n), v: (y - ARM_SHEET.low) / (ARM_SHEET.high - ARM_SHEET.low) };
   }, n === 1);
   const spots = p.buttons?.map(([a, y]) => ({ row: ((y - p.end) / (SHOULDER_Y - p.end)) * CAP_START, col: (a / TURN) * ARM_COLS }));

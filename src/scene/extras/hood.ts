@@ -16,7 +16,7 @@ export const layHood = (size: Size, inner: number, outer: number, collars: Colla
   const profileAt = (turn: number) => {
     let found = profiles.get(turn); if (found) return found;
     const fromFront = GAP + (turn / TURN) * (TURN - 2 * GAP);
-    found = collars.flatMap(plan => { const u = clamp((fromFront - plan.gap) / (TURN - 2 * plan.gap)); return Array.from({ length: SAMPLES + 1 }, (_, i) => { const q = collarPoint(plan, (7 * i) / SAMPLES, u); return { r: Math.hypot(q.x, q.z), y: q.y }; }); });
+    found = collars.flatMap(plan => { if (plan.outline) return plan.outline(FRONT + fromFront); const u = clamp((fromFront - plan.gap) / (TURN - 2 * plan.gap)); return Array.from({ length: SAMPLES + 1 }, (_, i) => { const q = collarPoint(plan, (7 * i) / SAMPLES, u); return { r: Math.hypot(q.x, q.z), y: q.y }; }); });
     profiles.set(turn, found); return found;
   };
   const EASE = 0.3, widest = Math.min(...collars.map(c => c.gap)), overCollar = (at: { x: number; y: number; z: number }, t: number, turn: number) => {

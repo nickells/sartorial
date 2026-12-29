@@ -2,11 +2,19 @@
 import { BOMBER_HEM_Y, CARDIGAN_HEM_Y, CHORE_HEM_Y, COAT_HEM_Y, DUSTER_HEM_Y, FISHERMAN_HEM_Y, FISHING_HEM_Y, LONG_HEM_Y, RAIN_HEM_Y, TRUCKER_HEM_Y, TURTLENECK_HEM_Y, VEST_HEM_Y } from '../../shared/body.ts';
 import { type PrintId } from '../../wardrobe/types.ts';
 import { MIDS, OUTERS, SHIRTS } from '../../wardrobe/items.ts';
-import { area, BACK, clouds, crinkle, edgeWear, fillWeave, FRONT, line, rub, seam, type Stage, TURN, weaveTiles } from './brushes.ts';
+import { area, type Art, BACK, clouds, crinkle, edgeWear, fillWeave, FRONT, line, rub, seam, type Stage, TURN, weaveTiles } from './brushes.ts';
 import { alongEdge, box, fadedIn, ring, SEAM_SIDES } from './sheet.ts';
-import { BOMBER_END_Y, bomberGap, buttonedEdge, choreGap, coatGap, COPPER, FISHING_POCKETS, fishingGap, knitGap, PANEL_PULL, quiltedGap, RIB_HEIGHT, SHIRT_BUTTON_GAP, TRUCKER_CUFF_Y, TRUCKER_FLAPS, TRUCKER_SEAMS, vestGap, zippedEdge } from './fronts.ts';
-import { aran, armRib, CHORE_POCKETS, CUFFED_SLEEVE_Y, cutTank, drape, dyeTee, FIELD_WAIST_Y, FLAP_POCKETS, fleeceColors, fluff, frontZip, hide, melton, nylonOn, patch, pileFleece, pilling, printOn, quilt, QUILT, quiltRows, REF, ribAndZip, ROLL_HIGH, scuffs, SHELL_SHUT, SHELL_ZIPS, shetland, shirting, SHORT_SLEEVE_Y, slitPocket, splash, suede, suedeWear, suiting, sweatCloth, TEE_CUFF_Y, truckerThread } from './patterns.ts';
+import { BOMBER_END_Y, bomberGap, buttonedEdge, choreGap, coatGap, COPPER, FISHING_POCKETS, fishingGap, knitGap, PANEL_PULL, quiltedGap, RIB_HEIGHT, SHIRT_BUTTON_GAP, TRUCKER_CUFF_Y, TRUCKER_FLAPS, TRUCKER_SEAMS, vestGap, WOOL_CUFF_Y, WOOL_HEM_Y, zippedEdge } from './fronts.ts';
+import { aran, armRib, CHORE_POCKETS, CUFFED_SLEEVE_Y, cutTank, drape, dyeTee, FIELD_WAIST_Y, FLAP_POCKETS, fleeceColors, fluff, frontZip, hide, melton, nylonOn, patch, pileFleece, pilling, printOn, quilt, QUILT, quiltRows, REF, ribAndZip, ROLL_HIGH, scuffs, SHELL_SHUT, SHELL_ZIPS, shetland, shirting, SHORT_SLEEVE_Y, slitPocket, splash, suede, suedeWear, suiting, sweatCloth, TEE_CUFF_Y, truckerThread, wool } from './patterns.ts';
 
+/** Wide strips of darker leather sewn over the seams of a shearling, which is too thick to fold under. */
+const BINDING_WIDE = 30, binding = (art: Art, path: number[][]) => { line(art, art.c, path, 'rgba(0,0,0,.35)', BINDING_WIDE + 5); line(art, art.c, path, art.tint('#2c160e'), BINDING_WIDE); line(art, art.k, path, '#b4b4b4', BINDING_WIDE); for (const off of [-0.04, 0.04]) seam(art, path.map(([a, y]) => [a + off * (path[0][0] === path[1][0] ? 1 : 0), y + off * 6 * (path[0][0] === path[1][0] ? 0 : 1)]), '#6b4a31', 1, 0.2); };
+const shearlingTrim = (art: Art) => {
+  const flat = [[Math.PI + 0.2, 54.4], [TURN - 0.2, 54.4]]; binding(art, flat); for (const a of SEAM_SIDES) binding(art, [[a, 37], [a, 53]]); binding(art, [[BACK, 37], [BACK, 54.4]]);
+  for (const s of [1, -1]) { const at: [number, number, number, number] = [FRONT + s * 0.9, 41.4, FRONT + s * 1.05, 45.8]; binding(art, [[at[0], at[1]], [at[2], at[3]]]); slitPocket(art, ...at, '#1c0e09'); }
+  ribAndZip(art, '#2e1b14'); wool(art, box(0, TURN, 34, WOOL_HEM_Y)); line(art, art.c, ring(WOOL_HEM_Y), 'rgba(0,0,0,.35)', 5);
+};
+const shearlingCuff = (art: Art) => { binding(art, [[Math.PI, 36], [Math.PI, 55]]); binding(art, ring(54, 0.5)); wool(art, box(0, TURN, 33, WOOL_CUFF_Y)); line(art, art.c, ring(WOOL_CUFF_Y), 'rgba(0,0,0,.35)', 5); };
 export const ART: Record<string, { body: Stage[]; arm: Stage[] }> = {
   fleece: { body: [art => {
       pileFleece(art, art.material); const [, , , pale, nylon] = fleeceColors(art), edge = art.shut ? () => PANEL_PULL + SHELL_SHUT : bomberGap, BINDING = 0.8, ZIP_BAND = 0.075;
@@ -351,6 +359,15 @@ export const ART: Record<string, { body: Stage[]; arm: Stage[] }> = {
     art => { hide(art); seam(art, ring(54, 0.5), '#6b4a31', 1, 0.5); seam(art, [[Math.PI, 38], [Math.PI, 55]], '#6b4a31', 1, 0.4); armRib(art, '#2e1b14'); },
     art => { clouds(art, ['#7d4526', '#8c5230', '#3a1c11'], 60, 3.5, 0.28); rub(art, BACK, 45, 1.3, 4, '#a8683a', 0.8); rub(art, FRONT, 54, 3, 3, '#8f532f', 0.55); edgeWear(art, ring(54, 0.5), '#b3764a', 0.8); edgeWear(art, ring(38.4), '#b3764a', 0.6); crinkle(art, FRONT, 45.2, 3.4, 7, 60, 0.5, '#c58b5a', 0.65); crinkle(art, 0, 41, 6, 5, 40, 0.3, '#bd8252', 0.45); },
     art => { rub(art, BACK, 45, 0.9, 2.6, '#d3a273', 0.85); scuffs(art, 90, '#d9a878'); crinkle(art, FRONT, 45.2, 4, 9, 50, 0.5, '#e0b98c', 0.55); pilling(art, box(0, TURN, 33.5, 38), 400); },
+  ] },
+  shearling: { body: [
+    art => { hide(art); shearlingTrim(art); },
+    art => { clouds(art, ['#7d4526', '#8c5230', '#3a1c11'], 110, 4, 0.26); rub(art, BACK, 53, 1.6, 4, '#8f532f', 0.6); rub(art, FRONT, 55, 2, 3, '#8f532f', 0.5); crinkle(art, FRONT, 46, 4.5, 13, 80, 0.5, '#bd8252', 0.5); crinkle(art, BACK, 46, 2.8, 13, 70, 0.4, '#bd8252', 0.45); shearlingTrim(art); },
+    art => { clouds(art, ['#b3764a', '#5a2f1c', '#c48b5c'], 90, 3, 0.26); scuffs(art, 260, '#d3a273'); shearlingTrim(art); for (const s of [1, -1]) edgeWear(art, alongEdge(art.shut ? zippedEdge : bomberGap, s, 0.09, 40, 58), '#e0b98c', 0.8); },
+  ], arm: [
+    art => { hide(art); shearlingCuff(art); },
+    art => { clouds(art, ['#7d4526', '#8c5230', '#3a1c11'], 60, 3.5, 0.28); rub(art, BACK, 45, 1.3, 4, '#a8683a', 0.7); crinkle(art, FRONT, 45.2, 3.4, 7, 60, 0.5, '#c58b5a', 0.55); shearlingCuff(art); },
+    art => { rub(art, BACK, 45, 0.9, 2.6, '#d3a273', 0.8); scuffs(art, 90, '#d9a878'); shearlingCuff(art); },
   ] },
   quilted: { body: [
     art => {

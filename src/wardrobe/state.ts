@@ -6,7 +6,7 @@ import { ITEMS, PRESETS, STYLES } from './items.ts';
 
 export const colorOf = (id: string) => S.looks[id]?.color ?? ITEMS[id].colors[0].color;
 /** How each jacket and vest does up. */
-export const FASTENS: Record<string, string> = { blazer: 'Buttoned', trucker: 'Buttoned', chore: 'Buttoned', barn: 'Buttoned', field: 'Snapped', bomber: 'Zipped', leather: 'Zipped', shell: 'Zipped', fleece: 'Zipped', puffer: 'Zipped', rain: 'Zipped', quilted: 'Buttoned', suit: 'Buttoned', fishing: 'Zipped', cardigan: 'Buttoned' };
+export const FASTENS: Record<string, string> = { blazer: 'Buttoned', trucker: 'Buttoned', chore: 'Buttoned', barn: 'Buttoned', field: 'Snapped', bomber: 'Zipped', leather: 'Zipped', shearling: 'Zipped', shell: 'Zipped', fleece: 'Zipped', puffer: 'Zipped', rain: 'Zipped', quilted: 'Buttoned', suit: 'Buttoned', fishing: 'Zipped', cardigan: 'Buttoned' };
 export const isShut = (id: string) => id in FASTENS && (id === 'cardigan' ? !S.knitOpen : id in STYLES.vest ? S.vestShut : S.jacketShut);
 export const PRINTS: Record<PrintId, string> = { none: 'Plain', stripe: 'Striped', ringer: 'Ringer', pocket: 'Pocket', sun: 'Sunset', words: 'Punk band', daisy: 'Daisy', varsity: 'Varsity', mushroom: 'Mushrooms', wave: 'Big wave' };
 /** The button-down's collar and sleeves. Until he picks his own, a Hawaiian print comes with a camp collar and short sleeves, and any other fabric with neither. */

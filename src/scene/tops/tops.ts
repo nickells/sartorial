@@ -7,7 +7,7 @@ import { torsoWeights } from '../figure/body.ts';
 import { makeGarment } from '../cloth/garment.ts';
 import { ARM_SHEET, board, BODY_SHEET, COAT_SHEET, DUSTER_SHEET, fillWeave, FRONT, SCARF_SHEET, type SheetSize, TURN } from '../art/brushes.ts';
 import { paintedSheet } from '../art/sheet.ts';
-import { paisley, REF } from '../art/patterns.ts';
+import { paisley, REF, WOOL } from '../art/patterns.ts';
 import { ART } from '../art/garments.ts';
 import { type Size } from './shapes.ts';
 
@@ -24,6 +24,7 @@ const liningSheet = (color: string, quilt: string) => {
   if (quilt) for (let x = -256; x < 768; x += 32) for (const way of [1, -1]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + way * 256, 256); g.stroke(); }
   const t = new THREE.CanvasTexture(c), m = mat('#ffffff', 0.5); t.encoding = THREE.sRGBEncoding; t.wrapS = THREE.RepeatWrapping; m.map = t; m.side = THREE.BackSide; return m;
 };
+const shearlingLining = liningSheet(WOOL, ''); shearlingLining.roughness = 1;
 export type TopItem = TeeId | ShirtId | MidId | VestId | OuterId | CoatId | 'scarf';
 const makeTop = (id: string, relief: number, rough: number, wornRough: number, trim?: Mat, lining?: Mat, sheet: SheetSize = BODY_SHEET) => {
   const body = paintedSheet(sheet, ART[id].body, relief, rough, wornRough, !!lining, REF[id]), arm = paintedSheet(ARM_SHEET, ART[id].arm, relief, rough, wornRough, false, REF[id]);
@@ -80,6 +81,7 @@ export const tops: Record<Exclude<TopItem, 'none'>, ReturnType<typeof makeTop>> 
   field: makeTop('field', RELIEF_SOFT, 0.9, 0.95, fieldButtons, fieldLining),
   bomber: makeTop('bomber', 0.08, 0.4, 0.55, undefined, liningSheet('#e0662a', 'rgba(120,40,10,.55)')),
   leather: makeTop('leather', RELIEF_SOFT, 0.5, 0.36, undefined, liningSheet('#6d3b22', '')),
+  shearling: makeTop('shearling', 0.1, 0.55, 0.42, undefined, shearlingLining),
   suit: makeTop('suit', RELIEF_SOFT, 0.92, 0.96, suitButtons, suitLining),
   fishing: makeTop('fishing', RELIEF_SOFT, 0.92, 0.96, undefined, fishingLining),
   quilted: makeTop('quilted', 0.22, 0.5, 0.6, vestSnaps, vestLining),

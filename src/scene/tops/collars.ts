@@ -5,18 +5,19 @@ import { OUTERS } from '../../wardrobe/items.ts';
 import { B } from '../stage.ts';
 import { mat, type Mat, skin, solid, swap, tube, type Weights } from '../shapes.ts';
 import { torsoWeights } from '../figure/body.ts';
+import { noise } from '../shoes/leather.ts';
 import { type Art, edgeWear, fillWeave, FRONT, line, TURN, type WeaveId } from '../art/brushes.ts';
 import { fadeFrom } from '../../shared/color.ts';
 import { box, paintedSheet } from '../art/sheet.ts';
 import { COPPER, LAPEL_LOW_Y, NECK_JOIN_Y, NECK_SIDE } from '../art/fronts.ts';
-import { fleeceColors, melton, nylonOn, pileFleece, REF, shirting, suede, suedeWear, suiting, truckerThread } from '../art/patterns.ts';
+import { fleeceColors, melton, nylonOn, pileFleece, REF, shirting, suede, suedeWear, suiting, truckerThread, wool, WOOL } from '../art/patterns.ts';
 import { COLLAR_BASE_Y, pressedBy, SHIRT_TOP_Y, type Size } from './shapes.ts';
 
 // Collars keep their shape, so they simply follow the chest.
 const collarSheet = (id: string, kind: WeaveId, base: string, thread: string, rough: number, worn?: string) => {
-  const tailored = id === 'blazer' || id === 'overcoat' || id === 'duster', size = tailored ? { w: 2048, h: 256, low: 0, high: 1 } : { w: 1024, h: 128, low: 0, high: 1 };
+  const tailored = id === 'blazer' || id === 'overcoat' || id === 'duster', size = tailored || id === 'shearling' ? { w: 2048, h: 256, low: 0, high: 1 } : { w: 1024, h: 128, low: 0, high: 1 };
   return paintedSheet(size, [art => {
-    if (id === 'oxford') { shirting(art); if (art.material.endsWith('|camp')) { line(art, art.c, [[0, 0.985], [TURN, 0.985]], 'rgba(8,8,14,.6)', 3.5); line(art, art.c, [[0, 0.93], [TURN, 0.93]], art.tint(thread), 1.8, [6, 3]); /* the camp collar's outer edge, so it shows against the print */ } } else if (id === 'trucker' && art.material === 'suede') suede(art, base); else if (id === 'overcoat') melton(art); else if (id === 'blazer') suiting(art); else if (id === 'fleece') { pileFleece(art, 'plain'); for (const v of [0, 0.9]) nylonOn(art, box(0, TURN, v, v + 0.1), fleeceColors(art)[4]);
+    if (id === 'oxford') { shirting(art); if (art.material.endsWith('|camp')) { line(art, art.c, [[0, 0.985], [TURN, 0.985]], 'rgba(8,8,14,.6)', 3.5); line(art, art.c, [[0, 0.93], [TURN, 0.93]], art.tint(thread), 1.8, [6, 3]); /* the camp collar's outer edge, so it shows against the print */ } } else if (id === 'trucker' && art.material === 'suede') suede(art, base); else if (id === 'shearling') wool(art, box(0, TURN, 0, 1), 0.4); else if (id === 'overcoat') melton(art); else if (id === 'blazer') suiting(art); else if (id === 'fleece') { pileFleece(art, 'plain'); for (const v of [0, 0.9]) nylonOn(art, box(0, TURN, v, v + 0.1), fleeceColors(art)[4]);
       for (const at of [0.03, TURN - 0.03]) { const up = [[at, 0], [at, 1]]; line(art, art.c, up, fleeceColors(art)[4], 26); line(art, art.c, up, '#17171b', 13); line(art, art.c, up, 'rgba(255,255,255,.4)', 5, [3, 2.5]); line(art, art.k, up, '#fff', 6, [3, 2.5]); } /* the zip carries on to the top */ } else fillWeave(art, kind, base);
     if (tailored) { line(art, art.c, [[0, 0.98], [TURN, 0.98]], 'rgba(8,8,14,.5)', 5); return; }
     if (!thread) return; const sewn = id === 'trucker' ? truckerThread(art) : art.tint(thread);
@@ -26,7 +27,7 @@ const collarSheet = (id: string, kind: WeaveId, base: string, thread: string, ro
 };
 /** A fold-over collar: up the neck, over, and back down to a point at each side of the front. */
 interface Overlaid { size: Size; gap: (y: number) => number; /** How squared-off it is at each height, as in BodyPlan. */ square?: (y: number) => number; /** How far padding and snaps stand off it, in inches. */ padded?: number }
-export interface CollarPlan { /** Stands straight up instead of folding over. */ upright?: 'thin' | 'padded'; extra: number; gap: number; /** On an open front, how many inches from the middle the garment's own edge is at each height. The collar's ends stay in line with it. */ edge?: (y: number) => number; stand: number; fall: number; point: number; spread: number; /** The garment the collar lies on. The folded-over part rests on its surface. */ on?: Size; /** Vests and cardigans under the folded-over part, from the inside out, and how far round from the front each starts. */ over?: Overlaid[]; /** Another collar lies on top, so this one stays flat. */ flat?: boolean; /** Falls close against the garment at the front and back, where there is no shoulder to hold it out. */ close?: boolean; /** How much of its height the stand loses towards the front, from 0 to 1. */ slope?: number }
+export interface CollarPlan { /** The collar's real outline at an angle, for one that isn't shaped by the numbers here. */ outline?: (angle: number) => { r: number; y: number }[]; /** Stands straight up instead of folding over. */ upright?: 'thin' | 'padded'; extra: number; gap: number; /** On an open front, how many inches from the middle the garment's own edge is at each height. The collar's ends stay in line with it. */ edge?: (y: number) => number; stand: number; fall: number; point: number; spread: number; /** The garment the collar lies on. The folded-over part rests on its surface. */ on?: Size; /** Vests and cardigans under the folded-over part, from the inside out, and how far round from the front each starts. */ over?: Overlaid[]; /** Another collar lies on top, so this one stays flat. */ flat?: boolean; /** Falls close against the garment at the front and back, where there is no shoulder to hold it out. */ close?: boolean; /** How much of its height the stand loses towards the front, from 0 to 1. */ slope?: number }
 const COLLAR_ROWS = 24;
 /** Room for the layers inside a collar, by angle. Necks and necklines are oval, so most of it goes to the sides and little to the throat and nape. */
 export const DEPTH_ROOM = 0.6, roomAt = (extra: number, a: number) => extra * lerp(1, DEPTH_ROOM, Math.sin(a) ** 2);
@@ -81,11 +82,48 @@ export const collarPoint = ({ extra, gap: footGap, edge, stand, fall, point, spr
   return { ...at, w: [['spine', 1]] as Weights };
 };
 export const collar = (plan: CollarPlan) => tube(COLLAR_ROWS, 72, (row, turn) => collarPoint(plan, 7 * (1 - row / COLLAR_ROWS), turn / TURN), false, false);
+/** A thick wool collar: a padded piece that rolls over at the neck, lies down along the shoulders, and is closed underneath so its edges are as thick as the rest. */
+export const woolCollar = (size: Size, gap: (y: number) => number, extra: number, underHood: boolean) => {
+  const THICK = underHood ? 0.32 : 0.5, STAND = underHood ? 0.4 : 1.05 /* a hood lying on it squashes the wool down */, BACK_LONG = 2.7, POINT_LONG = 3.9, SLANT = 2, CLEAR = 0.1, ENDS_ROUND = 0.5, HALF_ROUND = 9 /* about how far it is from the middle of the back to a point */, LEAST_APART = 0.3; // all in inches
+  const STEP = 0.08, STEPS = 110, rings = Array.from({ length: STEPS + 1 }, (_, n) => size(COLLAR_BASE_Y - n * STEP)), far = (n: number, a: number) => 1 / Math.hypot(Math.cos(a) / rings[n].rx, Math.sin(a) / rings[n].rz);
+  /** The place this many inches down the jacket from the neckline, at one angle: how far out, and how high. */
+  const down = (a: number, inches: number) => {
+    let left = inches, r = far(0, a);
+    for (let n = 1; n <= STEPS; n++) { const next = far(n, a), long = Math.hypot(next - r, STEP); if (long >= left) { const t = left / long; return { r: lerp(r, next, t), y: COLLAR_BASE_Y - (n - 1 + t) * STEP }; } left -= long; r = next; }
+    return { r, y: COLLAR_BASE_Y - STEPS * STEP };
+  };
+  /** Angle from the middle of the front to where the collar ends, at a share of the way from its fold to its edge. */
+  const ends = (f: number) => { let g = 0.2; for (let n = 0; n < 4; n++) { const { r, y } = down(FRONT + g, f * POINT_LONG), at = Math.min(y, SHIRT_TOP_Y); g = Math.asin(Math.min(0.9, (Math.max(LEAST_APART, Math.sin(gap(at)) * size(at).rx) + SLANT * f) / r)); } return g; };
+  const LEAF = 24, endsAt = Array.from({ length: LEAF + 1 }, (_, n) => ends(n / LEAF)), endAt = (f: number) => { const n = Math.min(LEAF - 1, Math.floor(f * LEAF)); return lerp(endsAt[n], endsAt[n + 1], f * LEAF - n); };
+  /** The underside of the folded-over part. */
+  const under = (f: number, u: number) => {
+    const g = endAt(f), a = FRONT + g + u * (TURN - 2 * g), front = Math.abs(2 * u - 1), on = down(a, f * lerp(BACK_LONG, POINT_LONG, smooth(0.5, 1, front))), foot = far(0, a), neck = Math.max(foot, 2.45 + roomAt(extra, a));
+    return { a, r: on.r + CLEAR * f + (neck - foot) * (1 - f) ** 2, y: on.y + CLEAR + STAND * (1 - 0.3 * smooth(0.4, 1, front)) * (1 - f) ** 1.8 };
+  };
+  const [FOOT, ROLL, EDGE, BENEATH] = [4, 6, 6, 3], ROWS = FOOT + ROLL + LEAF + EDGE + BENEATH, COLS = 96, CROWD = 0.75; // columns crowd towards the points, where the shape turns fastest
+  const section = (part: number, u: number) => {
+    const inFoot = part < FOOT, over = part - FOOT - ROLL, past = over - LEAF;
+    const f = clamp(over / LEAF), h = 0.02, at = under(f, u), before = under(Math.max(0, f - h), u), after = under(Math.min(1, f + h), u), long = Math.hypot(after.r - before.r, after.y - before.y) || 1, tr = (after.r - before.r) / long, ty = (after.y - before.y) / long;
+    const near = Math.min(1, ((1 - Math.abs(2 * u - 1)) * HALF_ROUND) / ENDS_ROUND), c = Math.cos(at.a), z = Math.sin(at.a), lump = 0.82 + 0.36 * noise(c * at.r * 1.5, at.y * 1.5, z * at.r * 1.5), thick = Math.max(0.03, THICK * lump * Math.sqrt(1 - (1 - near) ** 2));
+    // Works out from the underside along (-ty, tr), which points away from the jacket, and along the leaf by (tr, ty)
+    let off = 0, on = 0, r = at.r, y = at.y;
+    if (inFoot) { const t = part / FOOT; r = lerp(far(0, at.a) - 0.05, at.r, t); y = lerp(COLLAR_BASE_Y - 0.3, at.y, t); }
+    else if (over < 0) { const t = ((part - FOOT) / ROLL) * Math.PI; off = (thick / 2) * (1 - Math.cos(t)); on = -(thick / 2) * Math.sin(t); }
+    else if (past <= 0) off = thick;
+    else if (past <= EDGE) { const t = (past / EDGE) * Math.PI; off = (thick / 2) * (1 + Math.cos(t)); on = (thick / 2) * Math.sin(t); }
+    else { const back = under(1 - 0.12 * (past - EDGE), u); return back; }
+    r += -ty * off + tr * on; y += tr * off + ty * on;
+    return { a: at.a, r, y };
+  };
+  const outline = (angle: number) => { const away = (((angle - FRONT) % TURN) + TURN) % TURN; return Array.from({ length: ROWS + 1 }, (_, part) => { const g = endAt(clamp((part - FOOT - ROLL) / LEAF)); return section(part, clamp((away - g) / (TURN - 2 * g))); }); };
+  return { outline, gap: endsAt[0], shape: tube(ROWS, COLS, (row, turn) => { const { a, r, y } = section(ROWS - row, turn / TURN - (CROWD * Math.sin(turn)) / TURN); return { x: Math.cos(a) * r, y, z: Math.sin(a) * r, w: [['spine', 1]] as Weights }; }, false, false) };
+};
 export const collarSheets = {
   oxford: collarSheet('oxford', 'oxford', '#8fb0d8', 'rgba(235,243,252,.9)', 0.88), chore: collarSheet('chore', 'twill', OUTERS.chore.color, '#5d82c4', 0.9, '#c3d2e8'),
   trucker: collarSheet('trucker', 'twill', OUTERS.trucker.color, COPPER, 0.9, '#9db8da'),
   barn: collarSheet('barn', 'rib', '#5a3d28', '', 1), field: collarSheet('field', 'twill', OUTERS.field.color, '#767852', 0.9, '#9a9b78'),
   bomber: collarSheet('bomber', 'rib', '#1d1c21', '', 1), leather: collarSheet('leather', 'leather', OUTERS.leather.color, '#6b4a31', 0.48, '#b3764a'),
+  shearling: collarSheet('shearling', 'jersey', WOOL, '', 1),
   crewneck: collarSheet('crewneck', 'rib', '#2b354f', '', 1), fisherman: collarSheet('fisherman', 'rib', '#d3c6ac', '', 1), turtleneck: collarSheet('turtleneck', 'rib', '#36353a', '', 0.95),
   hoodie: collarSheet('hoodie', 'fineknit', REF.hoodie, '#6c6b71', 1), shell: collarSheet('shell', 'nylon', REF.shell, '', 0.26), fleece: collarSheet('fleece', 'jersey', REF.fleece, '', 1), puffer: collarSheet('puffer', 'nylon', REF.puffer, '', 0.4), rain: collarSheet('rain', 'nylon', REF.rain, 'rgba(0,0,0,.35)', 0.64), duster: collarSheet('duster', 'jersey', REF.duster, '', 1),
   overcoat: collarSheet('overcoat', 'jersey', REF.overcoat, '#8a6338', 1), blazer: collarSheet('blazer', 'twill', REF.blazer, '', 0.92),
