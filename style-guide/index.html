@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Clothes, style and shopping</title>
+<meta name="claude:search" content="An informal blog post of menswear advice for friends: fit, silhouette, pants, layering, fabric, fast fashion, patina, shoes and scents. Live 3D figures sit among the text, and readers can turn them round, change their clothes, and switch the lights off to see only the outline. A plain, quiet single column of text on white. Also: style guide, how to dress, wardrobe advice.">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="prefetch" as="script" href="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js">
+<link rel="prefetch" as="script" href="man.js">
+<style>
+:root{color-scheme:light;--ink:#222;--soft:#6b6b6b;--line:#dcdcdc;--mark:#a8402f;--ui:system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:18px/1.7 Charter,"Iowan Old Style",Georgia,serif;overflow-x:clip}
+article{max-width:660px;margin:0 auto;padding:72px 20px 96px}
+h1{font-size:clamp(30px,5vw,38px);line-height:1.2;margin:0 0 28px;text-wrap:balance}
+h2{font-size:23px;line-height:1.3;margin:52px 0 12px}
+p{margin:0 0 20px}ol{margin:0 0 20px;padding-left:24px}li{margin-bottom:6px}
+a{color:inherit;text-decoration-color:#aaa;text-underline-offset:3px;overflow-wrap:anywhere}a:hover{text-decoration-color:currentColor}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+figure{margin:0}img{max-width:100%;height:auto;display:block}
+.pics{display:grid;gap:12px;margin:32px 0 36px;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));align-items:start}
+.pics img{width:100%;border-radius:3px}.pics.even img{aspect-ratio:4/5;object-fit:cover}.pics.small{max-width:420px;margin-inline:auto}
+figcaption,.note{font:14px/1.5 var(--ui);color:var(--soft);margin-top:8px}
+/* A live 3D man, set in the text like a picture, with his controls underneath */
+.man,.pair{margin:36px 0 44px;font-family:var(--ui)}
+.stage{position:relative;height:500px}
+.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .35s;color-scheme:light}
+.stage.up iframe{opacity:1}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .35s}.stage.up img{opacity:0}
+.stage::before{content:"Getting dressed…";position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:var(--soft)}
+.stage.up::before{display:none}.stage.failed::before{content:"The 3D view could not start in this browser."}
+.side,#ways{max-width:580px;margin:12px auto 0}.note{text-align:center;margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:10px}
+button{font:15px/1.3 var(--ui);min-height:44px;padding:4px 13px;border:1px solid #e6e6e6;border-radius:6px;background:none;color:var(--soft);cursor:pointer}
+button:hover{color:var(--ink)}button[aria-pressed=true]{border-color:#777;color:var(--ink)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+label{max-width:400px;margin-inline:auto;display:flex;justify-content:space-between;flex-wrap:wrap;font-size:15px;color:var(--soft);margin-top:6px}output{color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{flex:0 0 100%;height:40px;margin:0;accent-color:#555;cursor:pointer}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mark{position:absolute;left:0;width:20%;border-top:2px solid var(--mark);color:var(--mark);font-size:20px;line-height:1;transition:top .3s;z-index:1;pointer-events:none}.mark span{position:absolute;bottom:6px;left:0}
+@media(max-width:600px){body{font-size:17px}article{padding-top:40px}.pics.even{gap:6px}.pair .stage{height:340px}.mark{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.stage iframe,.stage img,.mark{transition:none}}
+</style></head><body>
+<article>
+<h1>Everything I’ve learned about clothes, style, and shopping</h1>
+<p>“Nick I want to redo my wardrobe this year”, he says! Great! I’ve been getting more and more into dressing myself for years now and I feel like I am at a point where I can write a post about things that I know. This is for my friends so it’s gonna be informal, informative, and full of my own opinions and research-and-youtube-backed takes</p>
+<h2>Where do I start?</h2>
+<p>I think James from Speeed said it well. Go online, and look at guys that you think look cool. Save them to a folder on your phone, or a Pinterest board if you’re feeling fancy. Where do you find pictures of dapper men online? There’s a few Reddits of varying degrees of quality, you can go on Pinterest or Instagram and search “menswear inspo”, or just look at people’s outfits out of context when you’re scrolling elsewhere. Some starting keywords: “Streetwear” “Heritage wear” “Cityboy” “Techwear” “Japanese fashion” “Korean fashion”. Because of algorithms, if you do this once, they won’t leave you alone.</p>
+<section class="man" data-man="styles"><div class="stage"><img src="img/man-styles.webp" alt="" width="534" height="1000" loading="lazy"></div><div class="side"><p class=note>Four of those, on one guy. Drag him to turn him around.</p></div></section>
+<p><b>Then,</b> think about why you like them. Maybe it’s a cool shirt. You now have permission to look for a similar shirt. You can find one anywhere from eBay to goodwill to Uniqlo. <b>Pro tip:</b> measure a shirt that you think fits really well, give its measurements to your AI Agent of choice, and then reference it when you see something online to ask if it’ll fit properly. A lot of reputable resale sites will post measurements along with the listing.</p>
+<p><b>You can wear anything!</b> You can take inspiration from anime. Sci-fi. Fiction. There’s a whole crew of people dressing like cyberpunk antiheroes on a daily basis. You don’t have to wear a whole outfit, maybe you are inspired and get some cool pants to throw into your rotation. If you feel good in your clothes people won’t question whether or not they belong on you. Blade Runner has a whole culture of amazing jackets. <a href="https://www.gq-magazine.co.uk/article/blade-runner-2099-stone-island-27-11-26">Here’s the coat from the new Blade Runner show</a>.</p>
+<h2>Fit is important</h2>
+<p>We know this. We mostly think about how suits fit, and we mostly think about one right way that clothes should fit. However, it’s good to realize you can wear ‘slim’ or ‘relaxed’ or even ‘baggy’ clothes and they all evoke a different mood. It’s all about how you want to come across, and it’s also all about your <b>Silhouette.</b> I always think of cool Korean guys and the way they like to dress.</p>
+<figure class="pics"><div><img src="img/tf2.webp" width="1320" height="673" loading="lazy" alt="Nine Team Fortress 2 characters in color, and below them the same nine as solid dark outlines"><figcaption>Valve designed each TF2 character so you could recognize them at a quick glance from across ctf_2fort</figcaption></div></figure>
+<section class="man" data-man="shape"><div class="stage"><img src="img/man-shape.webp" alt="" width="534" height="1000" loading="lazy"></div><div class="side"><p class=note>The same guy, three ways. Turn the lights off to see just the outline.</p></div></section>
+<figure class="pics even" style="--n:3">
+<div><img src="img/baggy.webp" width="800" height="800" alt="Man sitting by a window in a loose black shirt and black trousers" loading="lazy"><figcaption>Baggy, allowed</figcaption></div>
+<div><img src="img/loose.webp" width="1000" height="666" style="object-position:62% 50%" alt="Man in a relaxed linen shirt tucked into pleated cream trousers" loading="lazy"><figcaption>Loose, also allowed</figcaption></div>
+<div><img src="img/slim.webp" width="599" height="1000" alt="Man in a fitted black shirt tucked into slim grey trousers" loading="lazy"><figcaption>Slim, also allowed</figcaption></div></figure>
+<h2>Pants</h2>
+<p><b>Pants</b> are so important! They can be slim, straight, baggy, tapered, or anywhere in between. They can be worn high or low. They all affect your silhouette.</p>
+<section class="man" data-man="pants"><div class="stage"><img src="img/man-pants.webp" alt="" width="534" height="1000" loading="lazy"></div><div class="side"></div></section>
+<p>There is roughly a “rule of thirds” I think James mentioned it too. What it means is: Your pants can be 2/3 of your entire composition. Why?? I dunno, maybe for the same reasons we like it in photography, or maybe because of Fibonacci or <i>e.</i> Also it makes you look taller. Thus, you can wear them higher, or crop your shirt, or simply tuck in your top. You can also wear a short jacket such as a bomber or trucker.</p>
+<section class="pair"><div class="two"><div data-man="half"><div class="stage"><img src="img/man-half.webp" alt="" width="534" height="1000" loading="lazy"></div></div><div data-man="thirds"><div class="stage"><img src="img/man-thirds.webp" alt="" width="534" height="1000" loading="lazy"></div></div></div><p class="note">50/50 on the left, 2/3 on the right. The number is how much of him is legs, not counting his head.</p><div id="ways"></div></section>
+<p><b>Do I need to wear baggy pants because it’s 2027?</b> No! Not unless you like them! <b>BUT</b> I would try on one pair and notice if you feel cooler or lamer than before. Straight or wide leg is a good contemporary middle ground for most people. <b>Can I keep wearing my skinny jeans from high school?</b> If you want, but I wouldn’t!</p>
+<figure class="pics even" style="--n:3">
+<img src="img/ralph-shearling.webp" width="590" height="800" alt="Ralph Lauren ad: a brown shearling-collared leather jacket over a khaki shirt and pale jeans" loading="lazy">
+<img src="img/ralph-vest.webp" width="719" height="900" alt="A cowboy hat, denim shirt, padded vest and jeans, worn on an old turquoise truck" loading="lazy">
+<img src="img/patterned-shirt.webp" width="720" height="900" alt="Man at a workbench in a dark patterned camp-collar shirt over a white tee" loading="lazy"></figure>
+<h2>Layering</h2>
+<p><b>Layering</b> is a whole thing. <b>Ralph Lauren</b> (you’ve heard of him - he’s a real guy!) is the king of this, though maybe he goes overboard sometimes. It adds both visual interest (you are wearing a variety of pieces that you have figured out how to work together cohesively, cool) and functionality (you can take off your sweater when it gets warm). If you want reference, just look at the Polo bear. He’s got that sh** on.</p>
+<figure class="pics even" style="--n:2;max-width:760px"><img src="img/polo-bears.webp" width="720" height="720" style="object-fit:contain" alt="Eight Polo bears, each in a different layered outfit" loading="lazy"><img src="img/bear-sweater.webp" width="715" height="900" alt="Cream sweater with a Polo bear in a safari suit and blue scarf" loading="lazy"></figure>
+<section class="man" data-man="layers"><div class="stage"><img src="img/man-layers.webp" alt="" width="534" height="1000" loading="lazy"></div><div class="side"><p class=note>Thinnest first, one at a time.</p></div></section>
+<p>The <b>Ralph Tuck</b> is when you button just the bottom of your shirt, keeping it together and letting your next inside layer poke through. You can usually wear anything over anything else, with some guidelines: Thinner layers go on the inside. Tee-shirt, button-down, sweater, vest, jacket, for instance. Don’t repeat the same type of item. A button-down shirt under a leather jacket is cool. A button-down shirt under a button-down shirt is a little crazy. But counter-example, Ralph did it, so who knows. <b>Texture</b>- layers are most interesting when each has a different tactile sensibility. Smooth fabric over smooth fabric, boring! Wool scarf over denim shirt over cotton tee? Cool!!</p>
+<figure class="pics small"><img src="img/ralph-tuck.webp" width="414" height="739" alt="Man in a burgundy cap, short dark jacket, open striped shirt tucked into high green trousers, and loafers" loading="lazy"></figure>
+<section class="man" data-man="ralph"><div class="stage"><img src="img/man-ralph.webp" alt="" width="534" height="1000" loading="lazy"></div><div class="side"></div></section>
+<h2>Fabric</h2>
+<p>With some exceptions, natural fibers are the way to go. They breathe, they’re softer, they smell good. I had an Airism™ shirt I stopped wearing because it always smelled way worse than my other shirts. Plastic can hold onto B.O like nobody’s business. Polyester and acrylic are more often than not imitation fabrics found in cheap clothes. The exceptions: does this poly have a purpose? Is this a ripstop hiking pant? Is this a liner to keep you warm? <b>If it’s plastic, check if it’s plastic on purpose or to cut corners.</b> Fleece is often poly and is ‘accepted’. When I got into messenger bags I realized that the military loves nylon and cordura. These are plastic fibers that tend to age nicely and wear well and each has a specific purpose. Hikers say ‘cotton kills’ because it absorbs moisture and makes you cold when you sweat. Wool is actually great here because it insulates when damp.</p>
+<p>Writing this article I found that the <a href="https://ahc.leeds.ac.uk/media/news/article/2952/new-research-shows-price-is-not-a-reliable-guide-to-t-shirt-durability">t-shirts that last the longest have some degree of synthetic fiber in them</a>. A thorn in my side of clean morals and black and white guidelines.</p>
+<h2>Fast fashion</h2>
+<p>Sneer! I hate Zara and H&amp;M because of woke! No, not quite! There’s been a lot of research into how these stores operate. Yeah you can get a shirt for $15 but there’s a few things you should know about that shirt:</p>
+<ol><li>it was probably made with cheap labor in poor conditions</li><li>it might fall apart in a year</li><li>it was created in a lab setting to perfectly imitate what is trending at this millisecond (like how Doritos are scientifically addictive)</li><li>if it looks unique or offbeat it is likely just <a href="https://vulcanpost.com/583079/6-times-zara-photocopied-the-designs-from-others/">a more mass-marketed version of something by an actual designer</a></li></ol>
+<p>So, when cycles change, or the seams start to rip, it ends up in a landfill, probably in Ghana or Chile. Once you go through 10 shirts from Zara you could have had one good shirt for 10 years. This is why I’ll accept Uniqlo, they are cheap, but they mostly sell plain basics that you can keep around for a while.</p>
+<p>Does this mean you shouldn’t buy cheap clothes? No! Does this mean all expensive clothes are better? No! Plenty of designer brands use fast fashion techniques and just charge more because of capitalism. Go to the thrift store and you’ll see you can get good old clothes for cheap.</p>
+<h2>How to detect quality at the store</h2>
+<p>Check the seams. Are there threads falling out? Is it oddly light? Is it transparent (in a non-sexy way?)</p>
+<p>Signs clothes will not fall apart: Reasonably hefty. Double stitched, flat felled seams, low plastic content (100% wool is GOAT). Did you know Genuine Leather is the worst kind? Look for full-grain or top-grain leather.</p>
+<p><b>Good for shirts:</b> 100% cotton, linen, silk.</p>
+<p><b>Good for sweaters:</b> Wool, merino, cashmere. They’re all barnyard friends of different softness. Merino is the workhorse (actually a sheep). Cashmere is fancy and soft. I said wool is GOAT but cashmere is actually a goat.</p>
+<p><b>Good for jackets and shells:</b> Leather, nylon, and I’ll accept a little poly. Cotton. Waxed cotton is niche and very cool.</p>
+<h2>Patina</h2>
+<p>As a result, I prefer what Dieter Rams said about industrial design which is “less but better”</p>
+<figure class="pics small"><img src="img/braun.webp" width="692" height="900" alt="Braun radios, record players and a shaver, all plain and mostly white" loading="lazy"></figure>
+<p>My dad used to always take me to the harbor, point at old boats and say “Look at her patina”. When things age gracefully they can be part of your rotation for decades. (I have not been into clothes for decades, yet, so I am taking this as a future promise)</p>
+<p><a href="https://www.instagram.com/p/CYxb5nWtd34/">Look at her patina</a> · <a href="https://www.instagram.com/p/B4I5Vhnn_Rd/">And another</a></p>
+<p>Things that age especially well are denim, leather, and canvas. Especially waxed canvas. They all wrinkle and move with your body for years until your own movement is baked into their outward appearance. Check out these Japanese dudes admiring their red wings, or Pedro Pascal’s coat in Last of Us -which you can buy. (As a side note, this is why people like ‘stitchdown construction’ in their favorite shoes. Eventually you break in the leather around your foot, and it feels like a sock that’s known you for years. But then the sole needs replacing, and when a cobbler can do that without having to buy you a new boot, you keep your shape memories and your dollars). This is the same reason folks don’t like it when their electronics have non-replaceable lithium batteries that get to 70% after 2 years. If you want to see the logical extreme of denim enjoyers, check out <a href="https://www.reddit.com/r/fadedraws">r/fadedraws</a></p>
+<section class="man" data-man="patina"><div class="stage"><img src="img/man-patina.webp" alt="" width="534" height="1000" loading="lazy"></div><div class="side"><p class=note>Raw denim, a leather jacket and leather boots.</p></div></section>
+<p>People mention Anthony Bourdain a lot when speaking about clothes that look “worn”. Not just ‘worn in’ but ‘worn regularly’. He never looks like a mannequin or a trend follower and always looks really cool</p>
+<figure class="pics small"><div><img src="img/bourdain.webp" width="675" height="900" alt="Anthony Bourdain at a café table in a creased black leather jacket, blue scarf and round sunglasses" loading="lazy"><figcaption>Look at her patina</figcaption></div></figure>
+<p>To be fair, he looks like a well-traveled man with a ton of life story, because he is.</p>
+<figure class="pics small"><img src="img/leica.webp" width="530" height="323" alt="Black Leica M4 camera with brass showing through worn paint" loading="lazy"></figure>
+<h2>Shoutout to the Chore Coat</h2>
+<p>It’s been trendy for a while, it came from French dudes who would actually work in them, they’re often made of <i>moleskin</i> which is just a very soft textured cotton. They’re structured enough to dress up with but versatile enough to dress down.</p>
+<section class="man" data-man="chore"><div class="stage"><img src="img/man-chore.webp" alt="" width="534" height="1000" loading="lazy"></div><div class="side"></div></section>
+<h2>On Shoes</h2>
+<p>I stopped wearing sneakers when I moved to the mountains because it’s dirty everywhere. Mostly I rotate between mocs, boots, loafers, etc, especially for leather-adjacent reasons I’ve already outlined. The important rule is that the shoes match the formality of your event, and that your leather belt should match your leather shoes. Like all rules these can be broken. There are some great casual-enough-but-still-nice-looking leather shoes I can recommend, like desert boots, wallabies, and Chelsea boots. Obviously if you’re gonna hit the gym or go running then wear whatever you need.</p>
+<h2>On dryers</h2>
+<p>If you want to keep your clothes for a while, you should hang dry them. It keeps them from shrinking or falling apart. Dryers are fine for your undies but otherwise a little evil. I use cold water too when I can.</p>
+<h2>On scents</h2>
+<p>It’s nice to smell good. The hardest part is figuring out what you like to smell like. My favorites have come by accident. I used acqua de gio aftershave after I just hit puberty because it happened to be in my parents’ mirror. I then bought a bottle and it was my thing for a while. Then I gave it to Jon. I found <i>Jazz Club</i> because I went to a fancy hotel with work and their lotion was this scent. I also got a bottle of that and I still have it. There’s great site - fragrantica - which incidentally feels like a corner of the 2005 internet we all love and miss. You can put in some scents you like and get recommendations for new ones. Next time you’re at the airport, go to the duty free aisle and try some expensive cologne. It’s free. You can take notes.</p>
+<h2>On accessories</h2>
+<p>Wear bags, scarves, sunglasses, hats, and jewelry. They’re all more ways to express yourself and they can be the frosting on your outfit cake. Also you won’t stuff your pockets with the things you’re carrying around.</p>
+</article>
+<script>
+{
+// Every figure is man.html, a slim copy of the fitting room that build.mjs makes, in a frame. It is given his clothes before it starts, and hands back its live state, so his clothes can be changed from here.
+const KEEP=matchMedia('(max-width:600px)').matches?3:5; // how many stay up at once
+const SHOW_AT='900px', SHOWN_AFTER_MS=250;
+const NAVY='#2b3350',WHITE='#f4f2ee',BLUE='#8fb0d8',TAN='#a98555',BROWN='#5a3826';
+const cut=(rise,thigh,knee,hem,inseam=30)=>({rise,thigh,knee,hem,inseam});
+const BARE={preset:'',belt:'none',tee:'none',shirt:'none',front:'buttoned',jacketShut:false,vestShut:false,knitOpen:false,mid:'none',vest:'none',outer:'none',coat:'none',scarf:'none',hat:'none',bag:'none',glasses:'none',chain:'none',watch:'none',pinned:null,outfit:'',scheme:'',dark:false,close:false,wear:.1,shoe:'loafer',sockless:true,fabric:'wool',tab:'pants'};
+const CUTS={Skinny:cut(9,11,7.4,6,32),Slim:cut(9.8,11.8,8.2,6.9,31.5),Straight:cut(10.8,12.6,9.2,8.4,31),Tapered:cut(11.4,13.8,10,7.2,28.5),Wide:cut(12.2,14,11.8,11.2,29.2),Baggy:cut(9.4,15,12.6,11,33.5)};
+const wear=(o,looks)=>({...BARE,cut:CUTS.Straight,...o,looks});
+const base={tee:{color:WHITE,top:'tucked'},oxford:{color:BLUE,top:'tucked'},wool:{color:NAVY},loafer:{color:'#29282c'},sneaker:{color:WHITE}};
+
+/** Everyone waiting to load. They go one at a time, whoever is nearest the middle of the screen first. */
+const waiting=new Set();let loading=false;
+const loadNext=async()=>{
+  if(loading)return;loading=true;
+  while(waiting.size){
+    const off=man=>{const r=man.stage.getBoundingClientRect();return Math.abs(r.top+r.height/2-innerHeight/2)};
+    const man=[...waiting].reduce((a,b)=>off(b)<off(a)?b:a);waiting.delete(man);
+    try{await man.load()}catch(e){console.error(e);man.frame?.remove();man.frame=null;man.stage.classList.add('failed')}
+  }
+  loading=false;
+};
+/** Everyone who is up, the longest unseen first. */
+const up=new Set();
+class Man{
+  constructor(box,state){
+    this.stage=box.querySelector('.stage');this.state=state;
+    new IntersectionObserver(([e])=>{this.near=e.isIntersecting;if(!this.near)waiting.delete(this);else if(up.delete(this))up.add(this);else if(!this.frame){waiting.add(this);loadNext()}},{rootMargin:SHOW_AT}).observe(this.stage);
+  }
+  async load(){
+    const f=this.frame=document.createElement('iframe');f.title='3D man wearing the outfit. Drag, or use the arrow keys, to turn him.';
+    f.wearing=structuredClone(this.state);f.src='man.html';
+    const loaded=new Promise(done=>{f.onload=done});this.stage.append(f);await loaded;if(!f.contentWindow.outfit)throw Error('man.html did not start');await f.contentWindow.started;await new Promise(done=>setTimeout(done,SHOWN_AFTER_MS));
+        this.stage.classList.add('up');up.add(this);if(this.waiting){this.waiting=false;this.apply()}
+    for(const man of up)if(up.size>KEEP&&!man.near)man.stop();
+  }
+  /** Off screen he rests, which costs almost nothing but memory. Only the longest unseen are taken down. */
+  stop(){this.state=JSON.parse(JSON.stringify(this.frame.contentWindow.outfit()));this.frame.remove();this.frame=null;up.delete(this);this.stage.classList.remove('up')}
+  get page(){return this.stage.classList.contains('up')?this.frame.contentDocument:null}
+  put(change){
+    this.changed();
+    const now=this.page&&this.frame.contentWindow.outfit();if(now)this.state=JSON.parse(JSON.stringify(now));
+    this.state={...this.state,...change,cut:{...this.state.cut,...change.cut},looks:{...this.state.looks,...change.looks}};
+    if(this.page)this.apply();else this.waiting=true;
+  }
+  /** Any plain button in the page's own hidden panel makes it dress him again from its state. */
+  apply(){
+    const {page}=this,now=this.frame.contentWindow.outfit(),{dark,...rest}=this.state;Object.assign(now,rest);
+    let go=page.getElementById('from-post');if(!go){go=page.createElement('button');go.id='from-post';page.getElementById('panel').append(go)}
+    go.click();if(now.dark!==dark)page.getElementById('dark').click();
+  }
+  /** The still picture shows the outfit he starts in, so it goes once that changes. */
+  changed(){this.stage.querySelector('img')?.remove()}
+  press(sel){this.changed();this.page?.querySelector(sel)?.click()}
+}
+const at=n=>document.querySelector(`[data-man="${n}"]`);
+/** A row of buttons, of which one is on. */
+const row=(into,options,pick,on)=>{
+  const r=document.createElement('div');r.className='row';r.setAttribute('role','group');
+  for(const [name,value,dot] of options){const b=document.createElement('button');b.type='button';b.textContent=name;if(dot){const d=document.createElement('span');d.className='dot';d.style.background=dot;b.prepend(d)}
+    b.setAttribute('aria-pressed',name===on);b.onclick=()=>{for(const o of r.children)o.setAttribute('aria-pressed',o===b);pick(value)};r.append(b)}
+  into.append(r);return r;
+};
+const slider=(into,id,name,[min,max,step,value],say,slide)=>{
+  const l=document.createElement('label');l.htmlFor=id;l.append(name);const o=document.createElement('output'),i=Object.assign(document.createElement('input'),{type:'range',id,min,max,step,value});i.value=value;o.textContent=say(+value);
+  i.oninput=()=>{o.textContent=say(+i.value);slide(+i.value)};l.append(o,i);into.append(l);return i;
+};
+const lights=(into,man)=>{const r=document.createElement('div');r.className='row';const b=document.createElement('button');b.type='button';b.textContent='Lights off';b.setAttribute('aria-pressed',false);b.onclick=()=>{const dark=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',dark);man.put({dark})};r.append(b);into.append(r)};
+const inches=v=>v.toFixed(1)+' in';
+
+{ // The styles named in the post, as the fitting room's own ready-made outfits
+  const box=at('styles'),side=box.querySelector('.side');
+  const CITY=wear({cut:CUTS.Wide,fabric:'chino',shirt:'oxford',mid:'cardigan',hat:'cap',bag:'tote',glasses:'round',wear:.3},{chino:{color:'#c3a273'},loafer:{color:'#29282c'},oxford:{color:BLUE,fit:'boxy',top:'long'},cardigan:{color:'#2f3a56',fit:'boxy'},cap:{color:'#ddd3c0'}});
+  const man=new Man(box,CITY);
+  row(side,['Cityboy','Heritage','Streetwear','Techwear'].map(n=>[n,n]),n=>man.press(`[data-outfit="${n}"]`),'Cityboy');
+  
+}
+{
+  const box=at('shape'),side=box.querySelector('.side'),black='#29282c';
+  const LOOKS={Slim:{cut:CUTS.Slim,looks:{oxford:{color:black,fit:'slim',top:'tucked'},wool:{color:'#75777b'}}},Relaxed:{cut:CUTS.Straight,looks:{oxford:{color:'#d8ccb4',fit:'regular',top:'regular',material:'linen'},wool:{color:'#cfc6b6'}}},Baggy:{cut:{...CUTS.Baggy,thigh:16,knee:14,hem:12.5},looks:{oxford:{color:black,fit:'boxy',top:'long'},wool:{color:'#29282c'}}}};
+  const man=new Man(box,wear({shirt:'oxford',cut:LOOKS.Baggy.cut},{...base,...LOOKS.Baggy.looks}));
+  row(side,Object.entries(LOOKS),v=>man.put(v),'Baggy');lights(side,man);
+}
+{
+  const box=at('pants'),side=box.querySelector('.side'),man=new Man(box,wear({tee:'tee',fabric:'washed',shoe:'sneaker',sockless:false},{...base,washed:{color:'#6f93bd'}}));
+  let rise;row(side,Object.entries(CUTS),c=>{man.put({cut:{...c,rise:+rise.value}})},'Straight');
+  rise=slider(side,'pants-rise','Worn low or high',[8.5,13.5,.1,10.8],inches,v=>man.put({cut:{rise:v}}));lights(side,man);
+}
+{ // Heights are inches from the floor, from the app's src/shared/body.ts. The share leaves out his head, so it is of the height to the base of his neck.
+  const WAIST=29.8,NECK=60.5,LONG=32.5,CROPPED=40.8,BOMBER=39.2,CAMERA={y:44,aim:35,tall:86},FRONT_Z=4.3;
+  const mark=box=>{const m=document.createElement('div');m.className='mark';m.append(document.createElement('span'));box.querySelector('.stage').append(m);return m};
+  /** Where a height on the front of him is drawn, as a share of the way down the stage. */
+  const down=y=>{const far=CAMERA.tall/2/Math.tan(FOV*Math.PI/360),tip=Math.atan2(CAMERA.y-CAMERA.aim,far),z=far-FRONT_Z,dy=y-CAMERA.y,depth=z*Math.cos(tip)-dy*Math.sin(tip),up=dy*Math.cos(tip)+z*Math.sin(tip);return .5-up/depth/(2*Math.tan(FOV*Math.PI/360))};
+  const FOV=20;
+  const set=(m,y)=>{m.style.top=down(y)*100+'%';m.firstChild.textContent=Math.round(y/NECK*100)+'%'};
+  new Man(at('half'),wear({shirt:'oxford',cut:cut(10.2,12.6,9.2,8.4)},{...base,oxford:{color:BLUE,top:'long'}}));set(mark(at('half')),LONG);
+  const man=new Man(at('thirds'),wear({shirt:'oxford',cut:cut(10.2,12.6,9.2,8.4)},base)),m=mark(at('thirds')),into=document.getElementById('ways');
+  let ends=99,rise;const show=()=>set(m,Math.min(ends,WAIST+ +rise.value));
+  row(into,[['Tuck it in',{ends:99,outer:'none',top:'tucked'}],['Crop it',{ends:CROPPED,outer:'none',top:'cropped'}],['Short jacket',{ends:BOMBER,outer:'bomber',top:'tucked'}]],w=>{ends=w.ends;man.put({outer:w.outer,jacketShut:true,looks:{oxford:{color:BLUE,top:w.top},bomber:{color:'#59614a'}}});show()},'Tuck it in');
+  
+  rise=slider(into,'thirds-rise','Waist height',[8.5,13.5,.1,10.2],inches,v=>{man.put({cut:{rise:v}});show()});show();
+}
+{
+  const box=at('layers'),side=box.querySelector('.side'),L=[['T-shirt',{}],['Button-down',{shirt:'oxford'}],['Sweater',{mid:'cardigan'}],['Vest',{vest:'quilted'}],['Jacket',{outer:'barn'}]];
+  const off={shirt:'none',mid:'none',vest:'none',outer:'none'},upTo=n=>Object.assign({...off},...L.slice(0,n+1).map(l=>l[1]));
+  const looks={...base,oxford:{color:BLUE,material:'chambray',top:'tucked'},cardigan:{color:'#c4b498'},quilted:{color:'#5b5f3f'},barn:{color:'#8f6c43'},washed:{color:'#6f93bd'},boot:{color:BROWN},strap:{color:BROWN}};
+  const man=new Man(box,wear({tee:'tee',fabric:'washed',belt:'strap',shoe:'boot',sockless:false,wear:.35,knitOpen:true,front:'one',...upTo(1)},looks));
+  row(side,L.map(([n],i)=>[(i?'+ ':'')+n,i]),i=>man.put(upTo(i)),'+ Button-down');
+}
+{
+  const box=at('ralph'),side=box.querySelector('.side'),looks={...base,oxford:{color:'#41587f',material:'chambray',fit:'boxy',top:'tucked'},washed:{color:'#6f93bd'},strap:{color:BROWN},loafer:{color:BROWN},cap:{color:'#c3a273'},scarf:{color:'#a4532f'}};
+  const man=new Man(box,wear({tee:'tee',shirt:'oxford',front:'ralph',fabric:'washed',belt:'strap',hat:'cap',cut:CUTS.Straight,wear:.35},looks));
+  row(side,[['Buttoned up','buttoned'],['Ralph Tuck','ralph'],['Wide open','open']],front=>man.put({front}),'Ralph Tuck');
+  const r=row(side,[['Add the wool scarf']],()=>{on=!on;man.put({scarf:on?'scarf':'none'});r.firstChild.setAttribute('aria-pressed',on)});let on=false;
+}
+{
+  const box=at('patina'),side=box.querySelector('.side'),man=new Man(box,wear({tee:'tee',outer:'leather',fabric:'raw',shoe:'boot',sockless:false,wear:.55,cut:CUTS.Straight},{...base,raw:{color:'#26305a'},leather:{color:'#8d5630'},boot:{color:'#8d5630'}}));
+  const say=w=>w<.06?'New':w<.35?'Broken in':w<.72?'Nicely faded':'Beat up'; // the app's own names
+  slider(side,'patina-wear','New to worn in',[0,1,.01,.55],say,wear=>man.put({wear}));
+}
+{
+  const box=at('chore'),side=box.querySelector('.side'),TIE={scarf:'tie',tee:'none',front:'buttoned',shirt:'oxford',fabric:'wool',shoe:'loafer',sockless:false},DOWN={scarf:'none',tee:'tee',shirt:'none',fabric:'washed',shoe:'sneaker',sockless:false};
+  const man=new Man(box,wear({...DOWN,outer:'chore'},{...base,chore:{color:'#1a3b92'},washed:{color:'#6f93bd'},oxford:{color:'#eef0f2',top:'tucked'},wool:{color:'#75777b'}}));
+  row(side,[['Dressed down',DOWN],['Dressed up',TIE]],v=>man.put(v),'Dressed down');
+  row(side,[['Open',false],['Buttoned',true]],jacketShut=>man.put({jacketShut}),'Open');
+  row(side,[['Work blue','#1a3b92'],['Navy','#28324c'],['Olive','#5b5f3f'],['Tan',TAN],['Black','#2a292c']].map(([n,c])=>[n,c,c]),color=>man.put({looks:{chore:{color}}}),'Work blue');
+}
+}
+</script></body></html>

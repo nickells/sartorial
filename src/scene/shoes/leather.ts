@@ -11,9 +11,16 @@ import { REF } from '../art/patterns.ts';
 
 /** Smooth random bumps in 3D, from 0 to 1. */
 const speck = (x: number, y: number, z: number) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
+/** The eight corners of cells worked out lately, and which cell each place holds. Dots next to each other, and the same dot at each stage of wear, mostly share a cell, and this is most of the work of painting leather. */
+const CELLS = 1 << 14, CORNERS = 8, cellAt = new Float64Array(CELLS * 3).fill(NaN), corners = new Float64Array(CELLS * CORNERS);
 export const noise = (x: number, y: number, z: number) => {
-  const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), ease = (t: number) => t * t * (3 - 2 * t), u = ease(x - i), v = ease(y - j), w = ease(z - k);
-  const e00 = lerp(speck(i, j, k), speck(i + 1, j, k), u), e10 = lerp(speck(i, j + 1, k), speck(i + 1, j + 1, k), u), e01 = lerp(speck(i, j, k + 1), speck(i + 1, j, k + 1), u), e11 = lerp(speck(i, j + 1, k + 1), speck(i + 1, j + 1, k + 1), u);
+  const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), fx = x - i, fy = y - j, fz = z - k, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy), w = fz * fz * (3 - 2 * fz);
+  const place = (Math.imul(i, 73856093) ^ Math.imul(j, 19349663) ^ Math.imul(k, 83492791)) & (CELLS - 1), at = place * 3, c = place * CORNERS; // large primes spread neighbouring cells out
+  if (cellAt[at] !== i || cellAt[at + 1] !== j || cellAt[at + 2] !== k) {
+    cellAt[at] = i; cellAt[at + 1] = j; cellAt[at + 2] = k;
+    for (let n = 0; n < CORNERS; n++) corners[c + n] = speck(i + (n & 1), j + ((n >> 1) & 1), k + (n >> 2));
+  }
+  const e00 = lerp(corners[c], corners[c + 1], u), e10 = lerp(corners[c + 2], corners[c + 3], u), e01 = lerp(corners[c + 4], corners[c + 5], u), e11 = lerp(corners[c + 6], corners[c + 7], u);
   return lerp(lerp(e00, e10, v), lerp(e01, e11, v), w);
 };
 export const CAP_Z = 6.75, UPPER_LOW = 1.05, UPPER_HIGH = 4.7;

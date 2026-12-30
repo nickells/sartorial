@@ -3,10 +3,11 @@
 // The same page with src/ps2.css added on top -> ps2.html, and with src/mini.css -> mini.html
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { buildSync } from 'esbuild';
+import { build, buildSync } from 'esbuild';
 const read = f => readFileSync(new URL(f, import.meta.url), 'utf8');
 // Names are kept as written: the wrinkle solver is handed to its background worker as text.
-const bundle = entry => buildSync({ entryPoints: [fileURLToPath(new URL(entry, import.meta.url))], bundle: true, write: false, format: 'iife', target: 'es2022', charset: 'utf8' }).outputFiles[0].text;
+const options = entry => ({ entryPoints: [fileURLToPath(new URL(entry, import.meta.url))], bundle: true, write: false, format: 'iife', target: 'es2022', charset: 'utf8', minifyWhitespace: true, minifySyntax: true });
+const bundle = entry => buildSync(options(entry)).outputFiles[0].text;
 const fill = (template, entry) => read(template).replace('/*SCRIPT*/', () => bundle(entry));
 const page = fill('src/page.template', 'src/main.ts');
 writeFileSync(new URL('index.html', import.meta.url), page);
@@ -19,3 +20,35 @@ version('mini');
 // The weather page has several men in one scene, so the whole fitting room script goes in it as a function, to run once for each, along with the markup that script expects
 const room = read('src/page.template').match(/<main>.*<\/main>/s)[0], crew = `const ROOM = ${JSON.stringify(room)};\nconst play = cast => {\n${bundle('src/main.ts')}\n};\n`;
 writeFileSync(new URL('weather.html', import.meta.url), read('src/weather.template').replace('/*SCRIPT*/', () => crew + bundle('src/weather/main.ts')));
+// The 3D man in style-guide/index.html is the mini page with only what that post needs. His script is its own file, so the browser fetches and compiles it once for all of him.
+/** Every one of these has to be found, so a change in src can't quietly undo one. */
+const swap = (text, pairs) => pairs.reduce((t, [from, to]) => { if (!t.includes(from)) throw Error(`style-guide: "${from}" is no longer there to replace`); return t.replace(from, () => to); }, text);
+const POST_SOURCE = {
+  'shared/version.ts': [
+    ['wrinkles: true, paintAhead: true, keepUp: true', 'wrinkles: true, paintAhead: false, keepUp: true'], // painting every boot in case it is picked is most of the work of starting him
+    ['polygons: null, shrink: 1', 'polygons: null, shrink: 2'], // at the size he is in the post, his clothes are painted finer than a screen can show
+  ],
+  'scene/stage.ts': [['#e8b3c2', '#dedcd8']], // a grey stand instead of the pink one
+  // Leather painted ahead of time by style-guide/leather.ts, which says how the picture is laid out
+  'scene/shoes/leather.ts': [
+    ['return { rows, paint: (art: Art) => {', `const ready = () => (window as any).leather?.[kind], y = (shaft ? 1536 : foot * 768) + stage * h;
+    return { rows: (until: number) => !!ready() || rows(until), paint: (art: Art) => { if (ready()) { [art.c, art.k].forEach((to, i) => to.drawImage(ready(), i * size.w, y, size.w, h, 0, 0, size.w, h)); return; }`],
+  ],
+};
+const forPost = { name: 'post', setup: b => b.onLoad({ filter: /[\\/]src[\\/].*\.ts$/ }, ({ path }) => {
+  const swaps = Object.entries(POST_SOURCE).find(([file]) => path.replaceAll('\\', '/').endsWith(`/src/${file}`)); return swaps && { contents: swap(readFileSync(path, 'utf8'), swaps[1]), loader: 'ts' };
+}) };
+const man = await build({ ...options('src/main.ts'), plugins: [forPost] });
+writeFileSync(new URL('style-guide/man.js', import.meta.url), man.outputFiles[0].text);
+const mini = readFileSync(new URL('mini.html', import.meta.url), 'utf8'), THREE_TAG = mini.match(/<script src="[^"]*three[^"]*"><\/script>/)[0];
+writeFileSync(new URL('style-guide/man.html', import.meta.url), swap(mini.slice(0, mini.indexOf(THREE_TAG)), [
+  [mini.match(/<link rel="stylesheet"[^>]*>\n/)[0], ''], // the font is only for the panel, which is hidden
+  [mini.match(/<meta name="claude:search"[^>]*>\n/)[0], ''],
+]) + `<script>
+// The post sets what he wears, and reads it back. He starts once the leather he has on is here, and the other comes after.
+window.leather = {};
+const fetchLeather = kind => { const i = new Image(); i.src = \`img/leather-\${kind}.webp\`; return i.decode().then(() => { leather[kind] = i; }, () => {}); }; // without it he paints his own
+const wearing = frameElement?.wearing ?? {}, LEATHER = ['loafer', 'boot'];
+const first = LEATHER.includes(wearing.shoe) ? fetchLeather(wearing.shoe) : Promise.resolve();
+window.started = new Promise(done => { window.claude = { hot: { snapshot: f => { window.outfit = f; }, ready: start => first.then(() => { start(wearing); done(); LEATHER.filter(k => k !== wearing.shoe).forEach(fetchLeather); }) } }; });
+</script>\n${THREE_TAG}\n<script src="man.js"></script>\n</body>\n</html>\n`);
