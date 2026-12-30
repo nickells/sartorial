@@ -31,91 +31,154 @@ figcaption,.note{font:14px/1.5 var(--ui);color:var(--soft);margin-top:8px}
 .side,#ways{max-width:580px;margin:12px auto 0}.note{text-align:center;margin:0 0 12px}
 .row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:10px}
 button{font:15px/1.3 var(--ui);min-height:44px;padding:4px 13px;border:1px solid #e6e6e6;border-radius:6px;background:none;color:var(--soft);cursor:pointer}
-button:hover{color:var(--ink)}button[aria-pressed=true]{border-color:#777;color:var(--ink)}
+button:hover:enabled{color:var(--ink)}button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{border-color:#777;color:var(--ink)}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px}
 label{max-width:400px;margin-inline:auto;display:flex;justify-content:space-between;flex-wrap:wrap;font-size:15px;color:var(--soft);margin-top:6px}output{color:var(--ink);font-variant-numeric:tabular-nums}
 input[type=range]{flex:0 0 100%;height:40px;margin:0;accent-color:#555;cursor:pointer}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+/* Four of them need more room than the text has */
+.four{grid-template-columns:repeat(4,minmax(0,1fr));width:min(880px,100vw - 40px);margin-left:50%;transform:translateX(-50%)}.four .stage{height:400px}
 .mark{position:absolute;left:0;width:20%;border-top:2px solid var(--mark);color:var(--mark);font-size:20px;line-height:1;transition:top .3s;z-index:1;pointer-events:none}.mark span{position:absolute;bottom:6px;left:0}
-@media(max-width:600px){body{font-size:17px}article{padding-top:40px}.pics.even{gap:6px}.pair .stage{height:340px}.mark{font-size:15px}}
+/* A photo next to a 3D man, and a small photo with the text running past it. Phones stack them. */
+@media(min-width:601px){.beside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:center;margin:36px 0 44px}.beside>*{margin:0}
+.pics.right{float:right;width:240px;margin:8px 0 16px 28px}h2,.man,.pair,.pics:not(.right){clear:both}}
+@media(max-width:600px){body{font-size:17px}article{padding-top:40px}.pics.even{gap:6px}.pair .stage{height:340px}.four{grid-template-columns:repeat(2,minmax(0,1fr))}.mark{font-size:15px}}
+/* Click a photo to fill the screen with it */
+.pics img{cursor:zoom-in}
+#big{margin:auto;padding:0;border:0;background:none;max-width:none;max-height:none;cursor:zoom-out}#big::backdrop{background:rgb(0 0 0/.85)}
+#big img{max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);border-radius:3px}html:has(#big[open]){overflow:hidden}
 @media(prefers-reduced-motion:reduce){.stage iframe,.stage img,.mark{transition:none}}
 </style></head><body>
 <article>
 <h1>Everything I’ve learned about clothes, style, and shopping</h1>
-<p>“Nick I want to redo my wardrobe this year”, he says! Great! I’ve been getting more and more into dressing myself for years now and I feel like I am at a point where I can write a post about things that I know. This is for my friends so it’s gonna be informal, informative, and full of my own opinions and research-and-youtube-backed takes</p>
+<p>“Nick, I want to redo my wardrobe this year”, he says! Great! I’ve been getting more and more into dressing myself for years now and I feel like I am at a point where I can write a post about things that I know. This is for my friends so it’s gonna be informal, informative, and full of my own opinions and research-and-youtube-backed takes.</p>
 <h2>Where do I start?</h2>
-<p>I think James from Speeed said it well. Go online, and look at guys that you think look cool. Save them to a folder on your phone, or a Pinterest board if you’re feeling fancy. Where do you find pictures of dapper men online? There’s a few Reddits of varying degrees of quality, you can go on Pinterest or Instagram and search “menswear inspo”, or just look at people’s outfits out of context when you’re scrolling elsewhere. Some starting keywords: “Streetwear” “Heritage wear” “Cityboy” “Techwear” “Japanese fashion” “Korean fashion”. Because of algorithms, if you do this once, they won’t leave you alone.</p>
-<section class="man" data-man="styles"><div class="stage"><img src="img/man-styles.webp" alt="" width="534" height="1000" loading="lazy"></div><div class="side"><p class=note>Four of those, on one guy. Drag him to turn him around.</p></div></section>
-<p><b>Then,</b> think about why you like them. Maybe it’s a cool shirt. You now have permission to look for a similar shirt. You can find one anywhere from eBay to goodwill to Uniqlo. <b>Pro tip:</b> measure a shirt that you think fits really well, give its measurements to your AI Agent of choice, and then reference it when you see something online to ask if it’ll fit properly. A lot of reputable resale sites will post measurements along with the listing.</p>
-<p><b>You can wear anything!</b> You can take inspiration from anime. Sci-fi. Fiction. There’s a whole crew of people dressing like cyberpunk antiheroes on a daily basis. You don’t have to wear a whole outfit, maybe you are inspired and get some cool pants to throw into your rotation. If you feel good in your clothes people won’t question whether or not they belong on you. Blade Runner has a whole culture of amazing jackets. <a href="https://www.gq-magazine.co.uk/article/blade-runner-2099-stone-island-27-11-26">Here’s the coat from the new Blade Runner show</a>.</p>
+<p>I think <a href="https://www.youtube.com/watch?v=_NXYpEMEZPc">James from the YouTube channel Speeed</a> said it well. Go online, and look at guys that you think look cool. Save them to a folder on your phone, or a Pinterest board if you’re feeling fancy. Where do you find pictures of dapper men online? There’s a few Reddits of varying degrees of quality (<a href="https://www.reddit.com/r/malefashionadvice/">r/malefashionadvice</a>, <a href="https://www.reddit.com/r/mensfashion/">r/mensfashion</a>, <a href="https://www.reddit.com/r/throwingfits/">r/throwingfits</a>), you can go on Pinterest or Instagram and search “menswear inspo”, or just look at people’s outfits out of context when you’re scrolling elsewhere. Some starting keywords: “Streetwear”, “Heritage wear”, “Cityboy”, “Techwear”, “Japanese fashion”, “Korean fashion”. Because of algorithms, if you do this once, they won’t leave you alone.</p>
+<section class="man" data-man="styles"><div class="stage"><img src="img/man-styles.webp" alt="" width="534" height="1000" loading="lazy"></div><div class="side"><p class="note">Drag to rotate</p></div></section>
+<p><b>Then,</b> think about why you like them. Maybe it’s a cool shirt. You now have permission to look for a similar shirt. You can find one anywhere from eBay to Goodwill to Uniqlo. <b>Pro tip:</b> measure a shirt that you think fits really well, give its measurements to your AI agent of choice, and then reference it when you see something online to ask if it’ll fit properly. A lot of reputable resale sites will post measurements along with the listing.</p>
+<p><b>You can wear anything!</b> You can take inspiration from anime. Sci-fi. Fiction. There’s a whole crew of people in <a href="https://www.reddit.com/r/techwear/">r/techwear</a> dressing like cyberpunk antiheroes on a daily basis. You don’t have to wear a whole outfit, maybe you are inspired and get some cool pants to throw into your rotation. If you feel good in your clothes, people won’t question whether or not they belong on you. Blade Runner has a whole culture of amazing jackets. <a href="https://www.gq-magazine.co.uk/article/blade-runner-2099-stone-island-27-11-26">Here’s the coat from the new Blade Runner show</a>. Stone Island is a real company who makes <a href="https://www.stoneisland.com/en-us/collection/coats-and-jackets">real jackets</a>, which are pricey but generally quite nice.</p>
+<figure class="pics"><div><img src="img/blade-runner-coat.webp" width="1164" height="873" alt="Front and back of a long petrol green hooded cape with a short, darker green jacket over it" loading="lazy"><figcaption>Michelle Yeoh’s coat from Blade Runner 2099. Photo: Stone Island</figcaption></div></figure>
 <h2>Fit is important</h2>
-<p>We know this. We mostly think about how suits fit, and we mostly think about one right way that clothes should fit. However, it’s good to realize you can wear ‘slim’ or ‘relaxed’ or even ‘baggy’ clothes and they all evoke a different mood. It’s all about how you want to come across, and it’s also all about your <b>Silhouette.</b> I always think of cool Korean guys and the way they like to dress.</p>
+<p>We know this. We mostly think about how suits fit, and we mostly think about one right way that clothes should fit. I will assume by now you know how clothes fit. However, it’s good to realize you can wear ‘slim’ or ‘relaxed’ or even ‘baggy’ clothes and they all evoke a different mood. You can get a relaxed fit from clothes that are slightly too big if you cuff the pants or sleeves and just leave it like that permanently. Or find a tailor. It’s all about how you want to come across, and it’s also all about your <b>Silhouette.</b> Silhouette is the first thing people will notice about you from across the street and will affect how you are perceived.</p>
 <figure class="pics"><div><img src="img/tf2.webp" width="1320" height="673" loading="lazy" alt="Nine Team Fortress 2 characters in color, and below them the same nine as solid dark outlines"><figcaption>Valve designed each TF2 character so you could recognize them at a quick glance from across ctf_2fort</figcaption></div></figure>
-<section class="man" data-man="shape"><div class="stage"><img src="img/man-shape.webp" alt="" width="534" height="1000" loading="lazy"></div><div class="side"><p class=note>The same guy, three ways. Turn the lights off to see just the outline.</p></div></section>
+<section class="man" data-man="shape"><div class="stage"><img src="img/man-shape.webp" alt="" width="534" height="1000" loading="lazy"></div><div class="side"></div></section>
 <figure class="pics even" style="--n:3">
-<div><img src="img/baggy.webp" width="800" height="800" alt="Man sitting by a window in a loose black shirt and black trousers" loading="lazy"><figcaption>Baggy, allowed</figcaption></div>
+<div><img src="img/slim.webp" width="599" height="1000" alt="Man in a fitted black shirt tucked into slim grey trousers" loading="lazy"><figcaption>Slim, allowed</figcaption></div>
 <div><img src="img/loose.webp" width="1000" height="666" style="object-position:62% 50%" alt="Man in a relaxed linen shirt tucked into pleated cream trousers" loading="lazy"><figcaption>Loose, also allowed</figcaption></div>
-<div><img src="img/slim.webp" width="599" height="1000" alt="Man in a fitted black shirt tucked into slim grey trousers" loading="lazy"><figcaption>Slim, also allowed</figcaption></div></figure>
+<div><img src="img/baggy.webp" width="800" height="800" alt="Man sitting by a window in a loose black shirt and black trousers" loading="lazy"><figcaption>Baggy, also allowed</figcaption></div></figure>
 <h2>Pants</h2>
 <p><b>Pants</b> are so important! They can be slim, straight, baggy, tapered, or anywhere in between. They can be worn high or low. They all affect your silhouette.</p>
 <section class="man" data-man="pants"><div class="stage"><img src="img/man-pants.webp" alt="" width="534" height="1000" loading="lazy"></div><div class="side"></div></section>
-<p>There is roughly a “rule of thirds” I think James mentioned it too. What it means is: Your pants can be 2/3 of your entire composition. Why?? I dunno, maybe for the same reasons we like it in photography, or maybe because of Fibonacci or <i>e.</i> Also it makes you look taller. Thus, you can wear them higher, or crop your shirt, or simply tuck in your top. You can also wear a short jacket such as a bomber or trucker.</p>
-<section class="pair"><div class="two"><div data-man="half"><div class="stage"><img src="img/man-half.webp" alt="" width="534" height="1000" loading="lazy"></div></div><div data-man="thirds"><div class="stage"><img src="img/man-thirds.webp" alt="" width="534" height="1000" loading="lazy"></div></div></div><p class="note">50/50 on the left, 2/3 on the right. The number is how much of him is legs, not counting his head.</p><div id="ways"></div></section>
+<p>There is a rough “rule of thirds”. I think James mentioned it too. What it means is: Your pants can be 2/3 of your entire composition. Why?? Maybe for the same reasons we like it in photography, or maybe because of Fibonacci or <i>φ.</i> Also, it makes you look taller. Thus, you can wear them higher, or crop your shirt, or simply tuck in your top. You can also wear a short jacket such as a bomber or trucker.</p>
+<section class="pair"><div class="two"><div data-man="half"><div class="stage"><img src="img/man-half.webp" alt="" width="534" height="1000" loading="lazy"></div></div><div data-man="thirds"><div class="stage"><img src="img/man-thirds.webp" alt="" width="534" height="1000" loading="lazy"></div></div></div><p class="note">Percentage of his height that is legs, not counting the head</p><div id="ways"></div></section>
+<p>If you don’t feel comfortable wearing your pants up high, you can put another layer on top.</p>
+<section class="man" data-man="cover"><div class="stage"><img src="img/man-cover.webp" alt="" width="534" height="1000" loading="lazy"></div><div class="side"></div></section>
 <p><b>Do I need to wear baggy pants because it’s 2027?</b> No! Not unless you like them! <b>BUT</b> I would try on one pair and notice if you feel cooler or lamer than before. Straight or wide leg is a good contemporary middle ground for most people. <b>Can I keep wearing my skinny jeans from high school?</b> If you want, but I wouldn’t!</p>
-<figure class="pics even" style="--n:3">
-<img src="img/ralph-shearling.webp" width="590" height="800" alt="Ralph Lauren ad: a brown shearling-collared leather jacket over a khaki shirt and pale jeans" loading="lazy">
-<img src="img/ralph-vest.webp" width="719" height="900" alt="A cowboy hat, denim shirt, padded vest and jeans, worn on an old turquoise truck" loading="lazy">
-<img src="img/patterned-shirt.webp" width="720" height="900" alt="Man at a workbench in a dark patterned camp-collar shirt over a white tee" loading="lazy"></figure>
 <h2>Layering</h2>
-<p><b>Layering</b> is a whole thing. <b>Ralph Lauren</b> (you’ve heard of him - he’s a real guy!) is the king of this, though maybe he goes overboard sometimes. It adds both visual interest (you are wearing a variety of pieces that you have figured out how to work together cohesively, cool) and functionality (you can take off your sweater when it gets warm). If you want reference, just look at the Polo bear. He’s got that sh** on.</p>
+<p><b>Layering</b> is a whole thing.</p>
+<figure class="pics even" style="--n:3">
+<div><img src="img/ralph-shearling.webp" width="590" height="800" alt="Ralph Lauren ad: a brown shearling-collared leather jacket over a khaki shirt and pale jeans" loading="lazy"><figcaption>Ralph Lauren</figcaption></div>
+<div><img src="img/ralph-vest.webp" width="719" height="900" alt="A cowboy hat, denim shirt, padded vest and jeans, worn on an old turquoise truck" loading="lazy"><figcaption>Ralph Lauren</figcaption></div>
+<div><img src="img/patterned-shirt.webp" width="720" height="900" alt="Man at a workbench in a dark patterned camp-collar shirt over a white tee" loading="lazy"><figcaption>Not Ralph Lauren</figcaption></div></figure>
+<p><b>Ralph Lauren</b> (you’ve heard of him - he’s a real guy!) is the king of this, though maybe he goes overboard sometimes. It adds both visual interest (you are wearing a variety of pieces that you have figured out how to work together cohesively, cool) and functionality (you can take off your sweater when it gets warm). If you want reference, just look at the Polo bear. He’s got that sh** on.</p>
 <figure class="pics even" style="--n:2;max-width:760px"><img src="img/polo-bears.webp" width="720" height="720" style="object-fit:contain" alt="Eight Polo bears, each in a different layered outfit" loading="lazy"><img src="img/bear-sweater.webp" width="715" height="900" alt="Cream sweater with a Polo bear in a safari suit and blue scarf" loading="lazy"></figure>
-<section class="man" data-man="layers"><div class="stage"><img src="img/man-layers.webp" alt="" width="534" height="1000" loading="lazy"></div><div class="side"><p class=note>Thinnest first, one at a time.</p></div></section>
-<p>The <b>Ralph Tuck</b> is when you button just the bottom of your shirt, keeping it together and letting your next inside layer poke through. You can usually wear anything over anything else, with some guidelines: Thinner layers go on the inside. Tee-shirt, button-down, sweater, vest, jacket, for instance. Don’t repeat the same type of item. A button-down shirt under a leather jacket is cool. A button-down shirt under a button-down shirt is a little crazy. But counter-example, Ralph did it, so who knows. <b>Texture</b>- layers are most interesting when each has a different tactile sensibility. Smooth fabric over smooth fabric, boring! Wool scarf over denim shirt over cotton tee? Cool!!</p>
-<figure class="pics small"><img src="img/ralph-tuck.webp" width="414" height="739" alt="Man in a burgundy cap, short dark jacket, open striped shirt tucked into high green trousers, and loafers" loading="lazy"></figure>
+<section class="man" data-man="layers"><div class="stage"><img src="img/man-layers.webp" alt="" width="534" height="1000" loading="lazy"></div><div class="side"></div></section>
+<p>You can usually wear anything over anything else, with some guidelines: Thinner layers go on the inside. Tee-shirt, button-down, sweater, vest, jacket, for instance. Don’t repeat the same type of item. A button-down shirt under a leather jacket is cool. A button-down shirt under a button-down shirt is a little crazy. But counter-example, Ralph did it, so who knows.</p>
+<figure class="pics small"><div><img src="img/ralph-two-shirts.webp" width="641" height="641" alt="Ralph Lauren leaning on a red pickup in an open olive shirt over an open denim shirt and white tee" loading="lazy"><figcaption>Ralph Lauren with many shirts</figcaption></div></figure>
+<p><b>Texture</b> - layers are most interesting when each has a different tactile sensibility. Smooth fabric over smooth fabric, boring! Wool scarf over denim shirt over cotton tee? Cool!! (Actually, this is probably what Ralph was thinking above.)</p>
+<p>The <b>Ralph Tuck</b> is when you button just the bottom of your shirt, keeping it together and letting your next inside layer poke through.</p>
+<div class="beside">
+<figure class="pics"><div><img src="img/ralph-tuck.webp" width="414" height="739" alt="Man in a burgundy cap, short dark jacket, open striped shirt tucked into high green trousers, and loafers" loading="lazy"><figcaption>Cool guy sporting a Ralph Tuck</figcaption></div></figure>
 <section class="man" data-man="ralph"><div class="stage"><img src="img/man-ralph.webp" alt="" width="534" height="1000" loading="lazy"></div><div class="side"></div></section>
-<h2>Fabric</h2>
-<p>With some exceptions, natural fibers are the way to go. They breathe, they’re softer, they smell good. I had an Airism™ shirt I stopped wearing because it always smelled way worse than my other shirts. Plastic can hold onto B.O like nobody’s business. Polyester and acrylic are more often than not imitation fabrics found in cheap clothes. The exceptions: does this poly have a purpose? Is this a ripstop hiking pant? Is this a liner to keep you warm? <b>If it’s plastic, check if it’s plastic on purpose or to cut corners.</b> Fleece is often poly and is ‘accepted’. When I got into messenger bags I realized that the military loves nylon and cordura. These are plastic fibers that tend to age nicely and wear well and each has a specific purpose. Hikers say ‘cotton kills’ because it absorbs moisture and makes you cold when you sweat. Wool is actually great here because it insulates when damp.</p>
-<p>Writing this article I found that the <a href="https://ahc.leeds.ac.uk/media/news/article/2952/new-research-shows-price-is-not-a-reliable-guide-to-t-shirt-durability">t-shirts that last the longest have some degree of synthetic fiber in them</a>. A thorn in my side of clean morals and black and white guidelines.</p>
-<h2>Fast fashion</h2>
-<p>Sneer! I hate Zara and H&amp;M because of woke! No, not quite! There’s been a lot of research into how these stores operate. Yeah you can get a shirt for $15 but there’s a few things you should know about that shirt:</p>
-<ol><li>it was probably made with cheap labor in poor conditions</li><li>it might fall apart in a year</li><li>it was created in a lab setting to perfectly imitate what is trending at this millisecond (like how Doritos are scientifically addictive)</li><li>if it looks unique or offbeat it is likely just <a href="https://vulcanpost.com/583079/6-times-zara-photocopied-the-designs-from-others/">a more mass-marketed version of something by an actual designer</a></li></ol>
-<p>So, when cycles change, or the seams start to rip, it ends up in a landfill, probably in Ghana or Chile. Once you go through 10 shirts from Zara you could have had one good shirt for 10 years. This is why I’ll accept Uniqlo, they are cheap, but they mostly sell plain basics that you can keep around for a while.</p>
-<p>Does this mean you shouldn’t buy cheap clothes? No! Does this mean all expensive clothes are better? No! Plenty of designer brands use fast fashion techniques and just charge more because of capitalism. Go to the thrift store and you’ll see you can get good old clothes for cheap.</p>
-<h2>How to detect quality at the store</h2>
-<p>Check the seams. Are there threads falling out? Is it oddly light? Is it transparent (in a non-sexy way?)</p>
-<p>Signs clothes will not fall apart: Reasonably hefty. Double stitched, flat felled seams, low plastic content (100% wool is GOAT). Did you know Genuine Leather is the worst kind? Look for full-grain or top-grain leather.</p>
-<p><b>Good for shirts:</b> 100% cotton, linen, silk.</p>
-<p><b>Good for sweaters:</b> Wool, merino, cashmere. They’re all barnyard friends of different softness. Merino is the workhorse (actually a sheep). Cashmere is fancy and soft. I said wool is GOAT but cashmere is actually a goat.</p>
-<p><b>Good for jackets and shells:</b> Leather, nylon, and I’ll accept a little poly. Cotton. Waxed cotton is niche and very cool.</p>
-<h2>Patina</h2>
-<p>As a result, I prefer what Dieter Rams said about industrial design which is “less but better”</p>
-<figure class="pics small"><img src="img/braun.webp" width="692" height="900" alt="Braun radios, record players and a shaver, all plain and mostly white" loading="lazy"></figure>
-<p>My dad used to always take me to the harbor, point at old boats and say “Look at her patina”. When things age gracefully they can be part of your rotation for decades. (I have not been into clothes for decades, yet, so I am taking this as a future promise)</p>
-<p><a href="https://www.instagram.com/p/CYxb5nWtd34/">Look at her patina</a> · <a href="https://www.instagram.com/p/B4I5Vhnn_Rd/">And another</a></p>
-<p>Things that age especially well are denim, leather, and canvas. Especially waxed canvas. They all wrinkle and move with your body for years until your own movement is baked into their outward appearance. Check out these Japanese dudes admiring their red wings, or Pedro Pascal’s coat in Last of Us -which you can buy. (As a side note, this is why people like ‘stitchdown construction’ in their favorite shoes. Eventually you break in the leather around your foot, and it feels like a sock that’s known you for years. But then the sole needs replacing, and when a cobbler can do that without having to buy you a new boot, you keep your shape memories and your dollars). This is the same reason folks don’t like it when their electronics have non-replaceable lithium batteries that get to 70% after 2 years. If you want to see the logical extreme of denim enjoyers, check out <a href="https://www.reddit.com/r/fadedraws">r/fadedraws</a></p>
-<section class="man" data-man="patina"><div class="stage"><img src="img/man-patina.webp" alt="" width="534" height="1000" loading="lazy"></div><div class="side"><p class=note>Raw denim, a leather jacket and leather boots.</p></div></section>
-<p>People mention Anthony Bourdain a lot when speaking about clothes that look “worn”. Not just ‘worn in’ but ‘worn regularly’. He never looks like a mannequin or a trend follower and always looks really cool</p>
-<figure class="pics small"><div><img src="img/bourdain.webp" width="675" height="900" alt="Anthony Bourdain at a café table in a creased black leather jacket, blue scarf and round sunglasses" loading="lazy"><figcaption>Look at her patina</figcaption></div></figure>
-<p>To be fair, he looks like a well-traveled man with a ton of life story, because he is.</p>
-<figure class="pics small"><img src="img/leica.webp" width="530" height="323" alt="Black Leica M4 camera with brass showing through worn paint" loading="lazy"></figure>
+</div>
+<h2>On accessories</h2>
+<p>Wear bags, scarves, sunglasses, hats, and jewelry. They’re all more ways to express yourself and they can be the frosting on your outfit cake. Also, you won’t stuff your pockets with the things you’re carrying around.</p>
+<section class="pair"><div class="two four"><div data-man="fit-one"><div class="stage"><img src="img/man-fit-one.webp" alt="" width="534" height="1000" loading="lazy"></div></div><div data-man="fit-two"><div class="stage"><img src="img/man-fit-two.webp" alt="" width="534" height="1000" loading="lazy"></div></div><div data-man="fit-three"><div class="stage"><img src="img/man-fit-three.webp" alt="" width="534" height="1000" loading="lazy"></div></div><div data-man="fit-four"><div class="stage"><img src="img/man-fit-four.webp" alt="" width="534" height="1000" loading="lazy"></div></div></div><div class="side" id="extras"></div></section>
 <h2>Shoutout to the Chore Coat</h2>
-<p>It’s been trendy for a while, it came from French dudes who would actually work in them, they’re often made of <i>moleskin</i> which is just a very soft textured cotton. They’re structured enough to dress up with but versatile enough to dress down.</p>
-<section class="man" data-man="chore"><div class="stage"><img src="img/man-chore.webp" alt="" width="534" height="1000" loading="lazy"></div><div class="side"></div></section>
-<h2>On Shoes</h2>
-<p>I stopped wearing sneakers when I moved to the mountains because it’s dirty everywhere. Mostly I rotate between mocs, boots, loafers, etc, especially for leather-adjacent reasons I’ve already outlined. The important rule is that the shoes match the formality of your event, and that your leather belt should match your leather shoes. Like all rules these can be broken. There are some great casual-enough-but-still-nice-looking leather shoes I can recommend, like desert boots, wallabies, and Chelsea boots. Obviously if you’re gonna hit the gym or go running then wear whatever you need.</p>
+<p>It’s been trendy for a while, it came from French dudes who would actually work in them, they’re often made of <i>moleskin</i>, which is just a very soft textured cotton. They’re structured enough to dress up with but versatile enough to dress down.</p>
+<figure class="pics" style="--n:2"><div><img src="img/chore-workers.webp" width="1017" height="675" alt="Old photo of seven workmen outside a workshop, most of them in dark chore jackets" loading="lazy"><figcaption>Frenchmen, early 1900s</figcaption></div>
+<div><img src="img/bill-cunningham.webp" width="1100" height="732" alt="Bill Cunningham smiling with his camera in a bright blue French work jacket" loading="lazy"><figcaption>Bill Cunningham, New York Times street photographer</figcaption></div></figure>
+<figure class="pics even" style="--n:3"><div><img src="img/chore-jeans.webp" width="733" height="1100" alt="Man in a faded blue chore jacket, light jeans and black loafers" loading="lazy"></div>
+<div><img src="img/chore-records.webp" width="1000" height="1241" alt="Man in a yellow chore coat, burgundy top and dark green trousers in a record shop" loading="lazy"></div>
+<div><img src="img/chore-trousers.webp" width="768" height="960" alt="Man in a navy chore coat, dark brown trousers and brown leather loafers" loading="lazy"></div><figcaption style="grid-column:1/-1;margin-top:0">Three guys in chore coats</figcaption></figure>
+<h2>Fabric</h2>
+<p>With some exceptions, natural fibers are the way to go. They breathe, they’re softer, they smell good. I had an Airism™ shirt I stopped wearing because it always smelled way worse than my other shirts. Plastic (polyester, nylon, acrylic) can hold onto B.O. like nobody’s business. Polyester and acrylic are more often than not imitation fabrics found in cheap clothes. The exceptions: does this poly have a purpose? Is this a ripstop hiking pant? Is this a liner to keep you warm? Are you meant to sweat in this? <b>If it’s plastic, check if it’s plastic on purpose or to cut corners.</b> Fleece is often poly and is ‘accepted’ because it keeps you warm even when it’s damp, and also because old Patagonias are cool.</p>
+<figure class="pics small right"><div><img src="img/defy-bag.webp" width="900" height="900" alt="Defy Recon Mini messenger bag" loading="lazy"><figcaption>Defy messenger bag in Cordura</figcaption></div></figure>
+<p>When I got into messenger bags, I realized that the military loves nylon, especially Cordura. It’s a synthetic fiber that tends to age nicely and wear well, and it has a specific purpose. Hikers say ‘cotton kills’ because it absorbs moisture and makes you cold when you sweat. Wool is GOAT here because it insulates when damp.</p>
+<p>Writing this article, I found that the <a href="https://ahc.leeds.ac.uk/media/news/article/2952/new-research-shows-price-is-not-a-reliable-guide-to-t-shirt-durability">t-shirts that last the longest often have some synthetic fiber in them</a>, though 4 of the top 10 were 100% cotton. A thorn in my side of clean morals and black-and-white guidelines.</p>
+<p><b>Good for shirts:</b> 100% cotton, linen, silk.</p>
+<p><b>Good for sweaters:</b> Wool (especially merino), cashmere. They’re all barnyard friends of different softness. Merino is the workhorse (actually a sheep). Cashmere is fancy and soft. I said wool is GOAT but cashmere is actually a goat.</p>
+<p><b>Good for jackets and shells:</b> Leather, nylon, and I’ll accept a little poly. Cotton. Waxed cotton is niche and very cool.</p>
+<h2>Fast fashion</h2>
+<p>Sneer! I hate Zara and H&amp;M because of woke! No, not quite! There’s been a lot of research into how these stores operate. Yeah, you can get a shirt for $15, but there’s a few things you should know about that shirt:</p>
+<ol><li>It was probably made with cheap labor in poor conditions</li><li>It might fall apart in a year</li><li>It was created in a lab setting to perfectly imitate what is trending at this millisecond (like how Doritos are scientifically addictive)</li><li>If it looks unique or offbeat, it is likely just <a href="https://vulcanpost.com/583079/6-times-zara-photocopied-the-designs-from-others/">a more mass-marketed version of something by an actual designer</a></li></ol>
+<p>So, when cycles change, or the seams start to rip, it gets tossed. A lot of it gets shipped to places like <a href="https://time.com/7307662/ghana-africa-fast-fashion-waste-pollution/">Ghana</a>, where it fills up people’s neighborhoods, and entire economies are built on sorting through it. (Don’t trust the neighborhood clothing donation bin.) The Brandy Melville documentary goes to Ghana to show it.</p>
+<figure class="pics"><div><img src="img/accra-beach.webp" width="1300" height="731" alt="Heaps of discarded clothes covering a beach in Accra, with people walking behind them" loading="lazy"><figcaption>Clothes on a beach in Accra, from Brandy Hellville &amp; the Cult of Fast Fashion</figcaption></div></figure>
+<p>By the time you go through 10 bad shirts, you could have had one good one for 10 years. This is why I’ll accept Uniqlo, they are cheap, but they mostly sell plain basics that you can keep around for a while.</p>
+<p>Does this mean you shouldn’t buy cheap clothes? No! Does this mean all expensive clothes are better? No! In that same t-shirt study, a £4 shirt beat a £395 one. Plenty of designer brands use fast fashion techniques and just charge more because of capitalism. Go to the thrift store and you’ll see you can get good old clothes for cheap.</p>
+<h2>On thrifting</h2>
+<p>Thrifting is fun. It’s a treasure hunt, and it’s a good hobby. If you don’t have a good store near you, you can also use Depop, Vinted, Poshmark, and eBay. This is where knowing your measurements comes in handy.</p>
+<h2>How to detect quality at the store</h2>
+<p>Check the seams. Are there threads falling out? Is it oddly light? Is it transparent (in a non-sexy way)?</p>
+<figure class="pics" style="--n:2"><div><img src="img/loose-thread.webp" width="480" height="640" alt="Inside of a black shirt where the seam has come apart and threads hang loose" loading="lazy"><figcaption>Loose threads at a seam. Photo: <a href="https://www.reddit.com/r/sewhelp/comments/rkobmi/help_should_i_get_a_refund_are_these_normal_in/">r/sewhelp on Reddit</a></figcaption></div>
+<div><img src="img/sheer-shirt.webp" width="480" height="640" alt="Thin grey T-shirt hung against a bright window, with a hand behind it showing through" loading="lazy"><figcaption>Shirt you can see a hand through. Photo: <a href="https://www.reddit.com/r/findfashion/comments/vob546/looking_for_super_light_weightsheer_tshirts_like/">r/findfashion on Reddit</a></figcaption></div></figure>
+<p>Signs clothes will not fall apart: Reasonably hefty. Double stitched, flat felled seams, low synthetic content. Did you know “Genuine Leather” is usually the cheap stuff? Look for full-grain or top-grain leather.</p>
+<figure class="pics" style="--n:2"><div><img src="img/flat-felled.webp" width="1024" height="768" alt="Two rows of pale stitching holding a folded seam flat on grey fabric" loading="lazy"><figcaption>Flat felled seam. Photo: <a href="https://www.flickr.com/photos/11597293@N00/4918925112">kellyhogaboom</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></figcaption></div>
+<div><img src="img/double-stitch.webp" width="1024" height="768" alt="Two parallel rows of white stitching curving down the fly of blue jeans" loading="lazy"><figcaption>Double stitching. Photo: <a href="https://www.flickr.com/photos/11597293@N00/9528885560">kellyhogaboom</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></figcaption></div></figure>
+<h2>Patina</h2>
+<p>My dad used to always take me to the harbor, point at old boats and say, “Look at her patina”. When things age gracefully, they can be part of your rotation for decades. (I have not been into clothes for decades, yet, so I am taking this as a future promise.)</p>
+<figure class="pics" style="--n:2"><div><img src="img/patina-bow.webp" width="1080" height="1080" alt="Weathered white wooden bow of an old workboat, with worn ropes around its post" loading="lazy"><figcaption><a href="https://www.instagram.com/p/CYxb5nWtd34/">Look at her patina</a></figcaption></div>
+<div><img src="img/patina-workboat.webp" width="760" height="760" alt="Old workboat at Peggy’s Cove, Nova Scotia, with fishing net and ropes" loading="lazy"><figcaption><a href="https://www.instagram.com/p/B4I5Vhnn_Rd/">And another</a></figcaption></div></figure>
+<p>Things that age especially well are denim, leather, and canvas. Especially waxed canvas. They all wrinkle and move with your body for years until your own movement is baked into their outward appearance. Check out Pedro Pascal’s coat in The Last of Us - which you can <a href="https://huckberry.com/store/flint-and-tinder/category/p/55166-flannel-lined-waxed-trucker-jacket">buy</a>. If you want to see the logical extreme of denim enjoyers, check out <a href="https://www.reddit.com/r/fadedraws">r/FadedRaws</a>.</p>
+<figure class="pics"><div><img src="img/pedro-coat.webp" width="1045" height="699" alt="Pedro Pascal as Joel in The Last of Us, in a grimy, creased tan waxed trucker jacket, beside Bella Ramsey as Ellie" loading="lazy"><figcaption>Pedro Pascal in The Last of Us</figcaption></div></figure>
+<p>Barbour is a company that makes jackets that you buy when you want to feel like an old British farmer. The jackets are famously made of waxed cotton, and people love their unique texture and plastic-free rain repellence. People also love watching them age and posting photos online.</p>
+<figure class="pics" style="--n:2"><div><img src="img/barbour.webp" width="897" height="1350" alt="Vintage black Barbour motorcycle jacket, creased and shiny with wear, with brass snaps and a slanted chest pocket" loading="lazy"><figcaption>Vintage Barbour motorcycle jacket</figcaption></div>
+<div><img src="img/barbour-cuff.webp" width="464" height="700" alt="Close-up of the same jacket’s cuff, ripped along the seam with threads showing" loading="lazy"></div></figure>
+<section class="man" data-man="patina"><div class="stage"><img src="img/man-patina.webp" alt="" width="534" height="1000" loading="lazy"></div><div class="side"></div></section>
+<p>People mention Anthony Bourdain a lot when speaking about clothes that look “worn”. Not just ‘worn in’ but ‘worn regularly’. He never looks like a mannequin or a trend follower and always looks really cool.</p>
+<figure class="pics" style="--n:2"><div><img src="img/bourdain.webp" width="675" height="900" alt="Anthony Bourdain at a café table in a creased black leather jacket, blue scarf and round sunglasses" loading="lazy"><figcaption>Look at her patina</figcaption></div>
+<div><img style="aspect-ratio:3/4;object-fit:contain" src="img/leica.webp" width="530" height="323" alt="Black Leica M4 camera with brass showing through worn paint" loading="lazy"><figcaption>Look at her patina</figcaption></div></figure>
+<p>To be fair, he looks like a well-traveled man with a ton of life story, because he is one.</p>
+<p>I like what Dieter Rams said about industrial design: “less but better”. He meant it as a design philosophy, but you can use it as a consumerism philosophy.</p>
+<figure class="pics small"><div><img src="img/braun.webp" width="692" height="900" alt="Braun radios, record players and a shaver, all plain and mostly white" loading="lazy"><figcaption>The designs of Dieter</figcaption></div></figure>
+<h2>On shoes</h2>
+<p>I stopped wearing sneakers when I moved to the mountains because it’s dirty everywhere. This is just my situation, not a recommendation. Mostly I rotate between mocs, boots, loafers, etc. The important rule is that the shoes match the formality of your event, and that your leather belt should match your leather shoes. Like all rules these can be broken. There are some great casual-enough-but-still-nice-looking leather shoes I can recommend, like desert boots, Wallabees, and Chelsea boots. Obviously if you’re gonna hit the gym or go running, then wear whatever you need.</p>
+<figure class="pics" style="--n:3;align-items:end"><div><img src="img/desert-boot.webp" width="420" height="280" alt="Sand suede ankle boot with two eyelets and a pale crepe sole" loading="lazy"><figcaption>Desert boot</figcaption></div>
+<div><img src="img/wallabee.webp" width="960" height="1280" style="aspect-ratio:4/5;object-fit:cover" alt="A worn pair of black suede moccasin-style lace-up shoes, seen from above" loading="lazy"><figcaption>Wallabees</figcaption></div>
+<div><img src="img/chelsea-boot.webp" width="960" height="634" alt="Brown suede ankle boot with stretchy side panels and no laces" loading="lazy"><figcaption>Chelsea boot</figcaption></div>
+<figcaption style="grid-column:1/-1;margin:0">Photos: <a href="https://commons.wikimedia.org/wiki/File:Clarks_Desert_Boot_in_Sand_May_14.jpg">C &amp; J Clark archive</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>), <a href="https://commons.wikimedia.org/wiki/File:Clarks_Wallabies.jpg">Goodreg3</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>), <a href="https://commons.wikimedia.org/wiki/File:Chelsea_boot,_brown_suede.jpg">Reinthal</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>)</figcaption></figure>
+<figure class="pics"><div><img src="img/desert-boot-outfits.webp" width="1300" height="975" alt="Three outfits with tan suede desert boots: denim shirt and cream trousers, sweatshirt and patched jeans, navy jacket and brown shorts" loading="lazy"><figcaption>Three men in desert boots</figcaption></div></figure>
+<figure class="pics" style="--n:2"><div><img src="img/wallabee-outfit.webp" width="780" height="1170" alt="Man in a pale green belted jacket, wide navy trousers and pale Wallabees" loading="lazy"><figcaption>Man in Wallabees</figcaption></div>
+<div><img src="img/chelsea-boot-outfit.webp" width="1000" height="1500" alt="Man in a checked overshirt, navy sweater, olive cargo trousers and brown suede Chelsea boots" loading="lazy"><figcaption>Man in Chelsea boots</figcaption></div></figure>
+<figure class="pics small right"><div><img src="img/stitchdown.webp" width="768" height="496" alt="Close-up of a worn black boot toe, its leather turned outward and held to the sole by two rows of pale stitching" loading="lazy"><figcaption>Stitchdown construction</figcaption></div></figure>
+<p>Leather shoes mold to your feet the more you wear them. Eventually you break them in, and they feel like a sock that’s known you for years. But then the sole needs replacing. This is why people like ‘stitchdown construction’ in their favorite shoes: when a cobbler can do that without you having to buy a new boot, you keep your shape memories and your dollars. This is the same reason folks don’t like it when their electronics have non-replaceable lithium batteries that get to 70% after 2 years. Check out <a href="https://x.com/doc_kazu_matsu/status/2106395909366173903">this Japanese dude admiring his Red Wings</a>. Those are Goodyear welted, which can be resoled too.</p>
+<figure class="pics small"><div><img src="img/red-wings.webp" width="920" height="1599" alt="Post on X by @doc_kazu_matsu showing Red Wing boots after 1 year, 1 month and 1 week of wear, next to the same boots new" loading="lazy"></div></figure>
+<p>Doc Martens look sewn together but the sole is melted on. Solovairs look the same, can be resoled, and come from the factory that used to make Docs.</p>
 <h2>On dryers</h2>
 <p>If you want to keep your clothes for a while, you should hang dry them. It keeps them from shrinking or falling apart. Dryers are fine for your undies but otherwise a little evil. I use cold water too when I can.</p>
 <h2>On scents</h2>
-<p>It’s nice to smell good. The hardest part is figuring out what you like to smell like. My favorites have come by accident. I used acqua de gio aftershave after I just hit puberty because it happened to be in my parents’ mirror. I then bought a bottle and it was my thing for a while. Then I gave it to Jon. I found <i>Jazz Club</i> because I went to a fancy hotel with work and their lotion was this scent. I also got a bottle of that and I still have it. There’s great site - fragrantica - which incidentally feels like a corner of the 2005 internet we all love and miss. You can put in some scents you like and get recommendations for new ones. Next time you’re at the airport, go to the duty free aisle and try some expensive cologne. It’s free. You can take notes.</p>
-<h2>On accessories</h2>
-<p>Wear bags, scarves, sunglasses, hats, and jewelry. They’re all more ways to express yourself and they can be the frosting on your outfit cake. Also you won’t stuff your pockets with the things you’re carrying around.</p>
+<p>It’s nice to smell good. The hardest part is figuring out what you like to smell like. My favorites have come by accident. I used Acqua di Giò aftershave right after I hit puberty because it happened to be in my parents’ mirror. I then bought a bottle and it was my thing for a while. Then I gave it to Jon. I found <i>Jazz Club</i> because I went to a fancy hotel with work and their lotion was this scent. I also got a bottle of that and I still have it. There’s a great site - <a href="https://www.fragrantica.com/">fragrantica</a> - which incidentally feels like a corner of the 2005 internet we all love and miss. You can put in some scents you like and get recommendations for new ones. Next time you’re at the airport, go to the duty-free aisle and try some expensive cologne. It’s free. You can take notes.</p>
+<h2>Ok, now what?</h2>
+<p>Congratulations! You are now equipped for ethical consumption under capitalism. Please don’t feel the need to buy more clothes, try raiding your closet first. Go screenshot some internet dudes. Take me thrifting with you.</p>
+<p>- Nick</p>
 </article>
+<dialog id="big" aria-label="Enlarged photo"><img alt=""></dialog>
 <script>
+{
+// Click a photo to enlarge it. Another click anywhere, or Escape, puts it away.
+const big=document.getElementById('big');big.onclick=()=>big.close();
+for(const photo of document.querySelectorAll('.pics img')){
+  const open=()=>{const i=big.firstElementChild;i.src=photo.src;i.alt=photo.alt;big.showModal()};
+  photo.tabIndex=0;photo.setAttribute('role','button');photo.setAttribute('aria-haspopup','dialog');photo.onclick=open;
+  photo.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};
+}
+}
 {
 // Every figure is man.html, a slim copy of the fitting room that build.mjs makes, in a frame. It is given his clothes before it starts, and hands back its live state, so his clothes can be changed from here.
 const KEEP=matchMedia('(max-width:600px)').matches?3:5; // how many stay up at once
 const SHOW_AT='900px', SHOWN_AFTER_MS=250;
-const NAVY='#2b3350',WHITE='#f4f2ee',BLUE='#8fb0d8',TAN='#a98555',BROWN='#5a3826';
+const QUARTER_SWAY_S=Math.PI/2/.62; // he sways at .62 radians a second, in src/scene/motion.ts
+const NAVY='#2b3350',WHITE='#f4f2ee',BLUE='#8fb0d8',BROWN='#5a3826';
 const cut=(rise,thigh,knee,hem,inseam=30)=>({rise,thigh,knee,hem,inseam});
 const BARE={preset:'',belt:'none',tee:'none',shirt:'none',front:'buttoned',jacketShut:false,vestShut:false,knitOpen:false,mid:'none',vest:'none',outer:'none',coat:'none',scarf:'none',hat:'none',bag:'none',glasses:'none',chain:'none',watch:'none',pinned:null,outfit:'',scheme:'',dark:false,close:false,wear:.1,shoe:'loafer',sockless:true,fabric:'wool',tab:'pants'};
 const CUTS={Skinny:cut(9,11,7.4,6,32),Slim:cut(9.8,11.8,8.2,6.9,31.5),Straight:cut(10.8,12.6,9.2,8.4,31),Tapered:cut(11.4,13.8,10,7.2,28.5),Wide:cut(12.2,14,11.8,11.2,29.2),Baggy:cut(9.4,15,12.6,11,33.5)};
@@ -136,14 +199,16 @@ const loadNext=async()=>{
 /** Everyone who is up, the longest unseen first. */
 const up=new Set();
 class Man{
-  constructor(box,state){
-    this.stage=box.querySelector('.stage');this.state=state;
+  static count=0;
+  /** tryOn: what he puts on and takes off again before he is shown, so that it is already painted when a button asks for it. */
+  constructor(box,state,tryOn){
+    this.stage=box.querySelector('.stage');this.state=state;this.tryOn=tryOn;this.nth=Man.count++;
     new IntersectionObserver(([e])=>{this.near=e.isIntersecting;if(!this.near)waiting.delete(this);else if(up.delete(this))up.add(this);else if(!this.frame){waiting.add(this);loadNext()}},{rootMargin:SHOW_AT}).observe(this.stage);
   }
   async load(){
     const f=this.frame=document.createElement('iframe');f.title='3D man wearing the outfit. Drag, or use the arrow keys, to turn him.';
-    f.wearing=structuredClone(this.state);f.src='man.html';
-    const loaded=new Promise(done=>{f.onload=done});this.stage.append(f);await loaded;if(!f.contentWindow.outfit)throw Error('man.html did not start');await f.contentWindow.started;await new Promise(done=>setTimeout(done,SHOWN_AFTER_MS));
+    f.wearing=structuredClone({...this.state,...this.tryOn});f.startAt=performance.now()/1000+this.nth*QUARTER_SWAY_S;f.src='man.html'; // everyone on one clock, each a quarter of a sway after the one before
+    const loaded=new Promise(done=>{f.onload=done});this.stage.append(f);await loaded;if(!f.contentWindow.outfit)throw Error('man.html did not start');await f.contentWindow.started;if(this.tryOn)this.apply();await new Promise(done=>setTimeout(done,SHOWN_AFTER_MS));
         this.stage.classList.add('up');up.add(this);if(this.waiting){this.waiting=false;this.apply()}
     for(const man of up)if(up.size>KEEP&&!man.near)man.stop();
   }
@@ -158,7 +223,7 @@ class Man{
   }
   /** Any plain button in the page's own hidden panel makes it dress him again from its state. */
   apply(){
-    const {page}=this,now=this.frame.contentWindow.outfit(),{dark,...rest}=this.state;Object.assign(now,rest);
+    const page=this.frame.contentDocument,now=this.frame.contentWindow.outfit(),{dark,...rest}=this.state;Object.assign(now,rest);
     let go=page.getElementById('from-post');if(!go){go=page.createElement('button');go.id='from-post';page.getElementById('panel').append(go)}
     go.click();if(now.dark!==dark)page.getElementById('dark').click();
   }
@@ -214,11 +279,17 @@ const inches=v=>v.toFixed(1)+' in';
   rise=slider(into,'thirds-rise','Waist height',[8.5,13.5,.1,10.2],inches,v=>{man.put({cut:{rise:v}});show()});show();
 }
 {
-  const box=at('layers'),side=box.querySelector('.side'),L=[['T-shirt',{}],['Button-down',{shirt:'oxford'}],['Sweater',{mid:'cardigan'}],['Vest',{vest:'quilted'}],['Jacket',{outer:'barn'}]];
-  const off={shirt:'none',mid:'none',vest:'none',outer:'none'},upTo=n=>Object.assign({...off},...L.slice(0,n+1).map(l=>l[1]));
+  const HIGH=13,box=at('cover'),man=new Man(box,wear({shirt:'oxford',belt:'strap',outer:'chore',cut:cut(HIGH,12.6,9.2,8.4)},{...base,strap:{color:'#29282c'},chore:{color:'#5b5f3f'}}));
+  row(box.querySelector('.side'),[['Pants up high','none'],['+ Chore coat','chore']],outer=>man.put({outer}),'+ Chore coat');
+}
+{
+  const box=at('layers'),side=box.querySelector('.side'),L=[{},{shirt:'oxford'},{mid:'cardigan'},{vest:'quilted'},{outer:'barn',vestShut:true}]; // from just his T-shirt up
+  const off={shirt:'none',mid:'none',vest:'none',outer:'none',vestShut:false},upTo=n=>Object.assign({...off},...L.slice(0,n+1));
   const looks={...base,oxford:{color:BLUE,material:'chambray',top:'tucked'},cardigan:{color:'#c4b498'},quilted:{color:'#5b5f3f'},barn:{color:'#8f6c43'},washed:{color:'#6f93bd'},boot:{color:BROWN},strap:{color:BROWN}};
   const man=new Man(box,wear({tee:'tee',fabric:'washed',belt:'strap',shoe:'boot',sockless:false,wear:.35,knitOpen:true,front:'one',...upTo(1)},looks));
-  row(side,L.map(([n],i)=>[(i?'+ ':'')+n,i]),i=>man.put(upTo(i)),'+ Button-down');
+  let n=1;const r=document.createElement('div');r.className='row';side.append(r);
+  const [fewer,more]=[['Fewer layers',-1],['More layers',1]].map(([name,by])=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>{n+=by;man.put(upTo(n));ends()};r.append(b);return b});
+  const ends=()=>{fewer.disabled=n===0;more.disabled=n===L.length-1};
 }
 {
   const box=at('ralph'),side=box.querySelector('.side'),looks={...base,oxford:{color:'#41587f',material:'chambray',fit:'boxy',top:'tucked'},washed:{color:'#6f93bd'},strap:{color:BROWN},loafer:{color:BROWN},cap:{color:'#c3a273'},scarf:{color:'#a4532f'}};
@@ -231,12 +302,15 @@ const inches=v=>v.toFixed(1)+' in';
   const say=w=>w<.06?'New':w<.35?'Broken in':w<.72?'Nicely faded':'Beat up'; // the app's own names
   slider(side,'patina-wear','New to worn in',[0,1,.01,.55],say,wear=>man.put({wear}));
 }
-{
-  const box=at('chore'),side=box.querySelector('.side'),TIE={scarf:'tie',tee:'none',front:'buttoned',shirt:'oxford',fabric:'wool',shoe:'loafer',sockless:false},DOWN={scarf:'none',tee:'tee',shirt:'none',fabric:'washed',shoe:'sneaker',sockless:false};
-  const man=new Man(box,wear({...DOWN,outer:'chore'},{...base,chore:{color:'#1a3b92'},washed:{color:'#6f93bd'},oxford:{color:'#eef0f2',top:'tucked'},wool:{color:'#75777b'}}));
-  row(side,[['Dressed down',DOWN],['Dressed up',TIE]],v=>man.put(v),'Dressed down');
-  row(side,[['Open',false],['Buttoned',true]],jacketShut=>man.put({jacketShut}),'Open');
-  row(side,[['Work blue','#1a3b92'],['Navy','#28324c'],['Olive','#5b5f3f'],['Tan',TAN],['Black','#2a292c']].map(([n,c])=>[n,c,c]),color=>man.put({looks:{chore:{color}}}),'Work blue');
+{ // Four fits, plain and then with everything On accessories talks about
+  const BLACK='#29282c',into=document.getElementById('extras');
+  const FITS={
+    'fit-one':[{bag:'messenger',scarf:'scarf',glasses:'shades'},wear({tee:'tee',outer:'field',fabric:'washed',shoe:'boot',sockless:false,wear:.35},{...base,washed:{color:'#6f93bd'},field:{color:'#5a5c3c'},boot:{color:BROWN},messenger:{color:'#a06a3c',material:'leather'},scarf:{color:'#a8322d',material:'lambswool',wrap:'draped'},shades:{color:'#6b3d20',material:'dark'}})],
+    'fit-two':[{bag:'briefcase',hat:'fedora',watch:'dress'},wear({shirt:'oxford',scarf:'tie',coat:'overcoat',belt:'strap',cut:CUTS.Wide,sockless:false},{...base,oxford:{color:'#eef0f2',top:'tucked'},tie:{color:'#6e1f30',material:'knit'},wool:{color:'#75777b'},strap:{color:BROWN},loafer:{color:BROWN},overcoat:{color:NAVY},briefcase:{color:'#6b3a20',material:'leather'},fedora:{color:'#6d6b70',material:'felt'},dress:{color:'#6b3a20'}})],
+    'fit-three':[{bag:'tote',hat:'cap',glasses:'round'},wear({shirt:'oxford',mid:'cardigan',knitOpen:true,fabric:'chino',cut:CUTS.Wide,wear:.3},{...base,chino:{color:'#c3a273'},loafer:{color:BLACK},oxford:{color:BLUE,fit:'boxy',top:'long'},cardigan:{color:'#2f3a56',fit:'boxy'},cap:{color:'#ded3bc'},round:{color:'#c79a4a',material:'clear'},tote:{color:'#dccfb4',material:'canvas'}})],
+    'fit-four':[{bag:'crossbody',hat:'beanie',chain:'links'},wear({tee:'tee',fabric:'cargo',shoe:'runner',sockless:false,cut:CUTS.Tapered},{...base,tee:{color:'#8d8c91',fit:'boxy',top:'regular'},cargo:{color:BLACK,material:'cotton'},runner:{color:'#e9e7e1'},beanie:{color:'#a5532c'},links:{color:'#c3c7ce'},crossbody:{color:'#dd6428',material:'nylon'}})]};
+  const guys=Object.entries(FITS).map(([name,[extras,plain]])=>({extras,plain,man:new Man(at(name),plain,extras)}));
+  let on=false;const r=row(into,[['Add accessories']],()=>{on=!on;r.firstChild.removeAttribute('aria-pressed');r.firstChild.textContent=on?'Remove accessories':'Add accessories';for(const {extras,plain,man} of guys)man.put(on?extras:Object.fromEntries(Object.keys(extras).map(k=>[k,plain[k]])))});
 }
 }
 </script></body></html>

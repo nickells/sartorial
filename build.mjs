@@ -29,6 +29,10 @@ const POST_SOURCE = {
     ['polygons: null, shrink: 1', 'polygons: null, shrink: 2'], // at the size he is in the post, his clothes are painted finer than a screen can show
   ],
   'scene/stage.ts': [['#e8b3c2', '#dedcd8']], // a grey stand instead of the pink one
+  'scene/motion.ts': [ // so that several of him on screen don't move in step
+    ['yawGoal = FACING, time = 0', 'yawGoal = FACING, time = (window.frameElement as any)?.startAt ?? 0'],
+    ['nextIdle = FIRST_IDLE,', 'nextIdle = FIRST_IDLE + Math.random() * IDLE_GAP_SPREAD,'],
+  ],
   // Leather painted ahead of time by style-guide/leather.ts, which says how the picture is laid out
   'scene/shoes/leather.ts': [
     ['return { rows, paint: (art: Art) => {', `const ready = () => (window as any).leather?.[kind], y = (shaft ? 1536 : foot * 768) + stage * h;
