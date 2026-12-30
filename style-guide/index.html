@@ -27,6 +27,10 @@ figcaption,.note{font:14px/1.5 var(--ui);color:var(--soft);margin-top:8px}
 .stage.up iframe{opacity:1}
 .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .35s}.stage.up img{opacity:0}
 .stage::before{content:"Getting dressed…";position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:var(--soft)}
+.row,.row button{touch-action:manipulation}/* quick taps don’t zoom the page */
+html:not(.zoomed) article{touch-action:pan-x pan-y}/* a pinch throws a page this long around, so it only works on an enlarged photo, or to get back out */
+.stage::after{content:"";position:absolute;left:50%;bottom:-5px;width:14px;height:14px;margin-left:-7px;box-sizing:border-box;border:2px solid #dedcd8;border-top-color:var(--soft);border-radius:50%;animation:spin .9s linear infinite}
+.pair .stage::after{bottom:4px}.stage.up::after,.stage.failed::after{display:none}@keyframes spin{to{transform:rotate(1turn)}}
 .stage.up::before{display:none}.stage.failed::before{content:"The 3D view could not start in this browser."}
 .side,#ways{max-width:580px;margin:12px auto 0}.note{text-align:center;margin:0 0 12px}
 .row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:10px}
@@ -47,7 +51,8 @@ input[type=range]{flex:0 0 100%;height:40px;margin:0;accent-color:#555;cursor:po
 .pics img{cursor:zoom-in}
 #big{margin:auto;padding:0;border:0;background:none;max-width:none;max-height:none;cursor:zoom-out}#big::backdrop{background:rgb(0 0 0/.85)}
 #big img{max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);border-radius:3px}html:has(#big[open]){overflow:hidden}
-@media(prefers-reduced-motion:reduce){.stage iframe,.stage img,.mark{transition:none}}
+#big button{position:fixed;top:12px;right:12px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:#fff;color:#222;font:26px/44px system-ui,sans-serif;box-shadow:0 1px 6px #0003;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.stage::after{animation:none}.stage iframe,.stage img,.mark{transition:none}}
 </style></head><body>
 <article>
 <h1>Everything I’ve learned about clothes, style, and shopping</h1>
@@ -57,10 +62,10 @@ input[type=range]{flex:0 0 100%;height:40px;margin:0;accent-color:#555;cursor:po
 <section class="man" data-man="styles"><div class="stage"><img src="img/man-styles.webp" alt="" width="534" height="1000" loading="lazy"></div><div class="side"><p class="note">Drag to rotate</p></div></section>
 <p><b>Then,</b> think about why you like them. Maybe it’s a cool shirt. You now have permission to look for a similar shirt. You can find one anywhere from eBay to Goodwill to Uniqlo. <b>Pro tip:</b> measure a shirt that you think fits really well, give its measurements to your AI agent of choice, and then reference it when you see something online to ask if it’ll fit properly. A lot of reputable resale sites will post measurements along with the listing.</p>
 <p><b>You can wear anything!</b> You can take inspiration from anime. Sci-fi. Fiction. There’s a whole crew of people in <a href="https://www.reddit.com/r/techwear/">r/techwear</a> dressing like cyberpunk antiheroes on a daily basis. You don’t have to wear a whole outfit, maybe you are inspired and get some cool pants to throw into your rotation. If you feel good in your clothes, people won’t question whether or not they belong on you. Blade Runner has a whole culture of amazing jackets. <a href="https://www.gq-magazine.co.uk/article/blade-runner-2099-stone-island-27-11-26">Here’s the coat from the new Blade Runner show</a>. Stone Island is a real company who makes <a href="https://www.stoneisland.com/en-us/collection/coats-and-jackets">real jackets</a>, which are pricey but generally quite nice.</p>
-<figure class="pics"><div><img src="img/blade-runner-coat.webp" width="1164" height="873" alt="Front and back of a long petrol green hooded cape with a short, darker green jacket over it" loading="lazy"><figcaption>Michelle Yeoh’s coat from Blade Runner 2099. Photo: Stone Island</figcaption></div></figure>
+<figure class="pics"><div><img src="img/blade-runner-coat.webp" width="1100" height="825" alt="Front and back of a long petrol green hooded cape with a short, darker green jacket over it" loading="lazy"><figcaption>Michelle Yeoh’s coat from Blade Runner 2099. Photo: Stone Island</figcaption></div></figure>
 <h2>Fit is important</h2>
 <p>We know this. We mostly think about how suits fit, and we mostly think about one right way that clothes should fit. I will assume by now you know how clothes fit. However, it’s good to realize you can wear ‘slim’ or ‘relaxed’ or even ‘baggy’ clothes and they all evoke a different mood. You can get a relaxed fit from clothes that are slightly too big if you cuff the pants or sleeves and just leave it like that permanently. Or find a tailor. It’s all about how you want to come across, and it’s also all about your <b>Silhouette.</b> Silhouette is the first thing people will notice about you from across the street and will affect how you are perceived.</p>
-<figure class="pics"><div><img src="img/tf2.webp" width="1320" height="673" loading="lazy" alt="Nine Team Fortress 2 characters in color, and below them the same nine as solid dark outlines"><figcaption>Valve designed each TF2 character so you could recognize them at a quick glance from across ctf_2fort</figcaption></div></figure>
+<figure class="pics"><div><img src="img/tf2.webp" width="1100" height="561" loading="lazy" alt="Nine Team Fortress 2 characters in color, and below them the same nine as solid dark outlines"><figcaption>Valve designed each TF2 character so you could recognize them at a quick glance from across ctf_2fort</figcaption></div></figure>
 <section class="man" data-man="shape"><div class="stage"><img src="img/man-shape.webp" alt="" width="534" height="1000" loading="lazy"></div><div class="side"></div></section>
 <figure class="pics even" style="--n:3">
 <div><img src="img/slim.webp" width="599" height="1000" alt="Man in a fitted black shirt tucked into slim grey trousers" loading="lazy"><figcaption>Slim, allowed</figcaption></div>
@@ -73,7 +78,7 @@ input[type=range]{flex:0 0 100%;height:40px;margin:0;accent-color:#555;cursor:po
 <section class="pair"><div class="two"><div data-man="half"><div class="stage"><img src="img/man-half.webp" alt="" width="534" height="1000" loading="lazy"></div></div><div data-man="thirds"><div class="stage"><img src="img/man-thirds.webp" alt="" width="534" height="1000" loading="lazy"></div></div></div><p class="note">Percentage of his height that is legs, not counting the head</p><div id="ways"></div></section>
 <figure class="pics even" style="--n:3"><div><img src="img/thirds-grant.webp" width="402" height="497" style="aspect-ratio:5/7" alt="Cary Grant on a dock in a short-sleeved shirt tucked into high pleated trousers" loading="lazy"></div>
 <div><img src="img/thirds-tokyo.webp" width="1000" height="1333" style="aspect-ratio:5/7" alt="Older man in Tokyo in a red cap and short black bomber, his white shirt tucked into high black trousers" loading="lazy"></div>
-<div><img src="img/thirds-wide.webp" width="1250" height="1755" style="aspect-ratio:5/7" alt="Man in a black T-shirt tucked into high, wide striped trousers" loading="lazy"></div><figcaption style="grid-column:1/-1;margin-top:0">Cary Grant and two other guys in 2/3 pants</figcaption></figure>
+<div><img src="img/thirds-wide.webp" width="997" height="1400" style="aspect-ratio:5/7" alt="Man in a black T-shirt tucked into high, wide striped trousers" loading="lazy"></div><figcaption style="grid-column:1/-1;margin-top:0">Cary Grant and two other guys in 2/3 pants</figcaption></figure>
 <p>If you don’t feel comfortable wearing your pants up high, you can put another layer on top.</p>
 <section class="man" data-man="cover"><div class="stage"><img src="img/man-cover.webp" alt="" width="534" height="1000" loading="lazy"></div><div class="side"></div></section>
 <p><b>Do I need to wear baggy pants because it’s 2027?</b> No! Not unless you like them! <b>BUT</b> I would try on one pair and notice if you feel cooler or lamer than before. Straight or wide leg is a good contemporary middle ground for most people. <b>Can I keep wearing my skinny jeans from high school?</b> If you want, but I wouldn’t!</p>
@@ -116,7 +121,7 @@ input[type=range]{flex:0 0 100%;height:40px;margin:0;accent-color:#555;cursor:po
 <p>Sneer! I hate Zara and H&amp;M because of woke! No, not quite! There’s been a lot of research into how these stores operate. Yeah, you can get a shirt for $15, but there’s a few things you should know about that shirt:</p>
 <ol><li>It was probably made with cheap labor in poor conditions</li><li>It might fall apart in a year</li><li>It was created in a lab setting to perfectly imitate what is trending at this millisecond (like how Doritos are scientifically addictive)</li><li>If it looks unique or offbeat, it is likely just <a href="https://vulcanpost.com/583079/6-times-zara-photocopied-the-designs-from-others/">a more mass-marketed version of something by an actual designer</a></li></ol>
 <p>So, when cycles change, or the seams start to rip, it gets tossed. A lot of it gets shipped to places like <a href="https://time.com/7307662/ghana-africa-fast-fashion-waste-pollution/">Ghana</a>, where it fills up people’s neighborhoods, and entire economies are built on sorting through it. (Don’t trust the neighborhood clothing donation bin.) The Brandy Melville documentary goes to Ghana to show it.</p>
-<figure class="pics"><div><img src="img/accra-beach.webp" width="1300" height="731" alt="Heaps of discarded clothes covering a beach in Accra, with people walking behind them" loading="lazy"><figcaption>Clothes on a beach in Accra, from Brandy Hellville &amp; the Cult of Fast Fashion</figcaption></div></figure>
+<figure class="pics"><div><img src="img/accra-beach.webp" width="1100" height="619" alt="Heaps of discarded clothes covering a beach in Accra, with people walking behind them" loading="lazy"><figcaption>Clothes on a beach in Accra, from Brandy Hellville &amp; the Cult of Fast Fashion</figcaption></div></figure>
 <p>By the time you go through 10 bad shirts, you could have had one good one for 10 years. This is why I’ll accept Uniqlo, they are cheap, but they mostly sell plain basics that you can keep around for a while.</p>
 <p>Does this mean you shouldn’t buy cheap clothes? No! Does this mean all expensive clothes are better? No! In that same t-shirt study, a £4 shirt beat a £395 one. Plenty of designer brands use fast fashion techniques and just charge more because of capitalism. Go to the thrift store and you’ll see you can get good old clothes for cheap.</p>
 <h2>On thrifting</h2>
@@ -150,9 +155,9 @@ input[type=range]{flex:0 0 100%;height:40px;margin:0;accent-color:#555;cursor:po
 <div><img src="img/wallabee.webp" width="1080" height="720" alt="Sand suede moccasin-style lace-up shoe with a pale crepe sole" loading="lazy"><figcaption>Wallabee</figcaption></div>
 <div><img src="img/chelsea-boot.webp" width="1080" height="720" alt="Dark brown suede ankle boot with stretchy side panels and no laces" loading="lazy"><figcaption>Chelsea boot</figcaption></div>
 <figcaption style="grid-column:1/-1;margin:0">Photos: <a href="https://commons.wikimedia.org/wiki/File:Clarks_Desert_Boot_in_Sand_May_14.jpg">C &amp; J Clark archive</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>), afew, Thomas Bird</figcaption></figure>
-<figure class="pics"><div><img src="img/desert-boot-outfits.webp" width="1300" height="975" alt="Three outfits with tan suede desert boots: denim shirt and cream trousers, sweatshirt and patched jeans, navy jacket and brown shorts" loading="lazy"><figcaption>Three men in desert boots</figcaption></div></figure>
+<figure class="pics"><div><img src="img/desert-boot-outfits.webp" width="1100" height="825" alt="Three outfits with tan suede desert boots: denim shirt and cream trousers, sweatshirt and patched jeans, navy jacket and brown shorts" loading="lazy"><figcaption>Three men in desert boots</figcaption></div></figure>
 <figure class="pics" style="--n:2"><div><img src="img/wallabee-outfit.webp" width="780" height="1170" alt="Man in a pale green belted jacket, wide navy trousers and pale Wallabees" loading="lazy"><figcaption>Man in Wallabees</figcaption></div>
-<div><img src="img/chelsea-boot-outfit.webp" width="1000" height="1500" alt="Man on a dock in a striped sweater, cropped navy trousers and cognac leather Chelsea boots with dark stretchy side panels" loading="lazy"><figcaption>Man in Chelsea boots</figcaption></div></figure>
+<div><img src="img/chelsea-boot-outfit.webp" width="933" height="1400" alt="Man on a dock in a striped sweater, cropped navy trousers and cognac leather Chelsea boots with dark stretchy side panels" loading="lazy"><figcaption>Man in Chelsea boots</figcaption></div></figure>
 <figure class="pics small right"><div><img src="img/stitchdown.webp" width="768" height="496" alt="Close-up of a worn black boot toe, its leather turned outward and held to the sole by two rows of pale stitching" loading="lazy"><figcaption>Stitchdown construction</figcaption></div></figure>
 <p>Leather shoes mold to your feet the more you wear them. Eventually you break them in, and they feel like a sock that’s known you for years. But then the sole needs replacing. This is why people like ‘stitchdown construction’: when a cobbler can do that without you having to buy a new boot, you keep your shape memories and your dollars. This is the same reason folks don’t like it when their electronics have non-replaceable lithium batteries that get to 70% after 2 years. Check out <a href="https://x.com/doc_kazu_matsu/status/2106395909366173903">this Japanese dude admiring his Red Wings</a>. (Those are Goodyear welted, which can be resoled too.)</p>
 <figure class="pics small"><div><img src="img/red-wings.webp" width="920" height="1599" alt="Post on X by @doc_kazu_matsu showing Red Wing boots after 1 year, 1 month and 1 week of wear, next to the same boots new" loading="lazy"></div></figure>
@@ -164,10 +169,14 @@ input[type=range]{flex:0 0 100%;height:40px;margin:0;accent-color:#555;cursor:po
 <h2>Ok, now what?</h2>
 <p>Congratulations! You are now equipped for ethical consumption under capitalism. Please don’t feel the need to buy more clothes, try raiding your closet first. Go screenshot some internet dudes. Take me thrifting with you.</p>
 <p>- Nick</p>
+<p>PS, I actually did make a weird little 3D guy to create examples with. You can play with him <a href="../">here</a>.</p>
 </article>
-<dialog id="big" aria-label="Enlarged photo"><img alt=""></dialog>
+<dialog id="big" aria-label="Enlarged photo"><img alt=""><button type="button" aria-label="Close">×</button></dialog>
 <script>
 {
+// Once the page is up, fetch every picture quietly, so none is still loading when it is scrolled to. Safari otherwise starts late.
+addEventListener('load',()=>{for(const i of document.querySelectorAll('img[loading=lazy]')){i.fetchPriority='low';i.loading='eager'}});
+visualViewport?.addEventListener('resize',()=>document.documentElement.classList.toggle('zoomed',visualViewport.scale>1.01)); // 1 is normal size, give or take rounding
 // Click a photo to enlarge it. Another click anywhere, or Escape, puts it away.
 const big=document.getElementById('big');big.onclick=()=>big.close();
 for(const photo of document.querySelectorAll('.pics img')){
