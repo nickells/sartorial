@@ -23,7 +23,7 @@ const start = (kept: Partial<State>) => {
   if ((S.tab as string) === 'belt') S.tab = 'pants'; if (S.belt !== 'none' && !(S.belt in STYLES.belt)) S.belt = 'strap'; if (!(S.fabric in FABRICS)) S.fabric = 'raw'; S.close = S.close === true; for (const id of ['parka', 'mackinaw'] as const) { if ((S.outer as string) === id) Object.assign(S, { outer: 'none', coat: id }); if ((S.last.outer as string) === id) delete S.last.outer; } // choices saved by an older version of the page
   if (!DETAIL.wrinkles) S.live = false;
   paint();
-  (CAST ? loadGently() : Promise.resolve()).then(() => import('./scene/scene.ts')).then(() => given && import('./scene/motion.ts')).then(m => m && m.startIn(given?.pose ?? '', CAST ? given?.facing : undefined)).catch(err => { console.error(err); $('fail').hidden = false; });
+  (CAST ? loadGently() : Promise.resolve()).then(() => import('./scene/scene.ts')).then(() => given && import('./scene/motion.ts')).then(m => m && given && m.startIn(CAST ? given : { ...given, facing: undefined })).catch(err => { console.error(err); $('fail').hidden = false; });
 };
 interface Hot { data?: Partial<State>; ready?: (f: (d: Partial<State>) => void) => void; snapshot?: (f: () => State) => void }
 const hot = (window as unknown as { claude?: { hot?: Hot } }).claude?.hot;

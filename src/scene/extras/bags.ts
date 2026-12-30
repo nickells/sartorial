@@ -121,13 +121,17 @@ export const furled = new THREE.Group(), FURLED = { w: 3, h: 23.5, d: 3, drop: 3
 export const HELD = { tote: { bag: tote, ...TOTE, reach: 2.4, tilt: 0.6 }, briefcase: { bag: briefcase, ...CASE, reach: 0 /* set in dress(), to just clear his clothes */, tilt: 0.12 }, umbrella: { bag: furled, ...FURLED, reach: 1.4, tilt: 0.6 } };
 /** How he holds the umbrella: where his wrist goes, which way his fist points, and which way the shaft leans, in towards his head. */
 export const UMBRELLA_HOLD = { wrist: V(-7.6, 46.5, 8), way: V(0, 0.15, 1), side: V(Math.cos(FIST_TURNED), Math.sin(FIST_TURNED), 0) };
-export const holdUmbrella = () => {
-  const PALM = V(0.41, -1.5, -0.28), LEAN_IN = 0.17, LEAN_BACK = 0.12;
-  umbrella.position.copy(PALM.clone().applyQuaternion(B.hand1.quaternion).add(B.hand1.position)); umbrella.rotation.set(-LEAN_BACK, 0, -LEAN_IN);
+/** Back and in are how far it leans, in radians. */
+export const holdUmbrella = (back: number, inward: number) => {
+  const PALM = V(0.41, -1.5, -0.28);
+  umbrella.position.copy(PALM.clone().applyQuaternion(B.hand1.quaternion).add(B.hand1.position)); umbrella.rotation.set(-back, 0, -inward);
 };
 /** How far his right hand moves out to rest over a messenger bag on that hip. Set in dress(). */
 export let overSatchel = 0;
 export const setOverSatchel = (to: typeof overSatchel) => { overSatchel = to; };
+/** Where a hand can take hold of his bag's strap, high on the left of his chest. Set in dressExtras(). */
+export let strapAt: Vec | null = null;
+export const setStrapAt = (to: typeof strapAt) => { strapAt = to; };
 export const heldBag = () => S.bag === 'tote' || S.bag === 'briefcase' || (S.bag === 'umbrella' && !umbrellaUp()) ? HELD[S.bag] : null;
 
 /** How far the clothes reach out sideways at each height a carried bag hangs at. Set whenever he is dressed. */

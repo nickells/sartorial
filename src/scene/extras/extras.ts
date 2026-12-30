@@ -8,7 +8,7 @@ import { FRONT, TURN } from '../art/brushes.ts';
 import { SCARF_ROOM, type Size, SLUNG, strapPlane } from '../tops/shapes.ts';
 import { type CollarPlan, collarSheets } from '../tops/collars.ts';
 import { cords, hood, layCords, layHood, SCARF_HOOD } from './hood.ts';
-import { backpack, bagSheets, boxed, caseHandle, caseMetal, crossbody, FLAP_V, HELD, heldBag, messenger, onCloth, pouch, sling, squared, strap, type StrapEnd, strapMat, straps, toteHandle, umbrella } from './bags.ts';
+import { backpack, bagSheets, boxed, caseHandle, caseMetal, crossbody, FLAP_V, HELD, heldBag, messenger, onCloth, pouch, setStrapAt, sling, squared, strap, type StrapEnd, strapMat, straps, toteHandle, umbrella } from './bags.ts';
 import { fitGlasses, glasses } from './glasses.ts';
 import { type Front, layChain, metal, necklaces, pearlMat } from './chain.ts';
 
@@ -33,7 +33,7 @@ export const dressExtras = (outside: Size, slungOn: Size, innerRoom: number, out
   }
   for (const [id, g] of Object.entries(glasses)) g.visible = id === S.glasses;
   for (const [id, m] of Object.entries(necklaces)) m.visible = id === S.chain; if (S.chain !== 'none') layChain(S.chain, chainOn, chainCollar, overChain, chainOnKnit);
-  const CLEAR = 0.17;
+  const CLEAR = 0.17, HOLD_Y = 51; setStrapAt(null);
   const slung = { crossbody, sling, messenger }; for (const [id, m] of Object.entries(slung)) m.visible = id === S.bag;
   backpack.visible = S.bag === 'backpack'; umbrella.visible = umbrellaUp(); for (const h of Object.values(HELD)) h.bag.visible = h === heldBag(); straps[0].visible = S.bag in slung || backpack.visible; straps[1].visible = backpack.visible;
   if (S.bag === 'crossbody' || S.bag === 'sling' || S.bag === 'messenger') {
@@ -44,6 +44,7 @@ export const dressExtras = (outside: Size, slungOn: Size, innerRoom: number, out
     const taut = stretched(slungOn, Math.min(y, height(BAG_AT)) - 1, 57), LEAVES = S.bag === 'messenger' ? 1.15 : 0, SEWN = 1.4, BACK_EDGE = 0.2, end = (s: number): StrapEnd => { const at = (up: number, off: number) => mid.clone().addScaledVector(across, s * (W / 2 + off)).addScaledVector(n, -D * BACK_EDGE).add(V(0, H / 2 - up, 0)); return { corner: at(-0.1, 0), sewn: at(SEWN, 0.1), facing: across.clone().multiplyScalar(s) }; };
     const frontward = Math.sign(across.z) || 1; // the strap sets off towards his back, and comes round to his front
     swap(straps[0], strap(taut, Array.from({ length: STEPS + 1 }, (_, i) => { const a = BAG_AT + lerp(LEAVES, TURN - LEAVES, i / STEPS); return [a, height(a)]; }), wornAs.strap, CLEAR, LEAVES ? { first: end(-frontward), last: end(frontward), bagY: y } : undefined));
+    { let a = FRONT; const LEAST = 0.4, STEP = 0.02; while (a > LEAST && height(a) < HOLD_Y) a -= STEP; setStrapAt(onCloth(slungOn, a, height(a))); }
     // A sling lies along its strap, so it takes the strap's own slant
     const ALONG = 0.3, up = onCloth(slungOn, BAG_AT - ALONG, height(BAG_AT - ALONG)), down = onCloth(slungOn, BAG_AT + ALONG, height(BAG_AT + ALONG)), lean = S.bag === 'sling' ? Math.atan2(up.y - down.y, Math.hypot(up.x - down.x, up.z - down.z)) : wornAs.tilt;
     const FLAP = 0.2, TAPER = 0.34, shaped = (p: { x: number; y: number; z: number }) => S.bag === 'sling' ? { x: p.x, y: p.y * (1 - TAPER * smooth(-W * 0.2, W / 2, p.x)), z: p.z * (1 - 0.3 * smooth(0, W / 2, p.x)) } : S.bag === 'messenger' && p.z > 0 ? { ...p, z: p.z + FLAP * smooth(FLAP_V - 0.02, FLAP_V + 0.02, p.y / H + 0.5) } : p;
@@ -65,6 +66,7 @@ export const dressExtras = (outside: Size, slungOn: Size, innerRoom: number, out
     // Straight down the chest, measured in inches from the middle so it doesn't bend in and out with his shape, then a smooth turn under the arm
     const down = [[CHEST_X + 0.05, 48], [CHEST_X + 0.35, 46.2], [CHEST_X + 1, 44.7]].map(([x, h]) => [Math.acos(Math.min(0.93, x / outside(h).rx)), h]);
     const path = [...over, ...down, [0, 43.4], [-0.6, 42.5], [-1.2, 41.8]];
+    setStrapAt(onCloth(outside, Math.acos(Math.min(0.93, CHEST_X / outside(HOLD_Y).rx)), HOLD_Y));
     for (const n of [0, 1]) swap(straps[n], strap(outside, path.map(([a, h]) => [n ? Math.PI - a : a, h]), 1.9, CLEAR));
   }
 };

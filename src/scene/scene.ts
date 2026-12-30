@@ -55,7 +55,7 @@ import { BOOTS, loaferLeather, shaftLeather, upperLeather } from './shoes/leathe
 import { ageAll, sheetsWorn } from './aging.ts';
 import { applyLook, drawSilhouette, frame, frameGoal, moveFrame } from './view.ts';
 import { built, dress, planOutfit, shownCreases, toBuild } from './dress.ts';
-import { calm, startIn, step } from './motion.ts';
+import { calm, setOutside, startIn, step } from './motion.ts';
 import { ps2 } from './ps2/backdrop.ts';
 import { drawLabels } from './labels.ts';
 import { moveLight, setLight, strike } from './light.ts';
@@ -136,9 +136,9 @@ const SETTLE_S = 1.5; // long enough to be in his pose by the time anyone sees h
 /** On the weather page he stands still until everyone is ready, and changes when that page has a new outfit for him. */
 let resting = !!CAST; setLight(CAST?.outfit.light);
 onChange(({ outfit, resting: rest, strike: struck, light }) => {
-  if (struck) strike(); if (light) setLight(light);
+  if (struck) strike(); if (light) { setLight(light); setOutside(light); }
   if (rest !== undefined) resting = rest; if (!outfit) return;
-  Object.assign(S, outfit.wear); setLight(outfit.light); startIn(outfit.pose ?? '', outfit.facing); dressed = false; allWork = loadingShare = 0; onWear();
+  Object.assign(S, outfit.wear); setLight(outfit.light); startIn(outfit); dressed = false; allWork = loadingShare = 0; onWear();
 });
 const EARLY_MS = 2; // screens are never exactly on time, so a frame this close to due is drawn
 const draw = (now: number) => {

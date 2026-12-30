@@ -200,8 +200,8 @@ main{display:block;height:100%}
       MIDS = { none: { name: "None", color: "" }, cardigan: { name: "Cardigan", color: "#48654f" }, crewneck: { name: "Crew neck sweater", color: "#2f3a56" }, fisherman: { name: "Fisherman sweater", color: "#e0d4bc" }, turtleneck: { name: "Turtleneck", color: "#3a393e" }, hoodie: { name: "Hoodie", color: "#8d8c91" } };
       OUTERS = { none: { name: "None", color: "" }, blazer: { name: "Blazer", color: "#2a3452" }, trucker: { name: "Trucker", color: "#2f4170" }, chore: { name: "Chore coat", color: "#34559c" }, barn: { name: "Barn coat", color: "#8f6c43" }, field: { name: "Field jacket", color: "#5a5c3c" }, bomber: { name: "Nylon bomber", color: "#2c2b31" }, leather: { name: "Leather jacket", color: "#472418" }, shearling: { name: "Shearling bomber", color: "#472418" }, shell: { name: "Shiny shell", color: "#a9afb9" }, fleece: { name: "Zip fleece", color: "#d9cbb0" }, puffer: { name: "Puffer", color: "#26262b" }, rain: { name: "Rain shell", color: "#d9622b" } };
       paints = (list) => list.split(", ").map((c) => {
-        const at = c.lastIndexOf(" ");
-        return { name: c.slice(0, at), color: c.slice(at + 1) };
+        const at2 = c.lastIndexOf(" ");
+        return { name: c.slice(0, at2), color: c.slice(at2 + 1) };
       });
       LENSES = {
         clear: { name: "Clear", color: "#dfeef5", opacity: 0.22 },
@@ -504,8 +504,8 @@ main{display:block;height:100%}
           out.push(`${(s.cx + s.rx).toFixed(1)} ${y}`);
           if (h < f.crotchY) inn.unshift(`${Math.max(0.3, s.cx - s.rx).toFixed(1)} ${y}`);
         }
-        const leg = `M0 ${(44 - f.waistY).toFixed(1)}L${out.join("L")}L${inn.join("L")}L0 ${(44 - f.crotchY).toFixed(1)}Z`;
-        return `<svg viewBox="-11 0 22 45" aria-hidden="true"><path d="${leg}"/><path d="${leg}" transform="scale(-1 1)"/></svg>`;
+        const leg2 = `M0 ${(44 - f.waistY).toFixed(1)}L${out.join("L")}L${inn.join("L")}L0 ${(44 - f.crotchY).toFixed(1)}Z`;
+        return `<svg viewBox="-11 0 22 45" aria-hidden="true"><path d="${leg2}"/><path d="${leg2}" transform="scale(-1 1)"/></svg>`;
       };
     }
   });
@@ -564,7 +564,7 @@ main{display:block;height:100%}
       $("wear").innerHTML = `<label for="s-wear">New to worn in<output id="o-wear"></output><input id="s-wear" data-wear type="range" min="0" max="1" step="0.01"></label>`;
       $("bar").innerHTML = `<button data-view="0">Front</button><button data-view="1">Side</button><button data-view="2">Back</button>
   <button id="close" data-close>Close-up</button><button id="dark" data-dark>Silhouette</button><button id="live" data-live>Live wrinkles</button>
-  <button data-idle="check">Check the fit</button>${Object.entries({ pockets: "Hands in pockets", hips: "Hands on hips", crossed: "Arms crossed", cuff: "Fix a cuff", lean: "Lean on a wall" }).map(([k, name]) => `<button data-idle="${k}" aria-pressed="false">${name}</button>`).join("")}`;
+  <button data-idle="check">Check the fit</button>${Object.entries({ pockets: "Hands in pockets", hips: "Hands on hips", crossed: "Arms crossed", cuff: "Fix a cuff", watch: "Check the time", lean: "Lean on a wall" }).map(([k, name]) => `<button data-idle="${k}" aria-pressed="false">${name}</button>`).join("")}<button data-idle="next">Another pose</button>`;
       colorRow = (set, item) => `<div class="row colors">${item.colors.map((c, i) => `<button id="${set}-${i}" data-set="${set}" data-to="${c.color}"><span class="dot" style="background:${c.color}"></span>${c.name}</button>`).join("")}<label class="any" for="any-${set}"><input id="any-${set}" type="color">Any color</label></div>`;
       COLOR_TITLES = { glasses: "Frame color", dress: "Strap color", diver: "Dial color", digital: "Case and strap color" };
       tabBody = () => {
@@ -886,8 +886,8 @@ main{display:block;height:100%}
         const extras = [hatOn, bagOn, glassesOn, neckOn];
         for (let left = wild ? 3 : pick([1, 2, 2]); left > 0; left--) extras.splice(Math.floor(Math.random() * extras.length), 1)[0]();
         if (day) {
-          const { low, wet, snow, sunny } = day, SCARF_BELOW = 50;
-          if (!o.hat && !wet && !snow && (low < COLD ? chance(low < FREEZING ? 0.7 : 0.4) : sunny && low >= WARM ? chance(0.4) : false)) hatOn();
+          const { low, wet, snow, sunny: sunny2 } = day, SCARF_BELOW = 50;
+          if (!o.hat && !wet && !snow && (low < COLD ? chance(low < FREEZING ? 0.7 : 0.4) : sunny2 && low >= WARM ? chance(0.4) : false)) hatOn();
           if (o.hat && (wet || snow || low < WARM) && o.looks[o.hat]?.material === "straw") {
             if (wet || snow) o.hat = "cap";
             else delete o.looks[o.hat];
@@ -906,7 +906,7 @@ main{display:block;height:100%}
           }
           if (o.scarf === "scarf" && low >= SCARF_BELOW) delete o.scarf;
           if (!o.scarf && low < COLD && chance(low < FREEZING ? 0.65 : 0.35)) neckOn();
-          if (sunny) {
+          if (sunny2) {
             if (!o.glasses && chance(0.45)) glassesOn();
             if (o.glasses && (o.looks[o.glasses]?.material ?? "clear") === "clear") set(o.glasses, { material: "dark" });
           } else if (o.glasses) {
@@ -954,7 +954,7 @@ main{display:block;height:100%}
         };
         const layered = worn2.filter((id) => id !== o.shoe && id !== o.hat && id !== o.bag);
         const dye = (id) => {
-          const at = layered.indexOf(id), beside = (at < 0 ? [o.fabric] : [layered[at - 1], layered[at + 1]]).map((k) => k && o.looks[k]?.color).filter((c) => !!c);
+          const at2 = layered.indexOf(id), beside = (at2 < 0 ? [o.fabric] : [layered[at2 - 1], layered[at2 + 1]]).map((k) => k && o.looks[k]?.color).filter((c) => !!c);
           const quiet = DENIM.includes(id) ? ITEMS[id].colors.filter((c) => !BROWNS.includes(c.name)) : ITEMS[id].colors.filter((c) => (isNeutral(c.color) || CLASSICS.includes(c.name)) && !(id === "oxford" && BROWNS.includes(c.name) && o.looks.oxford.material !== "corduroy")), from = quiet.length ? quiet : [...ITEMS[id].colors].sort((a, b) => hueOf(a.color).strong - hueOf(b.color).strong).slice(0, 1);
           set(id, { color: from.map((c) => ({ c, score: suits(c.color, beside) + (lean && inSeason(c) ? SEASON_BONUS * lean.strength : 0) })).sort((a, b) => b.score - a.score)[0].c.color });
         };
@@ -1368,20 +1368,20 @@ main{display:block;height:100%}
       };
       lowPoly = (pos, rows, cols, mirror, most) => {
         const CLOSE = 0.1, stride = cols + 1, [mostRows, mostCols] = cols <= 70 ? most.limb : most.body;
-        const off = (line2, from, to, count, at) => {
+        const off = (line2, from, to, count, at2) => {
           let worst = 0;
           for (let k = 0; k <= count; k++) {
-            const p = at(line2, k) * 3, a = at(from, k) * 3, b = at(to, k) * 3, dx = pos[b] - pos[a], dy = pos[b + 1] - pos[a + 1], dz = pos[b + 2] - pos[a + 2], x = pos[p] - pos[a], y = pos[p + 1] - pos[a + 1], z = pos[p + 2] - pos[a + 2];
+            const p = at2(line2, k) * 3, a = at2(from, k) * 3, b = at2(to, k) * 3, dx = pos[b] - pos[a], dy = pos[b + 1] - pos[a + 1], dz = pos[b + 2] - pos[a + 2], x = pos[p] - pos[a], y = pos[p + 1] - pos[a + 1], z = pos[p + 2] - pos[a + 2];
             const t = clamp((x * dx + y * dy + z * dz) / (dx * dx + dy * dy + dz * dz + 1e-9));
             worst = Math.max(worst, (x - dx * t) ** 2 + (y - dy * t) ** 2 + (z - dz * t) ** 2);
           }
           return Math.sqrt(worst);
         };
-        const choose = (lines2, count, first, most2, at) => {
+        const choose = (lines2, count, first, most2, at2) => {
           const kept = [...new Set(Array.from({ length: first + 1 }, (_, i) => Math.round(i * lines2 / first)))], worstIn = (from, to) => {
             let far = 0, line2 = -1;
             for (let i = from + 1; i < to; i++) {
-              const d = off(i, from, to, count, at);
+              const d = off(i, from, to, count, at2);
               if (d > far) {
                 far = d;
                 line2 = i;
@@ -1404,11 +1404,11 @@ main{display:block;height:100%}
         }
         return idx;
       };
-      tube = (rows, cols, at, mirror = false, closed = true, keepAll = false) => {
+      tube = (rows, cols, at2, mirror = false, closed = true, keepAll = false) => {
         if (planning) return new THREE.BufferGeometry();
         const stride = cols + 1, points = (rows + 1) * stride, pos = new Float32Array(points * 3), uv = new Float32Array(points * 2), si = new Uint16Array(points * 4), sw = new Float32Array(points * 4), idx = new Uint32Array(rows * cols * 6), nor = new Float32Array(points * 3);
         for (let i = 0, n2 = 0, t = 0; i <= rows; i++) for (let j = 0; j <= cols; j++, n2++) {
-          const p = at(i, (closed ? j % cols : j) / cols * Math.PI * 2), w = p.w;
+          const p = at2(i, (closed ? j % cols : j) / cols * Math.PI * 2), w = p.w;
           pos[n2 * 3] = mirror ? -p.x : p.x;
           pos[n2 * 3 + 1] = p.y;
           pos[n2 * 3 + 2] = p.z;
@@ -1530,10 +1530,10 @@ main{display:block;height:100%}
       bars = (list) => {
         const pos = [], idx = [];
         for (const { points, across } of list) {
-          const first = pos.length / 3, at = (i) => V(points[i][0], points[i][1], points[i][2]), last2 = points.length - 1;
+          const first = pos.length / 3, at2 = (i) => V(points[i][0], points[i][1], points[i][2]), last2 = points.length - 1;
           points.forEach(([, , , wide, thick], i) => {
-            const way = at(Math.min(last2, i + 1)).sub(at(Math.max(0, i - 1))).normalize(), side = across.clone().addScaledVector(way, -across.dot(way)).normalize(), out = way.cross(side);
-            for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) pos.push(...at(i).addScaledVector(side, u * wide / 2).addScaledVector(out, v * thick / 2).toArray());
+            const way = at2(Math.min(last2, i + 1)).sub(at2(Math.max(0, i - 1))).normalize(), side2 = across.clone().addScaledVector(way, -across.dot(way)).normalize(), out = way.cross(side2);
+            for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) pos.push(...at2(i).addScaledVector(side2, u * wide / 2).addScaledVector(out, v * thick / 2).toArray());
             if (i < last2) for (let k = 0; k < 4; k++) {
               const p = first + i * 4 + k, q = first + i * 4 + (k + 1) % 4;
               idx.push(p, q, p + 4, q, q + 4, p + 4);
@@ -1593,18 +1593,18 @@ main{display:block;height:100%}
           return d.map((v) => v / long);
         };
         for (let z = 0; z < size[2] - 1; z++) for (let y = 0; y < size[1] - 1; y++) for (let x = 0; x < size[0] - 1; x++) {
-          const at = x + y * step2[1] + z * step2[2], sum = [0, 0, 0];
+          const at2 = x + y * step2[1] + z * step2[2], sum = [0, 0, 0];
           let cuts = 0;
           for (let corner = 0; corner < 8; corner++) for (let k = 0; k < 3; k++) {
             if (corner & 1 << k) continue;
-            const from = at + (corner & 1) + (corner >> 1 & 1) * step2[1] + (corner >> 2) * step2[2], a = grid[from], b = grid[from + step2[k]];
+            const from = at2 + (corner & 1) + (corner >> 1 & 1) * step2[1] + (corner >> 2) * step2[2], a = grid[from], b = grid[from + step2[k]];
             if (a < 0 === b < 0) continue;
             cuts++;
             for (let m = 0; m < 3; m++) sum[m] += (corner >> m & 1) + (m === k ? a / (a - b) : 0);
           }
           if (!cuts) continue;
           const q = [x, y, z].map((v, k) => low[k] + (v + sum[k] / cuts) * CELL), off = depth(q[0], q[1], q[2]), n = slope(q);
-          pointIn[at] = pos.length / 3;
+          pointIn[at2] = pos.length / 3;
           pos.push(...q.map((v, k) => v - n[k] * off));
           normal.push(...n);
         }
@@ -1772,8 +1772,8 @@ main{display:block;height:100%}
           return { x: wide * (ahead ? bow(Math.cos(a)) : Math.cos(a)), y: lerp(high, low, (1 + z) / 2), z: MIDDLE + (ahead ? (front - MIDDLE) * z ** FLAT : (MIDDLE - back) * z) };
         }, false, true, true), skinMat, [0, 0, 0], [1, 1, 1]);
         const surface = (x, y) => {
-          const at = (k) => along(RINGS.slice(1).map((r) => [r[0], r[k]]), y), c = Math.min(1, Math.abs(x) / at(2)) ** (1 / FLAT);
-          return MIDDLE + (at(3) - MIDDLE) * Math.sqrt(1 - c * c) ** FLAT;
+          const at2 = (k) => along(RINGS.slice(1).map((r) => [r[0], r[k]]), y), c = Math.min(1, Math.abs(x) / at2(2)) ** (1 / FLAT);
+          return MIDDLE + (at2(3) - MIDDLE) * Math.sqrt(1 - c * c) ** FLAT;
         };
         const bridge = [0, 6.1, surface(0, 6.1) - 0.05], tip = [0, 4.4, 4.5], under = [0, 4.2, surface(0, 4.2) - 0.05], wing = (s) => [s * 0.42, 4.32, surface(0.42, 4.32) - 0.05];
         const nose = new THREE.BufferGeometry();
@@ -1781,7 +1781,7 @@ main{display:block;height:100%}
         nose.computeVertexNormals();
         onHead(nose, skinMat, [0, 0, 0], [1, 1, 1]);
         const HALF = 0.5;
-        const patch2 = (x, y, wide, tall, pixels, draw2, side = 1) => {
+        const patch2 = (x, y, wide, tall, pixels, draw2, side2 = 1) => {
           const c = document.createElement("canvas");
           [c.width, c.height] = pixels;
           draw2(c.getContext("2d"));
@@ -1789,10 +1789,10 @@ main{display:block;height:100%}
           t.encoding = THREE.sRGBEncoding;
           m.map = t;
           m.alphaTest = 0.5;
-          const g = new THREE.PlaneGeometry(wide, tall, CELLS, CELLS), at = g.getAttribute("position"), uv = g.getAttribute("uv"), z0 = surface(x, y);
-          for (let i = 0; i < at.count; i++) {
-            at.setZ(i, surface(x + at.getX(i), y + at.getY(i)) - z0);
-            if (side < 0) uv.setX(i, 1 - uv.getX(i));
+          const g = new THREE.PlaneGeometry(wide, tall, CELLS, CELLS), at2 = g.getAttribute("position"), uv = g.getAttribute("uv"), z0 = surface(x, y);
+          for (let i = 0; i < at2.count; i++) {
+            at2.setZ(i, surface(x + at2.getX(i), y + at2.getY(i)) - z0);
+            if (side2 < 0) uv.setX(i, 1 - uv.getX(i));
           }
           g.computeVertexNormals();
           g.scale(1, 1 / HALF, 1);
@@ -1813,7 +1813,7 @@ main{display:block;height:100%}
             g.stroke(p);
           }
         };
-        const eye = (side) => (g) => {
+        const eye = (side2) => (g) => {
           const white = "M12 66Q34 32 78 32Q110 38 117 62Q104 98 66 101Q28 97 12 66Z", dot = (x, y, rx, ry, fill) => {
             g.fillStyle = fill;
             g.beginPath();
@@ -1829,8 +1829,8 @@ main{display:block;height:100%}
           dot(63, 67, 23, 33, shade);
           dot(63, 64, 10, 16, "#0b1620");
           path(g, "M10 58Q40 30 80 32Q112 38 120 60", "#1d111455", 20);
-          dot(63 - side * 11, 50, 8, 9, "#ffffff");
-          dot(63 + side * 9, 84, 4, 5, "#d8fbff");
+          dot(63 - side2 * 11, 50, 8, 9, "#ffffff");
+          dot(63 + side2 * 9, 84, 4, 5, "#d8fbff");
           g.restore();
           path(g, "M8 68Q32 28 78 27Q110 32 122 54Q112 44 78 40Q38 40 8 68Z", INK, 3);
           path(g, "M52 103Q92 102 112 76", INK, 4);
@@ -1880,8 +1880,8 @@ main{display:block;height:100%}
         while (k < rings.length - 8 && rings[k + 4] < low) k += 4;
         const t = Math.min(1, Math.max(0, (low - rings[k]) / (rings[k + 4] - rings[k]))), mix3 = (i2) => rings[k + i2] + (rings[k + 4 + i2] - rings[k + i2]) * t, mid = mix3(1), wide = mix3(2), LACE_HALF = 1.6, LACE_LOW = 2.9, long = mix3(3) + (z > mid && y > LACE_LOW ? h.lace * Math.min(1, Math.max(0, (LACE_HALF - ax) / 0.3)) : 0), along2 = (z - mid) / long;
         if (ax >= wide || Math.abs(along2) >= 1) return false;
-        const side = wide * (1 - along2 * along2) ** 0.4 - ax;
-        if (side <= 0) return false;
+        const side2 = wide * (1 - along2 * along2) ** 0.4 - ax;
+        if (side2 <= 0) return false;
         const half = long * Math.sqrt(1 - (ax / wide) ** 2.5), heel = z - (mid - half);
         const FAR2 = 4, toe = mid + half - z, slope = Math.min(1, Math.max(0, (y - 2.2) / 1.2)), toeCost = toe * (FAR2 + (1 - FAR2) * slope);
         const i = Math.min(h.across - 1, Math.round(ax / h.step)), j = Math.max(0, Math.round((z - h.back) / h.step)), up = Math.max(0, (h.top[j * h.across + i] ?? 0) - y);
@@ -1890,17 +1890,17 @@ main{display:block;height:100%}
           out[1] = up;
           return true;
         }
-        const least = Math.min(side, heel, toeCost, up);
+        const least = Math.min(side2, heel, toeCost, up);
         if (least === up) out[1] = up;
-        else if (least === side) out[0] = x < 0 ? -side : side;
+        else if (least === side2) out[0] = x < 0 ? -side2 : side2;
         else out[2] = least === heel ? -heel : toe;
         return true;
       };
-      hemArch = (shift, at, cols) => {
+      hemArch = (shift, at2, cols) => {
         const FALL = 0.75, SMOOTHING = 4;
         for (const way of [1, -1]) for (let n = 0; n < cols * 2; n++) {
           const j = (way * n % cols + cols) % cols, k = (j - way + cols) % cols, a = j * 3, b = k * 3;
-          shift[a + 1] = Math.max(shift[a + 1], shift[b + 1] - FALL * Math.hypot(at[a] - at[b], at[a + 2] - at[b + 2]));
+          shift[a + 1] = Math.max(shift[a + 1], shift[b + 1] - FALL * Math.hypot(at2[a] - at2[b], at2[a + 2] - at2[b + 2]));
         }
         for (let n = 0; n < SMOOTHING; n++) {
           const was = shift.slice();
@@ -2093,9 +2093,9 @@ main{display:block;height:100%}
           const { corner, within, local, facing: facing2 } = c.trim, count = corner.length;
           for (let i = 0; i < count; i++) {
             const k0 = corner[i] * 3, k1 = k0 + 3, k2 = k0 + stride * 3, k3 = k2 + 3, u = within[i * 2], v = within[i * 2 + 1], q = i * 3, P = size * 3 + q, M = P + count * 3;
-            const at = [0, 0, 0], n = [0, 0, 0], t = [0, 0, 0];
+            const at2 = [0, 0, 0], n = [0, 0, 0], t = [0, 0, 0];
             for (let k = 0; k < 3; k++) {
-              at[k] = (p[k0 + k] * (1 - u) + p[k1 + k] * u) * (1 - v) + (p[k2 + k] * (1 - u) + p[k3 + k] * u) * v;
+              at2[k] = (p[k0 + k] * (1 - u) + p[k1 + k] * u) * (1 - v) + (p[k2 + k] * (1 - u) + p[k3 + k] * u) * v;
               n[k] = (N[k0 + k] + bn[k0 + k]) / 2;
               t[k] = p[k1 + k] - p[k0 + k];
             }
@@ -2107,7 +2107,7 @@ main{display:block;height:100%}
             for (let k = 0; k < 3; k++) t[k] *= tl;
             const s = [t[1] * n[2] - t[2] * n[1], t[2] * n[0] - t[0] * n[2], t[0] * n[1] - t[1] * n[0]];
             for (let k = 0; k < 3; k++) {
-              out[P + k] = at[k] + t[k] * local[q] + s[k] * local[q + 1] + n[k] * local[q + 2];
+              out[P + k] = at2[k] + t[k] * local[q] + s[k] * local[q + 1] + n[k] * local[q + 2];
               out[M + k] = t[k] * facing2[q] + s[k] * facing2[q + 1] + n[k] * facing2[q + 2];
             }
           }
@@ -2146,9 +2146,9 @@ main{display:block;height:100%}
         if (known) return known;
         const CLOTH = 0.16, LACES = 0.3, STEP = 0.15, ACROSS = 20, DEEP = 88, BACK2 = -3.4, [w, l] = isBoot(shoe) && shoe !== "chelsea" ? [2.42, 5.92] : [2.27, 5.7];
         const upper = shoe === "runner" ? [[0, 2.92, 2.5, 5.92], [1.75, 2.92, 2.5, 5.92], ...RUNNER_UPPER.slice(1)] : shoe === "sneaker" ? [[0, 2.9, 2.25, 5.75], [1.15, 2.9, 2.25, 5.75], [1.3, 2.9, 2.1, 5.5], [1.8, 2.75, 2.12, 5.35], [2.4, 2.3, 2, 4.8], [2.9, 1.5, 1.85, 3.9], [3.5, 0.6, 1.75, 2.9], [4.2, 0, 1.75, 2.25], [4.8, -0.15, 1.8, 2.1]] : [[0, 2.92, w, l], [1.08, 2.92, w, l], ...UPPER_RINGS.slice(1)];
-        const rings = upper.map(([y, z, rx, rz]) => [y, z, rx + CLOTH, rz + CLOTH]), at = (k, y) => along(rings.map((q) => [q[0], q[k]]), y), high = rings[rings.length - 1][0], top = new Float32Array(ACROSS * DEEP);
+        const rings = upper.map(([y, z, rx, rz]) => [y, z, rx + CLOTH, rz + CLOTH]), at2 = (k, y) => along(rings.map((q) => [q[0], q[k]]), y), high = rings[rings.length - 1][0], top = new Float32Array(ACROSS * DEEP);
         for (let y = 0; y <= high; y += 0.04) {
-          const mid = at(1, y), wide = at(2, y), long = at(3, y);
+          const mid = at2(1, y), wide = at2(2, y), long = at2(3, y);
           for (let j = 0; j < DEEP; j++) for (let i = 0; i < ACROSS; i++) {
             const x = i * STEP, z = BACK2 + j * STEP;
             if ((x / wide) ** 2.5 + ((z - mid) / long) ** 2 < 1) top[j * ACROSS + i] = y + CLOTH + (shoe !== "chelsea" && shoe !== "loafer" && x < 1.4 && z > 2.3 && z < 5.2 ? LACES : 0);
@@ -2192,25 +2192,25 @@ main{display:block;height:100%}
         g.drawImage(from, 0, 0, to.width, to.height);
         return to;
       };
-      weaveTiles = (kind, base) => {
-        const [w, h] = { waffle: [12, 12], fineknit: [6, 5], jersey: [4, 5], oxford: [6, 6], twill: [8, 8], knit: [10, 9], rib: [14, 9], nylon: [3, 3], leather: [4, 4] }[kind];
+      weaveTiles = (kind2, base) => {
+        const [w, h] = { waffle: [12, 12], fineknit: [6, 5], jersey: [4, 5], oxford: [6, 6], twill: [8, 8], knit: [10, 9], rib: [14, 9], nylon: [3, 3], leather: [4, 4] }[kind2];
         return [base, "#808080"].map((fill, relief) => {
-          const c = board(w, h), g = c.getContext("2d"), fine = kind === "twill" || kind === "oxford" ? 0.3 : 1, hi = (relief ? 0.6 : 0.13) * fine, lo = (relief ? 0.6 : 0.2) * fine;
+          const c = board(w, h), g = c.getContext("2d"), fine = kind2 === "twill" || kind2 === "oxford" ? 0.3 : 1, hi = (relief ? 0.6 : 0.13) * fine, lo = (relief ? 0.6 : 0.2) * fine;
           g.fillStyle = fill;
           g.fillRect(0, 0, w, h);
           const light = `rgba(255,255,255,${hi})`, dark = `rgba(0,0,0,${lo})`;
-          if (kind === "jersey") {
+          if (kind2 === "jersey") {
             g.fillStyle = `rgba(0,0,0,${lo * 0.3})`;
             g.fillRect(0, 0, 1, h);
           }
-          if (kind === "waffle") {
+          if (kind2 === "waffle") {
             g.fillStyle = dark;
             g.fillRect(3, 3, 9, 9);
             g.fillStyle = light;
             g.fillRect(0, 0, w, 2);
             g.fillRect(0, 0, 2, h);
           }
-          if (kind === "fineknit") {
+          if (kind2 === "fineknit") {
             g.lineWidth = 1.6;
             g.strokeStyle = `rgba(255,255,255,${hi * 0.5})`;
             for (const y of [-h, 0, h]) {
@@ -2221,12 +2221,12 @@ main{display:block;height:100%}
               g.stroke();
             }
           }
-          if (kind === "oxford") {
+          if (kind2 === "oxford") {
             g.fillStyle = relief ? light : "rgba(255,255,255,.16)";
             g.fillRect(0, 0, 3, 3);
             g.fillRect(3, 3, 3, 3);
           }
-          if (kind === "twill") {
+          if (kind2 === "twill") {
             g.lineWidth = 2;
             for (const [style, shift] of [[light, 0], [dark, 4]]) {
               g.strokeStyle = style;
@@ -2238,7 +2238,7 @@ main{display:block;height:100%}
               }
             }
           }
-          if (kind === "knit" || kind === "rib") {
+          if (kind2 === "knit" || kind2 === "rib") {
             g.lineWidth = 3.2;
             g.lineCap = "round";
             g.strokeStyle = light;
@@ -2250,7 +2250,7 @@ main{display:block;height:100%}
               g.stroke();
             }
             g.fillStyle = dark;
-            if (kind === "rib") g.fillRect(10, 0, 4, h);
+            if (kind2 === "rib") g.fillRect(10, 0, 4, h);
             else g.fillRect(9.4, 0, 1, h);
           }
           return c;
@@ -2305,14 +2305,14 @@ main{display:block;height:100%}
         for (let i = 1; i < pts.length; i++) {
           const [a0, y0] = pts[i - 1], [a1, y1] = pts[i], x0 = artX(art.size, a0), z0 = artY(art.size, y0), dx = artX(art.size, a1) - x0, dz = artY(art.size, y1) - z0, len = Math.hypot(dx, dz) || 1;
           for (let d = 0; d < len; d += 9 + art.rnd() * 8) {
-            const x = x0 + dx * d / len, z = z0 + dz * d / len, reach = 12 + art.rnd() * 16, side = art.rnd() < 0.5 ? -1 : 1, up = art.rnd() < 0.5;
+            const x = x0 + dx * d / len, z = z0 + dz * d / len, reach = 12 + art.rnd() * 16, side2 = art.rnd() < 0.5 ? -1 : 1, up = art.rnd() < 0.5;
             for (const [ctx, strength2] of [[art.c, 0.12], [art.k, 0.4]]) wrapped(art.size, ctx, () => {
               ctx.strokeStyle = up ? `rgba(255,255,255,${pucker * strength2})` : `rgba(0,0,0,${pucker * strength2})`;
               ctx.lineWidth = 8;
               ctx.lineCap = "round";
               ctx.beginPath();
               ctx.moveTo(x, z);
-              ctx.lineTo(x - dz / len * reach * side + dx / len * 3, z + dx / len * reach * side + dz / len * 3);
+              ctx.lineTo(x - dz / len * reach * side2 + dx / len * 3, z + dx / len * reach * side2 + dz / len * 3);
               ctx.stroke();
             });
           }
@@ -2367,8 +2367,8 @@ main{display:block;height:100%}
         }
       };
       fleckSheets = /* @__PURE__ */ new Map();
-      fillWeave = (art, kind, base, pts) => {
-        const [color, relief] = weaveTiles(kind, art.tint(base)), { w, h, low, high } = art.size, all = [[0, low], [TURN, low], [TURN, high], [0, high]];
+      fillWeave = (art, kind2, base, pts) => {
+        const [color, relief] = weaveTiles(kind2, art.tint(base)), { w, h, low, high } = art.size, all = [[0, low], [TURN, low], [TURN, high], [0, high]];
         area(art, art.c, pts ?? all, art.c.createPattern(color, "repeat"));
         area(art, art.k, pts ?? all, art.k.createPattern(relief, "repeat"));
         if (pts) return;
@@ -2656,10 +2656,10 @@ main{display:block;height:100%}
         const SOFT_LAYERS = 5, POINTS_ALONG = 22;
         const sliver = (path, width, light, relief) => {
           const PIXELS_PER_INCH = 44, spots = Array.from({ length: POINTS_ALONG + 1 }, (_, i) => {
-            const t = i / POINTS_ALONG, at = (v) => {
+            const t = i / POINTS_ALONG, at2 = (v) => {
               const [a, h] = path(v);
               return [a / (Math.PI * 2) * TEX, toY(h)];
-            }, [x, y] = at(t), [x1, y1] = at(t + 0.01), [x0, y0] = at(t - 0.01), run = Math.hypot(x1 - x0, y1 - y0) || 1;
+            }, [x, y] = at2(t), [x1, y1] = at2(t + 0.01), [x0, y0] = at2(t - 0.01), run = Math.hypot(x1 - x0, y1 - y0) || 1;
             const w = width * Math.pow(Math.sin(Math.PI * clamp(t, 1e-3, 0.999)), 0.7) * (1 + 0.18 * Math.sin(t * 11 + width * 40)) * PIXELS_PER_INCH;
             return [x, y, -(y1 - y0) / run * w, (x1 - x0) / run * w];
           });
@@ -2739,13 +2739,13 @@ main{display:block;height:100%}
           pressedLine(0.75, f.crotchY + CREASE_TOP);
         }
         if (fabric.pockets) {
-          const { top, low, mid, half } = cargoPocket(S.cut, f), dark2 = `rgba(${rgb(fabric.color).map((v) => Math.round(v * 0.35))},.75)`, at = (a, h) => [(mid + a) / turn22 * TEX, toY(h)];
+          const { top, low, mid, half } = cargoPocket(S.cut, f), dark2 = `rgba(${rgb(fabric.color).map((v) => Math.round(v * 0.35))},.75)`, at2 = (a, h) => [(mid + a) / turn22 * TEX, toY(h)];
           for (const shift of [0, TEX]) {
             const shape = (ctx, pts, stroke, width, fill = "", dash = []) => {
               ctx.setLineDash(dash);
               ctx.beginPath();
               pts.forEach(([a, h], i) => {
-                const [x, y] = at(a, h);
+                const [x, y] = at2(a, h);
                 if (i) ctx.lineTo(x + shift, y);
                 else ctx.moveTo(x + shift, y);
               });
@@ -2772,7 +2772,7 @@ main{display:block;height:100%}
             shape(k, flap, "#000", 9, "rgba(255,255,255,.55)");
             shape(g, inner(flap, inset), fabric.stitch, 2.5, "", [9, 4]);
             for (const a of [-half + 0.2, half - 0.2]) {
-              const [x, y] = at(a, top - FLAP + 0.65);
+              const [x, y] = at2(a, top - FLAP + 0.65);
               for (const [ctx, color] of [[g, dark2], [k, "#fff"]]) {
                 ctx.fillStyle = color;
                 ctx.beginPath();
@@ -2823,8 +2823,8 @@ main{display:block;height:100%}
           k.fillRect(0, top, TEX, low);
           k.fillStyle = "rgba(0,0,0,.8)";
           k.fillRect(0, top - 5, TEX, 5);
-          if (id === "raw") for (const [at, wide, color] of [[0, 0.32, "#e9e6de"], [0.16, 0.07, "#b3262b"]]) for (const s of [0, 1]) {
-            const w = wide / 9 * TEX * 0.5, x = at / 9 * TEX * 0.5;
+          if (id === "raw") for (const [at2, wide, color] of [[0, 0.32, "#e9e6de"], [0.16, 0.07, "#b3262b"]]) for (const s of [0, 1]) {
+            const w = wide / 9 * TEX * 0.5, x = at2 / 9 * TEX * 0.5;
             g.fillStyle = color;
             g.fillRect(s ? TEX - x - w : x, top, w, low);
           }
@@ -2880,7 +2880,7 @@ main{display:block;height:100%}
           trace(g, seam2, fabric.stitch, 3, STITCH);
           trace(g, [[0.1, FLY_END + 0.1], [0.62, FLY_END + 0.32]], fabric.stitch, 7);
           if (id === "raw" || id === "washed") for (const drop of [0, 0.22]) {
-            const y = f.waistY - 3.2 - drop, side = f.section(y), outer = side.cx + side.rx;
+            const y = f.waistY - 3.2 - drop, side2 = f.section(y), outer = side2.cx + side2.rx;
             trace(right, [[outer * 0.72, y], [outer * 0.985, y + 0.15]], fabric.stitch, 3, STITCH);
           }
         }
@@ -2898,11 +2898,11 @@ main{display:block;height:100%}
         fadesFresh = false;
       };
       RELIEF_INCHES = 0.1;
-      legMats = sides.map((side) => {
+      legMats = sides.map((side2) => {
         const m = mat("#ffffff");
         m.vertexColors = true;
-        m.map = side.colorMap;
-        m.bumpMap = side.reliefMap;
+        m.map = side2.colorMap;
+        m.bumpMap = side2.reliefMap;
         m.bumpScale = RELIEF_INCHES;
         return m;
       });
@@ -2967,9 +2967,9 @@ main{display:block;height:100%}
               mesh.cloth.geometry = g;
               if (mesh.lining) mesh.lining.geometry = g;
               if (mesh.trim && piece.trimLook) {
-                const t = new THREE.BufferGeometry(), at = n * 3;
-                t.setAttribute("position", new THREE.BufferAttribute(data.slice(at, at + extra), 3));
-                t.setAttribute("normal", new THREE.BufferAttribute(data.slice(at + extra), 3));
+                const t = new THREE.BufferGeometry(), at2 = n * 3;
+                t.setAttribute("position", new THREE.BufferAttribute(data.slice(at2, at2 + extra), 3));
+                t.setAttribute("normal", new THREE.BufferAttribute(data.slice(at2 + extra), 3));
                 t.setAttribute("uv", new THREE.Float32BufferAttribute(piece.trimLook.uv, 2));
                 t.setIndex(piece.trimLook.index);
                 mesh.trim.geometry.dispose();
@@ -3145,18 +3145,18 @@ main{display:block;height:100%}
           hemArch(shift, edge, PANTS_COLS);
         }
         return tube(PANTS_ROWS, PANTS_COLS, (i, a) => {
-          const h = lerp(f.hemY, f.waistY, i / PANTS_ROWS), s = f.section(h), side = n * 1.7;
+          const h = lerp(f.hemY, f.waistY, i / PANTS_ROWS), s = f.section(h), side2 = n * 1.7;
           const ease = Math.max(0, f.radius(h) - along(LEG_RADIUS, h)), below = 1 - smooth(24, 34, h);
           const pile = Math.min(FOLD_DEEPEST, 0.13 * f.excess * lerp(1, 1.8, smooth(2.5, 5, f.excess))) * (f.cinched ? 0.45 : 1) * (1 - smooth(f.hemY, f.hemY + stackZone, h)), up = h - f.hemY;
-          const fades = 0.55 + 0.45 * Math.sin(a * 2 + up * 0.9 + side), front = 0.7 + 0.3 * Math.sin(a);
-          let d = pile * Math.sin(up / (FOLD_HEIGHT + 0.12 * up) * Math.PI * 2 + 1.5 * Math.cos(a + side) + 0.8 * Math.sin(a * 2 + side)) * fades * front;
-          d += ease * fabric.drape * 0.075 * below * Math.cos(a * 5 + side + h * 0.05);
+          const fades = 0.55 + 0.45 * Math.sin(a * 2 + up * 0.9 + side2), front = 0.7 + 0.3 * Math.sin(a);
+          let d = pile * Math.sin(up / (FOLD_HEIGHT + 0.12 * up) * Math.PI * 2 + 1.5 * Math.cos(a + side2) + 0.8 * Math.sin(a * 2 + side2)) * fades * front;
+          d += ease * fabric.drape * 0.075 * below * Math.cos(a * 5 + side2 + h * 0.05);
           const crease = Math.exp(-((h - KNEE_Y) ** 2) / 14) + 0.8 * Math.exp(-((h - f.crotchY) ** 2) / 9);
-          d += 0.09 * crease * Math.sin(h * 2.6 + Math.cos(a) * 3 + side);
-          d += 0.05 * fabric.crinkle * below * (Math.sin(h * 1.7 + a * 4 + side) + Math.sin(h * 2.9 - a * 3)) * 0.7;
+          d += 0.09 * crease * Math.sin(h * 2.6 + Math.cos(a) * 3 + side2);
+          d += 0.05 * fabric.crinkle * below * (Math.sin(h * 1.7 + a * 4 + side2) + Math.sin(h * 2.9 - a * 3)) * 0.7;
           const wx = Math.max(0.2, s.cx + Math.cos(a) * s.rx), wy = h - (f.crotchY - 0.8), fan = Math.atan2(wy, wx), reach = Math.hypot(wx, wy);
           const WHISKERS_PER_RADIAN = 2.7;
-          const ridge2 = Math.pow(0.5 + 0.5 * Math.cos(fan * WHISKERS_PER_RADIAN * Math.PI * 2 + 0.7 * Math.sin(reach * 0.8 + side)), 1.6) - 0.36;
+          const ridge2 = Math.pow(0.5 + 0.5 * Math.cos(fan * WHISKERS_PER_RADIAN * Math.PI * 2 + 0.7 * Math.sin(reach * 0.8 + side2)), 1.6) - 0.36;
           const whisker = ridge2 * smooth(0.1, 0.55, Math.sin(a)) * smooth(1.8, 3.4, reach) * (1 - smooth(6, 9, reach)) * smooth(-1.2, -0.8, fan) * (1 - smooth(0.7, 1.05, fan));
           const back = a - Math.PI * 1.5, HONEYCOMB_PITCH = 2.7;
           const comb = Math.max(Math.cos(h * HONEYCOMB_PITCH + back * 2.4), Math.cos(h * HONEYCOMB_PITCH - back * 2.4)) - 0.4;
@@ -3166,7 +3166,7 @@ main{display:block;height:100%}
           if (fabric.gym) d += 0.4 * (1 - smooth(f.hemY, f.crotchY, h)) + 0.07 * Math.cos(a * 16) * smooth(f.waistY - 5, f.waistY - 1.6, h);
           let pressed = 0;
           if (fabric.pleats) {
-            const ridge22 = (at) => Math.exp(-(((a - at) / CREASE_WIDTH) ** 2));
+            const ridge22 = (at2) => Math.exp(-(((a - at2) / CREASE_WIDTH) ** 2));
             pressed = 0.24 * (ridge22(Math.PI / 2) * (1 - smooth(26, 28, h)) + ridge22(Math.PI * 1.5) * (1 - smooth(28, 32, h)));
             const x0 = s.cx + Math.cos(a) * s.rx;
             if (Math.sin(a) > 0) for (const [from, to, end] of pleats) {
@@ -3359,9 +3359,9 @@ main{display:block;height:100%}
       };
       ring = (y, wave = 0) => Array.from({ length: 33 }, (_, i) => [i / 32 * TURN, y + wave * Math.sin(i / 32 * TURN)]);
       box = (a0, a1, y0, y1) => [[a0, y0], [a1, y0], [a1, y1], [a0, y1]];
-      alongEdge = (gap, side, off, y0, y1) => Array.from({ length: 25 }, (_, i) => {
+      alongEdge = (gap, side2, off, y0, y1) => Array.from({ length: 25 }, (_, i) => {
         const y = lerp(y0, y1, i / 24);
-        return [FRONT + side * (gap(y) + off), y];
+        return [FRONT + side2 * (gap(y) + off), y];
       });
       SEAM_SIDES = [0, Math.PI];
       fadedIn = (ref, stage) => (art) => stage({ ...art, tint: fadeFrom(ref, art.tint(ref)) });
@@ -3490,9 +3490,9 @@ main{display:block;height:100%}
       cable = (art, a, halfA, pitch, thick = 0.62) => {
         const { w, low, high } = art.size, wide = halfA / TURN * w * 2 * thick, STEPS = 10, base = MIDS.fisherman.color;
         for (let k = 0; low + k * pitch < high; k++) for (const over of [-1, 1]) {
-          const side = over * (k % 2 ? -1 : 1), overlap = 0.12, pts = Array.from({ length: STEPS + 1 }, (_, i) => {
+          const side2 = over * (k % 2 ? -1 : 1), overlap = 0.12, pts = Array.from({ length: STEPS + 1 }, (_, i) => {
             const t = lerp(-overlap, 1 + overlap, i / STEPS);
-            return [a + side * halfA * Math.cos(Math.PI * clamp(t)), low + (k + t) * pitch];
+            return [a + side2 * halfA * Math.cos(Math.PI * clamp(t)), low + (k + t) * pitch];
           });
           for (const [size, tone2] of [[1.5, "rgba(0,0,0,.6)"], [1.15, "#8c8c8c"], [0.75, "#bcbcbc"], [0.35, "#eeeeee"]]) line(art, art.k, pts, tone2, wide * size);
           for (const [size, tone2] of [[1.45, "rgba(60,42,20,.3)"], [1.1, art.tint(base)], [0.4, "rgba(255,255,255,.12)"]]) line(art, art.c, pts, tone2, wide * size);
@@ -3514,8 +3514,8 @@ main{display:block;height:100%}
       };
       QUILT = { count: 16, tall: 9, puff: 0.36 };
       padding = (a, y) => {
-        const across = a / TURN * QUILT.count, up = (y - BODY_SHEET.low) / (BODY_SHEET.high - BODY_SHEET.low) * QUILT.tall, side = (at) => Math.abs(Math.sin(Math.PI * at));
-        return QUILT.puff * Math.sqrt(side(across + up) * side(across - up));
+        const across = a / TURN * QUILT.count, up = (y - BODY_SHEET.low) / (BODY_SHEET.high - BODY_SHEET.low) * QUILT.tall, side2 = (at2) => Math.abs(Math.sin(Math.PI * at2));
+        return QUILT.puff * Math.sqrt(side2(across + up) * side2(across - up));
       };
       quilt = (art, count, lean) => {
         const step2 = TURN / count, { low, high } = art.size, cell = art.size.w / count;
@@ -3628,14 +3628,14 @@ main{display:block;height:100%}
         let x = -0.22, y = 1.12;
         const spine = Array.from({ length: STEPS + 1 }, (_, i) => {
           const t = i / STEPS, way = -Math.PI / 2 - 0.35 + HOOK * t ** 2.3, half = t < FATTEST ? WIDE * Math.sqrt(1 - ((FATTEST - t) / FATTEST) ** 2) : WIDE * (1 - (t - FATTEST) / (1 - FATTEST)) ** 0.9;
-          const at = { x, y, way, half };
+          const at2 = { x, y, way, half };
           x += Math.cos(way) * LONG / STEPS;
           y += Math.sin(way) * LONG / STEPS;
-          return at;
+          return at2;
         });
         return (inset) => {
-          const kept = spine.filter((q) => q.half > inset), side = (s) => kept.map((q) => [q.x + Math.cos(q.way + s * Math.PI / 2) * (q.half - inset), q.y + Math.sin(q.way + s * Math.PI / 2) * (q.half - inset)]);
-          return [...side(-1), ...side(1).reverse()];
+          const kept = spine.filter((q) => q.half > inset), side2 = (s) => kept.map((q) => [q.x + Math.cos(q.way + s * Math.PI / 2) * (q.half - inset), q.y + Math.sin(q.way + s * Math.PI / 2) * (q.half - inset)]);
+          return [...side2(-1), ...side2(1).reverse()];
         };
       })();
       beads = (loop, every) => {
@@ -4103,19 +4103,19 @@ main{display:block;height:100%}
         } else fillWeave(art, "nylon", REF.parka);
       };
       parkaPanel = (art, pts) => {
-        const { w } = art.size, both = [art.c, art.k];
-        for (const g of both) {
+        const { w } = art.size, both2 = [art.c, art.k];
+        for (const g of both2) {
           g.save();
           g.beginPath();
           for (const shift of [-w, 0, w]) pts.forEach(([a, y], i) => {
-            const at = [artX(art.size, a) + shift, artY(art.size, y)];
-            if (i) g.lineTo(...at);
-            else g.moveTo(...at);
+            const at2 = [artX(art.size, a) + shift, artY(art.size, y)];
+            if (i) g.lineTo(...at2);
+            else g.moveTo(...at2);
           });
           g.clip();
         }
         parkaCloth(art);
-        for (const g of both) g.restore();
+        for (const g of both2) g.restore();
         patch(art, pts, "#8b8f74", "rgba(0,0,0,.5)");
       };
       RUFF_FROM = 0.2;
@@ -4204,8 +4204,8 @@ main{display:block;height:100%}
         if (pattern === "mountains") {
           const LOW = 30, rays = 12, sun = (a, y) => {
             for (let i = 0; i < rays; i++) {
-              const t = i / rays * TURN, at = (r, off) => [a + Math.cos(t + off) * r * INCH, y + Math.sin(t + off) * r];
-              fuzzy([at(1.75, -0.1), at(2.4, 0), at(1.75, 0.1)], three);
+              const t = i / rays * TURN, at2 = (r, off) => [a + Math.cos(t + off) * r * INCH, y + Math.sin(t + off) * r];
+              fuzzy([at2(1.75, -0.1), at2(2.4, 0), at2(1.75, 0.1)], three);
             }
             disc(a, y, 1.45, three);
           };
@@ -4246,23 +4246,23 @@ main{display:block;height:100%}
           const across = onArm ? 4 : 12, STEP = 3.1, colors = [one, two, three, pale];
           let n = 0;
           for (let row = 0, y = 32; y < 60; y += STEP, row++) for (let i = 0; i < across; i++, n++) {
-            const a = (i + (row % 2 ? 0.5 : 0) + (art.rnd() - 0.5) * 0.3) * TURN / across, h = y + (art.rnd() - 0.5) * 0.7, tilt = art.rnd() * TURN, color = colors[(n * 3 + row) % 4], other = colors[(n * 3 + row + 1) % 4], at = (x, z) => [a + (Math.cos(tilt) * x - Math.sin(tilt) * z) * INCH, h + Math.sin(tilt) * x + Math.cos(tilt) * z], kind = (n + row * 2) % 5;
-            if (kind === 0) fuzzy([at(-1, -0.8), at(1, -0.8), at(0, 1)], color);
-            if (kind === 1) {
+            const a = (i + (row % 2 ? 0.5 : 0) + (art.rnd() - 0.5) * 0.3) * TURN / across, h = y + (art.rnd() - 0.5) * 0.7, tilt = art.rnd() * TURN, color = colors[(n * 3 + row) % 4], other = colors[(n * 3 + row + 1) % 4], at2 = (x, z) => [a + (Math.cos(tilt) * x - Math.sin(tilt) * z) * INCH, h + Math.sin(tilt) * x + Math.cos(tilt) * z], kind2 = (n + row * 2) % 5;
+            if (kind2 === 0) fuzzy([at2(-1, -0.8), at2(1, -0.8), at2(0, 1)], color);
+            if (kind2 === 1) {
               const wave = Array.from({ length: 29 }, (_, j) => {
                 const t = j / 14 - 1;
                 return [t * 1.35, Math.sin(t * 7.5) * 0.42];
               }), HALF = 0.17;
-              fuzzy([...wave.map(([x, z]) => at(x, z + HALF)), ...wave.map(([x, z]) => at(x, z - HALF)).reverse()], color);
+              fuzzy([...wave.map(([x, z]) => at2(x, z + HALF)), ...wave.map(([x, z]) => at2(x, z - HALF)).reverse()], color);
             }
-            if (kind === 2) {
+            if (kind2 === 2) {
               disc(a, h, 0.85, color);
               disc(a, h, 0.4, other);
             }
-            if (kind === 3) for (const x of [-0.6, 0, 0.6]) fuzzy([at(x - 0.14, -0.7), at(x + 0.14, -0.7), at(x + 0.14, 0.7), at(x - 0.14, 0.7)], color);
-            if (kind === 4) {
-              fuzzy([at(-0.9, -0.2), at(0.9, -0.2), at(0.9, 0.2), at(-0.9, 0.2)], color);
-              fuzzy([at(-0.2, -0.9), at(0.2, -0.9), at(0.2, 0.9), at(-0.2, 0.9)], color);
+            if (kind2 === 3) for (const x of [-0.6, 0, 0.6]) fuzzy([at2(x - 0.14, -0.7), at2(x + 0.14, -0.7), at2(x + 0.14, 0.7), at2(x - 0.14, 0.7)], color);
+            if (kind2 === 4) {
+              fuzzy([at2(-0.9, -0.2), at2(0.9, -0.2), at2(0.9, 0.2), at2(-0.9, 0.2)], color);
+              fuzzy([at2(-0.2, -0.9), at2(0.2, -0.9), at2(0.2, 0.9), at2(-0.2, 0.9)], color);
             }
           }
         }
@@ -4332,7 +4332,7 @@ main{display:block;height:100%}
         }
         return { valley, crest };
       };
-      leatherAt = (x, y, z, shaft, stage, foot, kind) => {
+      leatherAt = (x, y, z, shaft, stage, foot, kind2) => {
         const mix3 = (a, b, t) => {
           t = clamp(t);
           return t ? [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t] : a;
@@ -4349,8 +4349,8 @@ main{display:block;height:100%}
             relief += 0.12;
           }
         };
-        const STRAP = [4.95, 5.95], onStrap = kind === "loafer" && z > STRAP[0] && z < STRAP[1];
-        if (kind === "loafer") {
+        const STRAP = [4.95, 5.95], onStrap = kind2 === "loafer" && z > STRAP[0] && z < STRAP[1];
+        if (kind2 === "loafer") {
           const apron = Math.hypot(x / 1.45, Math.max(0, z - 5.7) / 1.65) - 1, SEAM_HALF = 0.06;
           if (!onStrap && z > 3.2 && Math.abs(apron) < SEAM_HALF * 2) {
             const ridge2 = Math.abs(apron) < SEAM_HALF, pucker = Math.sin((z + Math.abs(x)) * 24);
@@ -4366,7 +4366,7 @@ main{display:block;height:100%}
           const slot = Math.abs(z - 5.45), slotHalf = 0.09 + 0.1 * (1 - smooth(0, 0.45, Math.abs(x)));
           if (Math.abs(x) < 0.62 && slot < slotHalf) return [19, 17, 18, 0.1];
           stitches(z + 0.6 - (2.9 - y) * 0.3, y);
-        } else if (kind === "chelsea") {
+        } else if (kind2 === "chelsea") {
           const PANEL_LOW = 4.25, across = Math.abs(z - 0.1), half = 0.5 + 0.13 * (y - 2.6), up = y - PANEL_LOW - half, edge = up > 0 ? across - half : Math.hypot(across, up) - half;
           if (shaft && Math.abs(x) > 0.9) {
             if (edge < 0) {
@@ -4375,7 +4375,7 @@ main{display:block;height:100%}
             }
             stitches(edge, up > 0 ? y : Math.atan2(up, across) * half);
           }
-        } else if (kind === "snow") {
+        } else if (kind2 === "snow") {
           if (!shaft) stitches(z + 0.4 - (4.7 - y) * 0.35, y);
         } else if (!shaft) {
           stitches(CAP_Z - z + 0.12 * x * x * 0.3, Math.abs(x) + y);
@@ -4390,7 +4390,7 @@ main{display:block;height:100%}
           valley = Math.pow(1 - fold, 4) * bent;
           crest = smooth(0.5, 0.95, fold) * bent * 0.6;
         } else if (z > 2 && y > 1.2) {
-          const zc = kind === "loafer" ? z - 0.95 : z, bent = onStrap ? 0 : (1 - smooth(CAP_Z - 0.3, CAP_Z - 0.05, zc)) * smooth(1.2, 1.7, y), c = creaseAt(x, y, zc, foot);
+          const zc = kind2 === "loafer" ? z - 0.95 : z, bent = onStrap ? 0 : (1 - smooth(CAP_Z - 0.3, CAP_Z - 0.05, zc)) * smooth(1.2, 1.7, y), c = creaseAt(x, y, zc, foot);
           valley = c.valley * bent;
           crest = c.crest * bent;
           const flex = smooth(4.2, 5.2, z) * bent, crackle = Math.abs(noise(x * 2.2 + foot * 7, y * 2.2, z * 6.5) - 0.5);
@@ -4413,15 +4413,15 @@ main{display:block;height:100%}
         }
         return [...color, clamp(relief)];
       };
-      leatherSheet = (h, at, shaft, foot, kind) => {
+      leatherSheet = (h, at2, shaft, foot, kind2) => {
         const size = { w: 640, h, low: 0, high: 1 }, DOT = DETAIL.shrink > 1 ? 2 : 1;
         const stages = [0, 1, 2].map((stage) => {
           let color = null, bump = null, j = 0;
           const rows = (until) => {
             color ??= new ImageData(size.w, h);
             bump ??= new ImageData(size.w, h);
-            for (; j < h && performance.now() < until; j += DOT) for (let i = 0, row = at(1 - j / h); i < size.w; i += DOT) {
-              const [x, y, z] = row(i / size.w * TURN), [r, g, b, k] = leatherAt(x, y, z, shaft, stage, foot, kind);
+            for (; j < h && performance.now() < until; j += DOT) for (let i = 0, row = at2(1 - j / h); i < size.w; i += DOT) {
+              const [x, y, z] = row(i / size.w * TURN), [r, g, b, k] = leatherAt(x, y, z, shaft, stage, foot, kind2);
               for (let down = 0; down < DOT; down++) for (let along2 = 0; along2 < DOT; along2++) {
                 const p = ((j + down) * size.w + i + along2) * 4;
                 color.data[p] = r;
@@ -4464,20 +4464,20 @@ main{display:block;height:100%}
         const p = loaferPoint(v, a);
         return [p.x, p.y, p.z];
       }, false, foot, "loafer"));
-      bootUppers = perBoot((kind) => [0, 1].map((foot) => leatherSheet(256, (v) => {
-        const at = upperRing(v);
+      bootUppers = perBoot((kind2) => [0, 1].map((foot) => leatherSheet(256, (v) => {
+        const at2 = upperRing(v);
         return (a) => {
-          const p = shoePoint(at, a);
+          const p = shoePoint(at2, a);
           return [p.x, p.y, p.z];
         };
-      }, false, foot, kind)));
+      }, false, foot, kind2)));
       upperLeather = { ...bootUppers, loafer: loaferLeather };
       SHAFT_LOW = 3.8;
       SHAFT_HIGH = 8.6;
-      shaftLeather = perBoot((kind) => leatherSheet(128, (v) => {
+      shaftLeather = perBoot((kind2) => leatherSheet(128, (v) => {
         const y = lerp(SHAFT_LOW, SHAFT_HIGH, v), r = along(BOOT_SHAFT, y);
         return (a) => [Math.cos(a) * r, y, Math.sin(a) * r];
-      }, true, 0, kind));
+      }, true, 0, kind2));
       shoeTube = (rings) => tube(rings.length - 1, 56, (i, a) => {
         const p = shoePoint(rings[i], a);
         return { ...p, y: p.y - ANKLE_Y };
@@ -4516,8 +4516,8 @@ main{display:block;height:100%}
       armpitFan = (a, y) => {
         let d = 0;
         const PULL_Y = 51, INCHES_PER_TURN = 6;
-        for (const [at, way] of [[0.4, 1], [Math.PI - 0.4, -1], [Math.PI + 0.4, 1], [TURN - 0.4, -1]]) {
-          let da = a - at;
+        for (const [at2, way] of [[0.4, 1], [Math.PI - 0.4, -1], [Math.PI + 0.4, 1], [TURN - 0.4, -1]]) {
+          let da = a - at2;
           da -= Math.round(da / TURN) * TURN;
           const x = da * way * INCHES_PER_TURN, reach = Math.hypot(x, y - PULL_Y), fan = Math.atan2(PULL_Y - y, x);
           d += ridge(fan * 4.6 + 0.5 * Math.sin(reach * 0.9)) * smooth(0.6, 2.4, reach) * (1 - smooth(4, 9, reach)) * smooth(-0.25, 0.25, fan) * (1 - smooth(1.2, 1.6, fan));
@@ -4605,7 +4605,7 @@ main{display:block;height:100%}
           return { row: clamp(rowAt(y, low, topY, rows, p.rim), 0, rows - 0.01), col: gap ? (a - FRONT - g) / (TURN - 2 * g) * cols : a / TURN * cols };
         });
         return makePiece(shape(0), shape(1), rows, cols, !gap, { stiff: p.stiff, shade: p.shade, limit: (x, y, z) => {
-          const side = Math.abs(Math.cos(Math.atan2(z, x))), hold2 = (1 - smooth(53.5, 57.5, y)) * (1 - 0.7 * smooth(0.8, 0.97, side) * smooth(48, 52, y)) * (p.still?.(y, Math.atan2(z, x)) ?? 1) * (p.shut && z > 0 ? lerp(0.12, 1, smooth(0.3, 2.4, Math.abs(x))) : 1) * facing2(Math.abs(Math.atan2(x, z)), y);
+          const side2 = Math.abs(Math.cos(Math.atan2(z, x))), hold2 = (1 - smooth(53.5, 57.5, y)) * (1 - 0.7 * smooth(0.8, 0.97, side2) * smooth(48, 52, y)) * (p.still?.(y, Math.atan2(z, x)) ?? 1) * (p.shut && z > 0 ? lerp(0.12, 1, smooth(0.3, 2.4, Math.abs(x))) : 1) * facing2(Math.abs(Math.atan2(x, z)), y);
           const flat2 = 1 - PRESS * pressed(x, y, z), out = p.room.outward;
           return { reach: p.room.reach * hold2 * flat2, inward: p.room.inward, outward: out && out * facing2(Math.abs(Math.atan2(x, z)), y) * flat2 };
         } }, spots?.length ? buttonTrim(spots, p.buttonSize ?? 0.2, cols, p.lift ?? 0.03) : void 0);
@@ -4693,7 +4693,7 @@ main{display:block;height:100%}
       init_fronts();
       init_patterns();
       init_shapes2();
-      collarSheet = (id, kind, base, thread, rough, worn2) => {
+      collarSheet = (id, kind2, base, thread, rough, worn2) => {
         const tailored = id === "blazer" || id === "overcoat" || id === "duster", size = tailored || id === "shearling" ? { w: 2048, h: 256, low: 0, high: 1 } : { w: 1024, h: 128, low: 0, high: 1 };
         return paintedSheet(size, [(art) => {
           if (id === "oxford") {
@@ -4713,14 +4713,14 @@ main{display:block;height:100%}
           else if (id === "fleece") {
             pileFleece(art, "plain");
             for (const v of [0, 0.9]) nylonOn(art, box(0, TURN, v, v + 0.1), fleeceColors(art)[4]);
-            for (const at of [0.03, TURN - 0.03]) {
-              const up = [[at, 0], [at, 1]];
+            for (const at2 of [0.03, TURN - 0.03]) {
+              const up = [[at2, 0], [at2, 1]];
               line(art, art.c, up, fleeceColors(art)[4], 26);
               line(art, art.c, up, "#17171b", 13);
               line(art, art.c, up, "rgba(255,255,255,.4)", 5, [3, 2.5]);
               line(art, art.k, up, "#fff", 6, [3, 2.5]);
             }
-          } else fillWeave(art, kind, base);
+          } else fillWeave(art, kind2, base);
           if (tailored) {
             line(art, art.c, [[0, 0.98], [TURN, 0.98]], "rgba(8,8,14,.5)", 5);
             return;
@@ -4753,8 +4753,8 @@ main{display:block;height:100%}
           return Math.hypot(q.x / rx, q.z / rz);
         };
         for (let n = 0; n < STEPS; n++) {
-          const { rx, rz } = size(q.y), at = share(q.y), gx = q.x / (rx * rx * at), gz = q.z / (rz * rz * at), gy = (share(q.y + NUDGE) - share(q.y - NUDGE)) / (2 * NUDGE), steep = gx * gx + gy * gy + gz * gz;
-          const short = clear - (at - 1) / Math.sqrt(steep);
+          const { rx, rz } = size(q.y), at2 = share(q.y), gx = q.x / (rx * rx * at2), gz = q.z / (rz * rz * at2), gy = (share(q.y + NUDGE) - share(q.y - NUDGE)) / (2 * NUDGE), steep = gx * gx + gy * gy + gz * gz;
+          const short = clear - (at2 - 1) / Math.sqrt(steep);
           if (short <= 0) break;
           const k = short / Math.sqrt(steep);
           q.x += gx * k;
@@ -4763,8 +4763,8 @@ main{display:block;height:100%}
         }
         return q;
       };
-      onto = (layer2, at, clear) => {
-        const EASE_ON = 0.3, share = smooth(-EASE_ON, 0, Math.abs(Math.atan2(at.x, at.z)) - layer2.gap(at.y)), onLayer = restOn(layer2.size, { ...at }, clear);
+      onto = (layer2, at2, clear) => {
+        const EASE_ON = 0.3, share = smooth(-EASE_ON, 0, Math.abs(Math.atan2(at2.x, at2.z)) - layer2.gap(at2.y)), onLayer = restOn(layer2.size, { ...at2 }, clear);
         if (layer2.square && share) {
           const { rx, rz } = layer2.size(onLayer.y), power = 2 / layer2.square(onLayer.y), far = Math.hypot(onLayer.x, onLayer.z), within = (k) => Math.abs(onLayer.x * k / rx) ** 2 + Math.abs(onLayer.z * k / rz) ** power < 1;
           let low = 0, high = 2;
@@ -4777,16 +4777,16 @@ main{display:block;height:100%}
           onLayer.x *= out;
           onLayer.z *= out;
         }
-        at.x = lerp(at.x, onLayer.x, share);
-        at.y = lerp(at.y, onLayer.y, share);
-        at.z = lerp(at.z, onLayer.z, share);
+        at2.x = lerp(at2.x, onLayer.x, share);
+        at2.y = lerp(at2.y, onLayer.y, share);
+        at2.z = lerp(at2.z, onLayer.z, share);
       };
       COLLAR_STEPS = 7;
       FOOT_OUT = 0.55;
       sewnOn = (size, gap, extra) => {
         const edge = (y) => {
-          const at = Math.min(y, SHIRT_TOP_Y);
-          return Math.sin(gap(at)) * size(at).rx;
+          const at2 = Math.min(y, SHIRT_TOP_Y);
+          return Math.sin(gap(at2)) * size(at2).rx;
         };
         return { edge, gap: endAngle(edge(SHIRT_TOP_Y), 2.3 + roomAt(extra, FRONT) + FOOT_OUT) };
       };
@@ -4804,13 +4804,13 @@ main{display:block;height:100%}
         const gap = edge ? Math.max(footGap, endAngle(edge(COLLAR_BASE_Y + up - drop - 0.35), 2.3 + roomAt(extra, FRONT) + out)) : footGap, a = FRONT + gap + u * (TURN - 2 * gap);
         const wide = close ? spread * lerp(1, CLOSE_SPREAD, Math.sin(a) ** 2) : spread;
         const curl = 0.16 * front * Math.sin(clamp((t - 4) / 3) * Math.PI), q = 2.3 + roomAt(extra, a) + curl + (t > 3 ? 0.5 + (out - 0.5) * wide : out);
-        const at = { x: Math.cos(a) * q, y: COLLAR_BASE_Y + up - drop - 0.35 * Math.max(0, Math.sin(a)), z: Math.sin(a) * (q + drop * 0.3) }, FOLD = 4, CLEAR = flat2 ? 0.04 : 0.14;
-        if (on2 && t > FOLD) restOn(on2, at, CLEAR * Math.min(1, t - FOLD));
+        const at2 = { x: Math.cos(a) * q, y: COLLAR_BASE_Y + up - drop - 0.35 * Math.max(0, Math.sin(a)), z: Math.sin(a) * (q + drop * 0.3) }, FOLD = 4, CLEAR = flat2 ? 0.04 : 0.14;
+        if (on2 && t > FOLD) restOn(on2, at2, CLEAR * Math.min(1, t - FOLD));
         if (over && t > FOLD) for (const layer2 of over) {
-          onto(layer2, at, CLEAR * Math.min(1, t - FOLD));
+          onto(layer2, at2, CLEAR * Math.min(1, t - FOLD));
         }
-        if (edge && at.z > 0) at.x = Math.sign(at.x) * Math.max(Math.abs(at.x), edge(at.y));
-        return { ...at, w: [["spine", 1]] };
+        if (edge && at2.z > 0) at2.x = Math.sign(at2.x) * Math.max(Math.abs(at2.x), edge(at2.y));
+        return { ...at2, w: [["spine", 1]] };
       };
       collar = (plan) => tube(COLLAR_ROWS, 72, (row, turn3) => collarPoint(plan, 7 * (1 - row / COLLAR_ROWS), turn3 / TURN), false, false);
       woolCollar = (size, gap, extra, underHood) => {
@@ -4832,8 +4832,8 @@ main{display:block;height:100%}
         const ends = (f) => {
           let g = 0.2;
           for (let n = 0; n < 4; n++) {
-            const { r, y } = down(FRONT + g, f * POINT_LONG), at = Math.min(y, SHIRT_TOP_Y);
-            g = Math.asin(Math.min(0.9, (Math.max(LEAST_APART, Math.sin(gap(at)) * size(at).rx) + SLANT * f) / r));
+            const { r, y } = down(FRONT + g, f * POINT_LONG), at2 = Math.min(y, SHIRT_TOP_Y);
+            g = Math.asin(Math.min(0.9, (Math.max(LEAST_APART, Math.sin(gap(at2)) * size(at2).rx) + SLANT * f) / r));
           }
           return g;
         };
@@ -4848,13 +4848,13 @@ main{display:block;height:100%}
         const [FOOT, ROLL, EDGE2, BENEATH] = [4, 6, 6, 3], ROWS = FOOT + ROLL + LEAF + EDGE2 + BENEATH, COLS = 96, CROWD = 0.75;
         const section = (part, u) => {
           const inFoot = part < FOOT, over = part - FOOT - ROLL, past = over - LEAF;
-          const f = clamp(over / LEAF), h = 0.02, at = under(f, u), before = under(Math.max(0, f - h), u), after = under(Math.min(1, f + h), u), long = Math.hypot(after.r - before.r, after.y - before.y) || 1, tr = (after.r - before.r) / long, ty = (after.y - before.y) / long;
-          const near = Math.min(1, (1 - Math.abs(2 * u - 1)) * HALF_ROUND / ENDS_ROUND), c = Math.cos(at.a), z = Math.sin(at.a), lump = 0.82 + 0.36 * noise(c * at.r * 1.5, at.y * 1.5, z * at.r * 1.5), thick = Math.max(0.03, THICK2 * lump * Math.sqrt(1 - (1 - near) ** 2));
-          let off = 0, on2 = 0, r = at.r, y = at.y;
+          const f = clamp(over / LEAF), h = 0.02, at2 = under(f, u), before = under(Math.max(0, f - h), u), after = under(Math.min(1, f + h), u), long = Math.hypot(after.r - before.r, after.y - before.y) || 1, tr = (after.r - before.r) / long, ty = (after.y - before.y) / long;
+          const near = Math.min(1, (1 - Math.abs(2 * u - 1)) * HALF_ROUND / ENDS_ROUND), c = Math.cos(at2.a), z = Math.sin(at2.a), lump = 0.82 + 0.36 * noise(c * at2.r * 1.5, at2.y * 1.5, z * at2.r * 1.5), thick = Math.max(0.03, THICK2 * lump * Math.sqrt(1 - (1 - near) ** 2));
+          let off = 0, on2 = 0, r = at2.r, y = at2.y;
           if (inFoot) {
             const t = part / FOOT;
-            r = lerp(far(0, at.a) - 0.05, at.r, t);
-            y = lerp(COLLAR_BASE_Y - 0.3, at.y, t);
+            r = lerp(far(0, at2.a) - 0.05, at2.r, t);
+            y = lerp(COLLAR_BASE_Y - 0.3, at2.y, t);
           } else if (over < 0) {
             const t = (part - FOOT) / ROLL * Math.PI;
             off = thick / 2 * (1 - Math.cos(t));
@@ -4870,7 +4870,7 @@ main{display:block;height:100%}
           }
           r += -ty * off + tr * on2;
           y += tr * off + ty * on2;
-          return { a: at.a, r, y };
+          return { a: at2.a, r, y };
         };
         const outline = (angle) => {
           const away2 = ((angle - FRONT) % TURN + TURN) % TURN;
@@ -4920,7 +4920,7 @@ main{display:block;height:100%}
       LAPEL_OFF = 0.15;
       LAPEL_ROLL = 0.14;
       SEAM_SHARE = 0.58;
-      makeLapels = (sheet2) => [1, -1].map((side) => ({ side, mesh: skin(new THREE.BufferGeometry(), sheet2.mat) }));
+      makeLapels = (sheet2) => [1, -1].map((side2) => ({ side: side2, mesh: skin(new THREE.BufferGeometry(), sheet2.mat) }));
       jacketLapels = makeLapels(collarSheets.blazer);
       coatLapels = makeLapels(collarSheets.overcoat);
       campLapels = makeLapels(collarSheets.oxford);
@@ -4948,21 +4948,21 @@ main{display:block;height:100%}
           const out = { x: q.x + Math.cos(a) * lift, y, z: q.z + Math.sin(a) * lift }, up = smooth(57.8, TOP, y);
           if (up < 1 && lift > 0) restOn(size, q, lift);
           else Object.assign(q, out);
-          const at = { x: lerp(q.x, out.x, up), y: lerp(q.y, out.y, up), z: lerp(q.z, out.z, up) };
-          if (off > LAPEL_OFF / 2) for (const layer2 of over) onto(layer2, at, Math.max(lift, OVER_LAYER * squash) + (layer2.padded ?? 0));
-          return { ...at, w: torsoWeights(Math.min(y, 59.4)) };
+          const at2 = { x: lerp(q.x, out.x, up), y: lerp(q.y, out.y, up), z: lerp(q.z, out.z, up) };
+          if (off > LAPEL_OFF / 2) for (const layer2 of over) onto(layer2, at2, Math.max(lift, OVER_LAYER * squash) + (layer2.padded ?? 0));
+          return { ...at2, w: torsoWeights(Math.min(y, 59.4)) };
         };
         const angleAt = (x, y) => Math.asin(clamp(x / size(y).rx, -0.999, 0.999)), gorgeX = Math.sin(gap(t.gorge)) * size(t.gorge).rx;
         const seamAt = (k) => ({ x: gorgeX + (t.wide - 0.35) * k, y: lerp(t.gorge, t.tip, k) }), sewnTo = seamAt(SEAM_SHARE);
         const ROWS = 56, COLS = 14;
-        for (const { side, mesh } of lapels) {
+        for (const { side: side2, mesh } of lapels) {
           mesh.visible = true;
           mesh.material = sheet2.mat;
           solid.set(mesh, sheet2.mat);
           swap(mesh, tube(ROWS, COLS, (i, turn3) => {
-            const u = side > 0 ? 1 - turn3 / TURN : turn3 / TURN, k = i / ROWS, y0 = lerp(t.low, t.gorge, k), x0 = Math.sin(gap(y0)) * size(y0).rx, tip = seamAt(1), belly = 0.35 * Math.sin(k * Math.PI);
+            const u = side2 > 0 ? 1 - turn3 / TURN : turn3 / TURN, k = i / ROWS, y0 = lerp(t.low, t.gorge, k), x0 = Math.sin(gap(y0)) * size(y0).rx, tip = seamAt(1), belly = 0.35 * Math.sin(k * Math.PI);
             const wide = (tip.x - gorgeX) * k ** 0.85 + belly, y = lerp(y0, lerp(t.low, tip.y, k), u), x = x0 + wide * u;
-            return { ...lay(FRONT - side * angleAt(x, y), y, LAPEL_OFF + LAPEL_ROLL * (1 - u) ** 2 * smooth(0, 0.25, k)), u: 0.05 + k * (t.gorge - t.low) * PER_INCH_U, v: EDGE_V - (1 - u) * wide * PER_INCH_V };
+            return { ...lay(FRONT - side2 * angleAt(x, y), y, LAPEL_OFF + LAPEL_ROLL * (1 - u) ** 2 * smooth(0, 0.25, k)), u: 0.05 + k * (t.gorge - t.low) * PER_INCH_U, v: EDGE_V - (1 - u) * wide * PER_INCH_V };
           }, false, false));
         }
         const HALF = 72, CORNER = 7, JOIN = 10, inner = [], outer = [], cornerX = sewnTo.x + 0.75;
@@ -4980,9 +4980,9 @@ main{display:block;height:100%}
         for (let pass = 0; pass < 12; pass++) for (let n = 1; n < HALF; n++) for (const c of [0, 1]) inner[n][c] = (inner[n - 1][c] + 2 * inner[n][c] + inner[n + 1][c]) / 4;
         const ACROSS = 18, INSIDE = 4;
         swap(collarMesh, tube(ACROSS, HALF * 2, (i, turn3) => {
-          const col = Math.round(turn3 / TURN * HALF * 2), side = col < HALF ? -1 : 1, n = HALF - Math.abs(HALF - col), [inA, inY] = inner[n], [outA, outY] = outer[n];
+          const col = Math.round(turn3 / TURN * HALF * 2), side2 = col < HALF ? -1 : 1, n = HALF - Math.abs(HALF - col), [inA, inY] = inner[n], [outA, outY] = outer[n];
           const within = i < INSIDE ? 1 - i / INSIDE : 0, v = i < INSIDE ? 0 : (i - INSIDE) / (ACROSS - INSIDE), depth = within * 0.9 * smooth(t.gorge, NECK_JOIN_Y + 0.4, inY), wide = 2.1;
-          return { ...lay(FRONT + side * lerp(inA, outA, v), lerp(inY, outY, v) - depth, within ? lerp(LAPEL_OFF + LAPEL_ROLL, 0.02, within) : LAPEL_OFF * lerp(1, 0.65, v) + 0.025 + LAPEL_ROLL * (1 - v) ** 2), u: 0.05 + col / HALF * 11 * PER_INCH_U, v: Math.max(0.02, EDGE_V - (1 - v + within * 0.3) * wide * PER_INCH_V) };
+          return { ...lay(FRONT + side2 * lerp(inA, outA, v), lerp(inY, outY, v) - depth, within ? lerp(LAPEL_OFF + LAPEL_ROLL, 0.02, within) : LAPEL_OFF * lerp(1, 0.65, v) + 0.025 + LAPEL_ROLL * (1 - v) ** 2), u: 0.05 + col / HALF * 11 * PER_INCH_U, v: Math.max(0.02, EDGE_V - (1 - v + within * 0.3) * wide * PER_INCH_V) };
         }, false, false));
         collarMesh.material = sheet2.mat;
         solid.set(collarMesh, sheet2.mat);
@@ -5030,31 +5030,31 @@ main{display:block;height:100%}
           profiles.set(turn3, found);
           return found;
         };
-        const EASE = 0.3, widest = Math.min(...collars.map((c) => c.gap)), overCollar = (at, t, turn3) => {
+        const EASE = 0.3, widest = Math.min(...collars.map((c) => c.gap)), overCollar = (at2, t, turn3) => {
           const fromFront = GAP + turn3 / TURN * (TURN - 2 * GAP), here = smooth(widest - EASE, widest, Math.min(fromFront, TURN - fromFront));
           if (!collars.length || !here) return;
-          const profile2 = profileAt(turn3), top = Math.max(...profile2.map((p) => p.y)), inside = Math.min(...profile2.map((p) => p.r)) - CLEAR, now3 = Math.hypot(at.x, at.z);
-          at.y += here * Math.max(0, top + CLEAR - at.y) * smooth(0.12, 0.3, t) * (1 - smooth(0.52, 0.8, t));
-          const need = Math.max(...profile2.map((p) => p.r + CLEAR - SLOPE * Math.max(0, at.y - p.y)));
+          const profile2 = profileAt(turn3), top = Math.max(...profile2.map((p) => p.y)), inside = Math.min(...profile2.map((p) => p.r)) - CLEAR, now3 = Math.hypot(at2.x, at2.z);
+          at2.y += here * Math.max(0, top + CLEAR - at2.y) * smooth(0.12, 0.3, t) * (1 - smooth(0.52, 0.8, t));
+          const need = Math.max(...profile2.map((p) => p.r + CLEAR - SLOPE * Math.max(0, at2.y - p.y)));
           const goal = lerp(Math.min(now3, inside), Math.max(now3, need), smooth(0.28, 0.46, t)), k = lerp(1, goal / now3, here);
-          at.x *= k;
-          at.z *= k;
+          at2.x *= k;
+          at2.z *= k;
         };
         swap(hood, tube(ROWS, COLS, (i, turn3) => {
           const fromEnd = Math.min(turn3, TURN - turn3) / TURN * (TURN - 2 * GAP), kept = GAP === SCARF_HOOD ? lerp(TUCKED, 1, Math.sqrt(1 - (1 - clamp(fromEnd / TUCK)) ** 2)) : 1;
           const t = (1 - i / ROWS) * kept, a = FRONT + GAP + turn3 / TURN * (TURN - 2 * GAP), back = smooth(-0.25, 0.85, -Math.sin(a)), tip = smooth(0.55, 1, -Math.sin(a)), near = 2.45 + lerp(inner, outer, smooth(-0.75, 0.1, -Math.sin(a)));
           const path = [[0, 0.1, -0.6], [0.2, 0.1, lerp(0.6, 1.1, back)], [0.34, 0.45, lerp(1, 1.75, back)], [0.5, lerp(0.85, 1.7, back), lerp(0.7, 1.1, back)], [0.72, lerp(1.15, 2.5, back), lerp(-0.1, -1.2, back) - 0.8 * tip], [0.9, lerp(1.2, 2.5, back), lerp(-0.7, -3.3, back) - 2.2 * tip], [1, lerp(1, 1.3, back), lerp(-0.95, -4.1, back) - 3 * tip]];
           const fold = 0.13 * back * Math.sin(t * 15 + 1.6 * Math.cos(a * 2)) * smooth(0.3, 0.5, t) + 0.06 * Math.sin(a * 7 + t * 5) - 0.22 * Math.exp(-(((a - BACK) / 0.05) ** 2)) * smooth(0.3, 0.5, t), q = near + along(path.map((p) => [p[0], p[1]]), t) + fold;
-          const at = { x: Math.cos(a) * q, y: COLLAR_BASE_Y + along(path.map((p) => [p[0], p[2]]), t) - 0.7 * Math.max(0, Math.sin(a)) ** 2 - 1.15 * Math.exp(-(((a - FRONT - (a > BACK ? TURN : 0)) / 0.42) ** 2)) * smooth(0.05, 0.3, t), z: Math.sin(a) * q };
-          if (t > 0.45) restOn(size, at, 0.15 + (0.25 + 0.5 * back) * Math.sin(Math.PI * clamp((t - 0.45) / 0.55)));
-          overCollar(at, t, turn3);
+          const at2 = { x: Math.cos(a) * q, y: COLLAR_BASE_Y + along(path.map((p) => [p[0], p[2]]), t) - 0.7 * Math.max(0, Math.sin(a)) ** 2 - 1.15 * Math.exp(-(((a - FRONT - (a > BACK ? TURN : 0)) / 0.42) ** 2)) * smooth(0.05, 0.3, t), z: Math.sin(a) * q };
+          if (t > 0.45) restOn(size, at2, 0.15 + (0.25 + 0.5 * back) * Math.sin(Math.PI * clamp((t - 0.45) / 0.55)));
+          overCollar(at2, t, turn3);
           if (ruffed && t > RUFF_FROM && t < RUFF_TO) {
-            const THICK2 = 0.62, round = (t - RUFF_FROM) / (RUFF_TO - RUFF_FROM) * Math.PI, tufts = 0.8 + 0.45 * noise(at.x * 2.6, at.y * 2.6 + t * 9, at.z * 2.6), out = THICK2 * tufts * Math.sqrt(Math.sin(round)), far = Math.hypot(at.x, at.z), k = 1 - out * Math.cos(round) / far;
-            at.x *= k;
-            at.z *= k;
-            at.y += out * Math.sin(round);
+            const THICK2 = 0.62, round = (t - RUFF_FROM) / (RUFF_TO - RUFF_FROM) * Math.PI, tufts = 0.8 + 0.45 * noise(at2.x * 2.6, at2.y * 2.6 + t * 9, at2.z * 2.6), out = THICK2 * tufts * Math.sqrt(Math.sin(round)), far = Math.hypot(at2.x, at2.z), k = 1 - out * Math.cos(round) / far;
+            at2.x *= k;
+            at2.z *= k;
+            at2.y += out * Math.sin(round);
           }
-          return { ...at, v: 1 - t, w: [["spine", 1]] };
+          return { ...at2, v: 1 - t, w: [["spine", 1]] };
         }, false, false));
       };
       layCords = (size, inner) => {
@@ -5068,7 +5068,7 @@ main{display:block;height:100%}
   });
 
   // src/scene/extras/bags.ts
-  var FIST_TURNED, BAG_SHEET, bagCloth, zipLine, FLAP_V, bagSheets, pouch, strapMat, crossbody, backpack, sling, messenger, straps, squared, setSquared, boxed, onCloth, facing, collarUnderStrap, setCollarUnderStrap, strap, toteHandle, tote, TOTE, caseMetal, caseHandle, briefcase, CASE, umbrella, umbrellaMetal, furled, FURLED, HELD, UMBRELLA_HOLD, holdUmbrella, overSatchel, setOverSatchel, heldBag, besideTote, setBesideTote, GRIP, COAT_AIR, LEG_AIR, holdBag;
+  var FIST_TURNED, BAG_SHEET, bagCloth, zipLine, FLAP_V, bagSheets, pouch, strapMat, crossbody, backpack, sling, messenger, straps, squared, setSquared, boxed, onCloth, facing, collarUnderStrap, setCollarUnderStrap, strap, toteHandle, tote, TOTE, caseMetal, caseHandle, briefcase, CASE, umbrella, umbrellaMetal, furled, FURLED, HELD, UMBRELLA_HOLD, holdUmbrella, overSatchel, setOverSatchel, strapAt, setStrapAt, heldBag, besideTote, setBesideTote, GRIP, COAT_AIR, LEG_AIR, holdBag;
   var init_bags = __esm({
     "src/scene/extras/bags.ts"() {
       init_math();
@@ -5124,18 +5124,18 @@ main{display:block;height:100%}
         }),
         // Its sheet covers one broad face, laid on both sides
         briefcase: bagCloth("briefcase", (art) => {
-          const at = (u) => u * TURN, metalCase = art.material === "aluminum";
+          const at2 = (u) => u * TURN, metalCase = art.material === "aluminum";
           if (metalCase) {
             for (let v = 0.09; v < 0.95; v += 0.075) {
-              line(art, art.c, [[at(0.03), v], [at(0.97), v]], "rgba(0,0,0,.3)", 9);
-              line(art, art.c, [[at(0.03), v + 0.016], [at(0.97), v + 0.016]], "rgba(255,255,255,.35)", 5);
-              line(art, art.k, [[at(0.03), v], [at(0.97), v]], "#000", 11);
+              line(art, art.c, [[at2(0.03), v], [at2(0.97), v]], "rgba(0,0,0,.3)", 9);
+              line(art, art.c, [[at2(0.03), v + 0.016], [at2(0.97), v + 0.016]], "rgba(255,255,255,.35)", 5);
+              line(art, art.k, [[at2(0.03), v], [at2(0.97), v]], "#000", 11);
             }
             return;
           }
-          const edge = [...box(at(0.025), at(0.975), 0.04, 0.96), [at(0.025), 0.04]];
+          const edge = [...box(at2(0.025), at2(0.975), 0.04, 0.96), [at2(0.025), 0.04]];
           seam(art, edge, "rgba(235,210,160,.7)", 1, 0.2);
-          const frame2 = [...box(at(0.06), at(0.94), 0.09, 0.91), [at(0.06), 0.09]];
+          const frame2 = [...box(at2(0.06), at2(0.94), 0.09, 0.91), [at2(0.06), 0.09]];
           line(art, art.c, frame2, "rgba(0,0,0,.35)", 5);
           line(art, art.k, frame2, "#000", 7);
         }),
@@ -5198,13 +5198,13 @@ main{display:block;height:100%}
             });
           };
           const head = reach(pts[0], ends.first).reverse(), tail = reach(pts[pts.length - 1], ends.last), all = [...head, ...pts, ...tail];
-          for (let pass = 0; pass < SMOOTHING; pass++) for (const at of [SPAN, all.length - 1 - SPAN]) for (let i = at - SPAN + 5; i <= at + 8; i++) all[i].p.lerp(all[i - 1].p.clone().add(all[i + 1].p).multiplyScalar(0.5), 0.5);
+          for (let pass = 0; pass < SMOOTHING; pass++) for (const at2 of [SPAN, all.length - 1 - SPAN]) for (let i = at2 - SPAN + 5; i <= at2 + 8; i++) all[i].p.lerp(all[i - 1].p.clone().add(all[i + 1].p).multiplyScalar(0.5), 0.5);
           pts.splice(0, pts.length, ...all);
         }
         const rows = pts.length - 1;
         return tube(rows, 12, (i, t) => {
-          const { p, n, onBag } = pts[i], forearm = pts[Math.min(rows, i + 1)].p.clone().sub(pts[Math.max(0, i - 1)].p).normalize(), side = forearm.cross(n).normalize(), c = Math.cos(t), q = Math.sin(t);
-          const o = p.clone().addScaledVector(side, Math.sign(c) * Math.abs(c) ** 0.3 * width / 2).addScaledVector(n, q * 0.09);
+          const { p, n, onBag } = pts[i], forearm = pts[Math.min(rows, i + 1)].p.clone().sub(pts[Math.max(0, i - 1)].p).normalize(), side2 = forearm.cross(n).normalize(), c = Math.cos(t), q = Math.sin(t);
+          const o = p.clone().addScaledVector(side2, Math.sign(c) * Math.abs(c) ** 0.3 * width / 2).addScaledVector(n, q * 0.09);
           return { x: o.x, y: o.y, z: o.z, w: torsoWeights(ends ? lerp(o.y, ends.bagY, onBag) : o.y) };
         });
       };
@@ -5246,11 +5246,11 @@ main{display:block;height:100%}
         face2.quadraticCurveTo(-x, -y, -x + CORNER, -y);
         const deep = CASE.d - BEVEL * 2, shell = new THREE.ExtrudeGeometry(face2, { depth: deep, bevelSize: BEVEL, bevelThickness: BEVEL, bevelSegments: 5, curveSegments: 10 });
         shell.translate(0, 0, -deep / 2);
-        const [at, out] = ["position", "normal"].map((k) => shell.getAttribute(k)), uv = [], white = [];
-        for (let i = 0; i < at.count; i++) {
-          const u = at.getX(i) / CASE.w, v = at.getY(i) / CASE.h;
+        const [at2, out] = ["position", "normal"].map((k) => shell.getAttribute(k)), uv = [], white = [];
+        for (let i = 0; i < at2.count; i++) {
+          const u = at2.getX(i) / CASE.w, v = at2.getY(i) / CASE.h;
           if (Math.abs(out.getZ(i)) > 0.5) uv.push(u + 0.5, v + 0.5);
-          else uv.push(0.5 + at.getZ(i) / CASE.w, 0.5 + (u + v) * 0.4);
+          else uv.push(0.5 + at2.getZ(i) / CASE.w, 0.5 + (u + v) * 0.4);
           white.push(1, 1, 1);
         }
         shell.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
@@ -5284,12 +5284,12 @@ main{display:block;height:100%}
         const path = (points, thick, m, steps = 24) => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), steps, thick, 8), m);
         path([V(0, -1, 0), V(0, TOP + 1.8, 0)], 0.2, umbrellaMetal, 1);
         for (let n = 0; n < PANELS2; n++) {
-          const a = n / PANELS2 * TURN, at = (t) => {
+          const a = n / PANELS2 * TURN, at2 = (t) => {
             const p = canopy(t, a);
             return V(p.x, p.y - 0.14, p.z);
           };
-          path([0.02, 0.25, 0.5, 0.75, 1].map(at), 0.09, umbrellaMetal, 12);
-          path([V(0, TOP - 9, 0), at(0.42)], 0.08, umbrellaMetal, 1);
+          path([0.02, 0.25, 0.5, 0.75, 1].map(at2), 0.09, umbrellaMetal, 12);
+          path([V(0, TOP - 9, 0), at2(0.42)], 0.08, umbrellaMetal, 1);
         }
         path([[0, 1.6], [0, -1], [0, -4], [0.3, -5.6], [1.5, -6.5], [2.7, -5.7], [2.9, -4.6]].map(([z, y]) => V(0, y, z)), 0.42, caseHandle);
       }
@@ -5319,14 +5319,18 @@ main{display:block;height:100%}
       }
       HELD = { tote: { bag: tote, ...TOTE, reach: 2.4, tilt: 0.6 }, briefcase: { bag: briefcase, ...CASE, reach: 0, tilt: 0.12 }, umbrella: { bag: furled, ...FURLED, reach: 1.4, tilt: 0.6 } };
       UMBRELLA_HOLD = { wrist: V(-7.6, 46.5, 8), way: V(0, 0.15, 1), side: V(Math.cos(FIST_TURNED), Math.sin(FIST_TURNED), 0) };
-      holdUmbrella = () => {
-        const PALM = V(0.41, -1.5, -0.28), LEAN_IN = 0.17, LEAN_BACK2 = 0.12;
+      holdUmbrella = (back, inward) => {
+        const PALM = V(0.41, -1.5, -0.28);
         umbrella.position.copy(PALM.clone().applyQuaternion(B.hand1.quaternion).add(B.hand1.position));
-        umbrella.rotation.set(-LEAN_BACK2, 0, -LEAN_IN);
+        umbrella.rotation.set(-back, 0, -inward);
       };
       overSatchel = 0;
       setOverSatchel = (to) => {
         overSatchel = to;
+      };
+      strapAt = null;
+      setStrapAt = (to) => {
+        strapAt = to;
       };
       heldBag = () => S.bag === "tote" || S.bag === "briefcase" || S.bag === "umbrella" && !umbrellaUp() ? HELD[S.bag] : null;
       besideTote = [];
@@ -5339,10 +5343,10 @@ main{display:block;height:100%}
       holdBag = ({ bag, drop, h: tall, d: deep, tilt }) => {
         const h = B.hand1.position, top = h.y - GRIP;
         let lean = 0;
-        const carried = (bone, side) => side.clone().sub(J[bone]).applyQuaternion(B[bone].quaternion).add(B[bone].position);
-        for (const { side, withLeg } of besideTote) {
-          const at = carried("pelvis", side).lerp(carried("thigh1", side), withLeg), down = top - at.y;
-          if (down > drop - 1 && down < drop + tall) lean = Math.max(lean, (h.x - at.x + deep / 2) / Math.max(down, 1));
+        const carried = (bone, side2) => side2.clone().sub(J[bone]).applyQuaternion(B[bone].quaternion).add(B[bone].position);
+        for (const { side: side2, withLeg } of besideTote) {
+          const at2 = carried("pelvis", side2).lerp(carried("thigh1", side2), withLeg), down = top - at2.y;
+          if (down > drop - 1 && down < drop + tall) lean = Math.max(lean, (h.x - at2.x + deep / 2) / Math.max(down, 1));
         }
         bag.position.set(h.x, top, h.z + 0.2);
         bag.rotation.set(0, 0.06, -Math.asin(Math.min(lean, tilt)));
@@ -5363,7 +5367,7 @@ main{display:block;height:100%}
       init_brushes();
       studio = (() => {
         const W = 128, H = 64, c = board(W, H), g = c.getContext("2d"), sky = g.createLinearGradient(0, 0, 0, H);
-        for (const [at, color] of [[0, "#d8d6da"], [0.3, "#7d7a80"], [0.52, "#57525a"], [0.6, "#2c272d"], [1, "#4a4148"]]) sky.addColorStop(at, color);
+        for (const [at2, color] of [[0, "#d8d6da"], [0.3, "#7d7a80"], [0.52, "#57525a"], [0.6, "#2c272d"], [1, "#4a4148"]]) sky.addColorStop(at2, color);
         g.fillStyle = sky;
         g.fillRect(0, 0, W, H);
         g.fillStyle = "#fff";
@@ -5507,7 +5511,7 @@ main{display:block;height:100%}
           const u = ((Math.atan2(p.z, p.x) - FRONT - collar2.gap) % TURN + TURN) % TURN / (TURN - 2 * collar2.gap);
           return u <= 1 && p.y + SPINE_Y > collarPoint(collar2, COLLAR_STEPS, u).y - 0.05;
         };
-        const at = (a) => {
+        const at2 = (a) => {
           const start2 = { x: Math.cos(a) * 3, y: TOP - (drop - 59.3 + TOP) * (collar2 ? Math.max(0, 1 - (Math.abs(Math.atan2(Math.cos(a), Math.sin(a))) / HALF_ARC) ** ROUND2) : smooth(-0.6, 1, Math.sin(a)) ** 1.6), z: Math.sin(a) * 2.8 };
           if (overKnit) {
             const foot = size(TOP);
@@ -5524,7 +5528,7 @@ main{display:block;height:100%}
           const q = restOn(size, start2, overKnit ? OFF_SHIRT : lerp(OFF_SHIRT, -OFF_SHIRT, smooth(-0.25, 0, pastEdge(start2.x, start2.y))));
           return V(q.x, q.y - SPINE_Y, q.z);
         };
-        const curve = new THREE.CatmullRomCurve3(Array.from({ length: SAMPLES }, (_, i) => at(i / SAMPLES * TURN)), true), m4 = new THREE.Matrix4();
+        const curve = new THREE.CatmullRomCurve3(Array.from({ length: SAMPLES }, (_, i) => at2(i / SAMPLES * TURN)), true), m4 = new THREE.Matrix4();
         for (let i = 0; i < count; i++) {
           const p = curve.getPointAt(i / count), x = curve.getTangentAt(i / count), out = V(p.x, 0.6, p.z).normalize(), y = out.clone().cross(x).normalize(), z = x.clone().cross(y), tip = i % 2 ? 0.95 : -0.35;
           mesh.setMatrixAt(i, m4.makeBasis(x, y.clone().multiplyScalar(Math.cos(tip)).addScaledVector(z, Math.sin(tip)), z.clone().multiplyScalar(Math.cos(tip)).addScaledVector(y, -Math.sin(tip))).setPosition(p).scale(V(1, 1, 1).multiplyScalar(covered(p) || buried(p) ? 0 : 1)));
@@ -5556,20 +5560,20 @@ main{display:block;height:100%}
       init_glasses();
       init_chain();
       stretched = (size, low, high) => {
-        const STEP = 0.5, count = Math.ceil((high - low) / STEP), at = Array.from({ length: count + 1 }, (_, i) => size(low + i * STEP));
+        const STEP = 0.5, count = Math.ceil((high - low) / STEP), at2 = Array.from({ length: count + 1 }, (_, i) => size(low + i * STEP));
         const [rx, rz] = ["rx", "rz"].map((k) => {
           const hull = [];
           for (let i = 0; i <= count; i++) {
             while (hull.length > 1) {
               const [a, b] = hull.slice(-2);
-              if ((at[b][k] - at[a][k]) * (i - a) > (at[i][k] - at[a][k]) * (b - a)) break;
+              if ((at2[b][k] - at2[a][k]) * (i - a) > (at2[i][k] - at2[a][k]) * (b - a)) break;
               hull.pop();
             }
             hull.push(i);
           }
           return (y) => {
             const p = (y - low) / STEP, n = Math.max(1, hull.findIndex((h) => h >= p)), a = hull[n - 1], b = hull[n];
-            return lerp(at[a][k], at[b][k], (p - a) / (b - a));
+            return lerp(at2[a][k], at2[b][k], (p - a) / (b - a));
           };
         });
         return (y) => y <= low || y >= high ? size(y) : { rx: rx(y), rz: rz(y) };
@@ -5588,7 +5592,8 @@ main{display:block;height:100%}
         for (const [id, g] of Object.entries(glasses)) g.visible = id === S.glasses;
         for (const [id, m] of Object.entries(necklaces)) m.visible = id === S.chain;
         if (S.chain !== "none") layChain(S.chain, chainOn, chainCollar, overChain, chainOnKnit);
-        const CLEAR = 0.17;
+        const CLEAR = 0.17, HOLD_Y = 51;
+        setStrapAt(null);
         const slung = { crossbody, sling, messenger };
         for (const [id, m] of Object.entries(slung)) m.visible = id === S.bag;
         backpack.visible = S.bag === "backpack";
@@ -5600,22 +5605,28 @@ main{display:block;height:100%}
           const wornAs = SLUNG[S.bag], { size: [W, H, D] } = wornAs, STEPS = 40, BAG_AT = FRONT + wornAs.at, plane = strapPlane(outside, S.bag), height = (a) => {
             let low = 30, high = 61;
             for (let i = 0; i < 24; i++) {
-              const y2 = (low + high) / 2, at = onCloth(slungOn, a, y2);
-              if (plane(at.x, y2, at.z) > 0) high = y2;
+              const y2 = (low + high) / 2, at2 = onCloth(slungOn, a, y2);
+              if (plane(at2.x, y2, at2.z) > 0) high = y2;
               else low = y2;
             }
             return low;
           };
           const y = height(BAG_AT) - wornAs.below, { rx, rz } = slungOn(y), n = V(Math.cos(BAG_AT) / rx, 0, Math.sin(BAG_AT) / rz).normalize(), across = V(n.z, 0, -n.x), mid = onCloth(slungOn, BAG_AT, y).addScaledVector(n, D / 2 + CLEAR + 0.25), weights = torsoWeights(y);
           const taut = stretched(slungOn, Math.min(y, height(BAG_AT)) - 1, 57), LEAVES = S.bag === "messenger" ? 1.15 : 0, SEWN = 1.4, BACK_EDGE = 0.2, end = (s) => {
-            const at = (up2, off) => mid.clone().addScaledVector(across, s * (W / 2 + off)).addScaledVector(n, -D * BACK_EDGE).add(V(0, H / 2 - up2, 0));
-            return { corner: at(-0.1, 0), sewn: at(SEWN, 0.1), facing: across.clone().multiplyScalar(s) };
+            const at2 = (up2, off) => mid.clone().addScaledVector(across, s * (W / 2 + off)).addScaledVector(n, -D * BACK_EDGE).add(V(0, H / 2 - up2, 0));
+            return { corner: at2(-0.1, 0), sewn: at2(SEWN, 0.1), facing: across.clone().multiplyScalar(s) };
           };
           const frontward = Math.sign(across.z) || 1;
           swap(straps[0], strap(taut, Array.from({ length: STEPS + 1 }, (_, i) => {
             const a = BAG_AT + lerp(LEAVES, TURN - LEAVES, i / STEPS);
             return [a, height(a)];
           }), wornAs.strap, CLEAR, LEAVES ? { first: end(-frontward), last: end(frontward), bagY: y } : void 0));
+          {
+            let a = FRONT;
+            const LEAST = 0.4, STEP = 0.02;
+            while (a > LEAST && height(a) < HOLD_Y) a -= STEP;
+            setStrapAt(onCloth(slungOn, a, height(a)));
+          }
           const ALONG = 0.3, up = onCloth(slungOn, BAG_AT - ALONG, height(BAG_AT - ALONG)), down = onCloth(slungOn, BAG_AT + ALONG, height(BAG_AT + ALONG)), lean = S.bag === "sling" ? Math.atan2(up.y - down.y, Math.hypot(up.x - down.x, up.z - down.z)) : wornAs.tilt;
           const FLAP = 0.2, TAPER = 0.34, shaped = (p) => S.bag === "sling" ? { x: p.x, y: p.y * (1 - TAPER * smooth(-W * 0.2, W / 2, p.x)), z: p.z * (1 - 0.3 * smooth(0, W / 2, p.x)) } : S.bag === "messenger" && p.z > 0 ? { ...p, z: p.z + FLAP * smooth(FLAP_V - 0.02, FLAP_V + 0.02, p.y / H + 0.5) } : p;
           swap(slung[S.bag], pouch(W, H, D, (raw) => {
@@ -5642,6 +5653,7 @@ main{display:block;height:100%}
           });
           const down = [[CHEST_X + 0.05, 48], [CHEST_X + 0.35, 46.2], [CHEST_X + 1, 44.7]].map(([x, h]) => [Math.acos(Math.min(0.93, x / outside(h).rx)), h]);
           const path = [...over, ...down, [0, 43.4], [-0.6, 42.5], [-1.2, 41.8]];
+          setStrapAt(onCloth(outside, Math.acos(Math.min(0.93, CHEST_X / outside(HOLD_Y).rx)), HOLD_Y));
           for (const n of [0, 1]) swap(straps[n], strap(outside, path.map(([a, h]) => [n ? Math.PI - a : a, h]), 1.9, CLEAR));
         }
       };
@@ -5776,7 +5788,7 @@ main{display:block;height:100%}
           p.x = clamp(p.x, -w, w);
         }
         let walked = 0;
-        const at = edge.map((p, j) => {
+        const at2 = edge.map((p, j) => {
           const q = edge[(j + COLS - 1) % COLS];
           return walked += j ? Math.hypot(p.x - q.x, p.z - q.z) : 0;
         });
@@ -5792,7 +5804,7 @@ main{display:block;height:100%}
           return flatSided;
         };
         const parts = [geo(tube(rings.length - 1, COLS, (i, a) => {
-          const j = Math.round(a / TURN * COLS) % COLS, [y, by, cut] = rings[i], groove = cut && at[j] / walked * teeth % 1 < GROOVE;
+          const j = Math.round(a / TURN * COLS) % COLS, [y, by, cut] = rings[i], groove = cut && at2[j] / walked * teeth % 1 < GROOVE;
           return { ...inset(j, by + (groove ? NOTCH : 0)), y: y - ANKLE_Y };
         }))];
         for (const z of bars2) {
@@ -5846,7 +5858,7 @@ main{display:block;height:100%}
           add(sole([[0.15, 0], [0.17, 0.13], [0.3, 0.2], [0.48, 0.1], [0.62, 0.05], [0.8, 0.12], [0.94, 0.1], [1, 0], [1, -0.25]]), rubber);
           const WEDGE_END = 0.3, WEDGE_WIDE = 0.15;
           add(tube(6, 72, (i, a) => {
-            const at = lerp(Math.PI - WEDGE_END, TURN + WEDGE_END, a / TURN), p = shoePoint([0, 2.92, 2.44, 5.84], at), full = WEDGE_WIDE * smooth(WEDGE_END, -0.9, Math.sin(at)), t = i / 6 * 2 - 1;
+            const at2 = lerp(Math.PI - WEDGE_END, TURN + WEDGE_END, a / TURN), p = shoePoint([0, 2.92, 2.44, 5.84], at2), full = WEDGE_WIDE * smooth(WEDGE_END, -0.9, Math.sin(at2)), t = i / 6 * 2 - 1;
             return { x: p.x, y: lerp(lift(p.z), foamTop(p.z), 0.55 + t * full) - ANKLE_Y, z: p.z - 0.03 * (1 - t * t) };
           }, false, false), runnerPop);
           const LOW = 1.3, edgeAt = (a) => {
@@ -5854,7 +5866,7 @@ main{display:block;height:100%}
             return 3.75 + 0.75 * smooth(0.5, 0.97, front) + 0.95 * smooth(0.35, 1, -front);
           };
           const shell = (y, a, out = 0) => {
-            const at = (k) => along(RUNNER_UPPER.map((q) => [q[0], q[k]]), y), p = shoePoint([y, at(1), at(2) + out, at(3) + out], a);
+            const at2 = (k) => along(RUNNER_UPPER.map((q) => [q[0], q[k]]), y), p = shoePoint([y, at2(1), at2(2) + out, at2(3) + out], a);
             return { ...p, y: p.y + out * 0.6 * smooth(0.3, 1, Math.sin(a)) - ANKLE_Y };
           };
           const panel = (from, to, low, high, thick, m, cols = 40) => add(tube(12, cols, (i, u) => {
@@ -6043,9 +6055,9 @@ main{display:block;height:100%}
         for (const a of SEAM_SIDES) binding(art, [[a, 37], [a, 53]]);
         binding(art, [[BACK, 37], [BACK, 54.4]]);
         for (const s of [1, -1]) {
-          const at = [FRONT + s * 0.9, 41.4, FRONT + s * 1.05, 45.8];
-          binding(art, [[at[0], at[1]], [at[2], at[3]]]);
-          slitPocket(art, ...at, "#1c0e09");
+          const at2 = [FRONT + s * 0.9, 41.4, FRONT + s * 1.05, 45.8];
+          binding(art, [[at2[0], at2[1]], [at2[2], at2[3]]]);
+          slitPocket(art, ...at2, "#1c0e09");
         }
         ribAndZip(art, "#2e1b14");
         wool(art, box(0, TURN, 34, WOOL_HEM_Y));
@@ -6290,9 +6302,9 @@ main{display:block;height:100%}
             seam(art, [[Math.PI, 33], [Math.PI, 55]], thread, 1, 0.35);
             if (art.material.endsWith("|cuffed")) {
               for (const up of [ROLL_HIGH / 2, ROLL_HIGH]) {
-                const at = CUFFED_SLEEVE_Y + up;
-                line(art, art.c, ring(at + 0.06), "rgba(12,14,24,.3)", 7);
-                line(art, art.k, ring(at), "rgba(0,0,0,.8)", 6);
+                const at2 = CUFFED_SLEEVE_Y + up;
+                line(art, art.c, ring(at2 + 0.06), "rgba(12,14,24,.3)", 7);
+                line(art, art.k, ring(at2), "rgba(0,0,0,.8)", 6);
               }
               line(art, art.c, ring(CUFFED_SLEEVE_Y + 0.25), thread, 1.6, [6, 3]);
               return;
@@ -7173,10 +7185,10 @@ main{display:block;height:100%}
         fillWeave(art, art.material === "rib" ? "rib" : "jersey", REF.scarf);
         if (art.material === "check") {
           const CHECK = 128, bands = [[10, 40, "rgba(10,10,20,.4)"], [70, 6, "rgba(255,255,255,.55)"], [92, 16, "rgba(255,255,255,.22)"]];
-          for (const [at, wide, color] of bands) {
+          for (const [at2, wide, color] of bands) {
             art.c.fillStyle = color;
-            for (let x = 0; x < w; x += CHECK) art.c.fillRect(x + at, 0, wide, h);
-            for (let y = 0; y < h; y += CHECK) art.c.fillRect(0, y + at, w, wide);
+            for (let x = 0; x < w; x += CHECK) art.c.fillRect(x + at2, 0, wide, h);
+            for (let y = 0; y < h; y += CHECK) art.c.fillRect(0, y + at2, w, wide);
           }
         }
         if (art.material === "paisley") paisley(art, art.tint(REF.scarf), 3.2, [8, 24]);
@@ -7191,12 +7203,12 @@ main{display:block;height:100%}
         fillWeave(art, art.material === "knit" ? "rib" : "twill", REF.tie);
         if (art.material === "stripe") {
           const EVERY = 150;
-          for (let y = -w; y < h + w; y += EVERY) for (const [at, thick, color] of [[0, 34, "rgba(255,255,255,.62)"], [48, 10, "rgba(0,0,0,.45)"]]) {
+          for (let y = -w; y < h + w; y += EVERY) for (const [at2, thick, color] of [[0, 34, "rgba(255,255,255,.62)"], [48, 10, "rgba(0,0,0,.45)"]]) {
             c.strokeStyle = color;
             c.lineWidth = thick;
             c.beginPath();
-            c.moveTo(-20, y + at + w * 0.9);
-            c.lineTo(w + 20, y + at);
+            c.moveTo(-20, y + at2 + w * 0.9);
+            c.lineTo(w + 20, y + at2);
             c.stroke();
           }
         }
@@ -7323,9 +7335,9 @@ main{display:block;height:100%}
               shade(art.k, -1, 0.7, x, y + H - 2, W, 2);
             } else {
               shade(art.c, -1, 0.13, x, y, W, H);
-              for (const side of [x, x + W - 2]) {
-                shade(art.c, -1, 0.34, side, y, 2, H);
-                shade(art.k, -1, 0.8, side, y, 2, H);
+              for (const side2 of [x, x + W - 2]) {
+                shade(art.c, -1, 0.34, side2, y, 2, H);
+                shade(art.k, -1, 0.8, side2, y, 2, H);
               }
             }
           }
@@ -7371,7 +7383,7 @@ main{display:block;height:100%}
         fedora: [hatSheet("fedora", [hatCloth("fedora")], 0.04, 1), hatSheet("fedora", [hatCloth("fedora")], 0.04, 1)],
         bucket: [hatSheet("bucket", [(art) => {
           hatCloth("bucket")(art);
-          for (const at of [0, Math.PI]) seam(art, [[at, 0], [at, 0.66]], BUCKET_THREAD, 1, 0.3);
+          for (const at2 of [0, Math.PI]) seam(art, [[at2, 0], [at2, 0.66]], BUCKET_THREAD, 1, 0.3);
           for (const v of [0.06, 0.64]) line(art, art.c, [[0, v], [TURN, v]], art.tint(BUCKET_THREAD), 1.8, [7, 4]);
           for (const s of [-1, 1]) for (const a of [-0.13, 0.13]) rub(art, FRONT + s * Math.PI / 2 + a, 0.3, 0.05, 0.02, "#3a3222", 1);
         }, fade("#cdb98f", 0.2)], 0.05, 0.95), hatSheet("bucket", [stitchedBrim("bucket", BUCKET_THREAD), fade("#cdb98f", 0.2)], 0.05, 0.95)],
@@ -7403,10 +7415,10 @@ main{display:block;height:100%}
           return bend2({ x: Math.cos(a) * q * HAT_RX, y: pts[i].y, z: Math.sin(a) * q * HAT_RZ }, a);
         });
       };
-      brim = (at, closed) => {
+      brim = (at2, closed) => {
         const HALF = 10, THICK2 = 0.1;
         return tube(HALF * 2, HAT_COLS, (i, a) => {
-          const t = 1 - Math.abs(i - HALF) / HALF, p = at(t, a);
+          const t = 1 - Math.abs(i - HALF) / HALF, p = at2(t, a);
           return { ...p, y: p.y + (i < HALF ? -THICK2 : i > HALF ? THICK2 : 0) * Math.min(1, (1 - t) * HALF), v: i / (HALF * 2) };
         }, false, closed);
       };
@@ -7425,25 +7437,25 @@ main{display:block;height:100%}
       BUCKET_BRIM = 1.75;
       BUCKET_DROP = 1.3;
       onHat("bucket", brim((t, a) => ({ x: Math.cos(a) * (HAT_RX * 1.02 + BUCKET_BRIM * t), y: 0.05 - BUCKET_DROP * t, z: Math.sin(a) * (HAT_RZ * 1.02 + BUCKET_BRIM * t) }), true), hatSheets.bucket[1].mat);
-      cattlemanCrown = (h, side) => {
+      cattlemanCrown = (h, side2) => {
         const RIDGE = 0.34, SHOULDER = 0.98, TROUGH_WIDE = 0.2, HOLLOW_AT = 0.66, HOLLOW_WIDE = 0.17;
         const TROUGH = 0.15, SCOOP = 0.26, HOLLOW = 0.09, ROUNDED = 0.12, TURN_IN = 0.09;
         const top = (u, w) => h * (1 - TROUGH * lerp(1, 0.6, w * w) * Math.exp(-((u / TROUGH_WIDE) ** 2)) - SCOOP * smooth(RIDGE, SHOULDER, Math.abs(u)) - HOLLOW * Math.exp(-(((Math.abs(u) - HOLLOW_AT) / HOLLOW_WIDE) ** 2)) - ROUNDED * Math.hypot(u, w) ** 4);
         const WALL2 = 20, CAP = 34, rim2 = 1 - TURN_IN;
         return tube(WALL2 + CAP, HAT_COLS, (i, a) => {
           const across = Math.cos(a), along2 = Math.sin(a), edge = top(across * rim2, along2 * rim2), up = Math.min(1, i / WALL2), inward = rim2 * (1 - Math.max(0, i - WALL2) / CAP);
-          const q = side(edge * up) * (i > WALL2 ? inward : 1 - TURN_IN * up ** 6);
+          const q = side2(edge * up) * (i > WALL2 ? inward : 1 - TURN_IN * up ** 6);
           return { x: across * q * HAT_RX, y: i > WALL2 ? top(across * inward, along2 * inward) : edge * (1 - (1 - up) ** 1.15), z: along2 * q * HAT_RZ, v: i > WALL2 ? 0.5 + 0.5 * (i - WALL2) / CAP : 0.5 * up };
         });
       };
       feltHat = (id, p, band2) => {
-        const { height: h, taper } = p, side = (y) => lerp(1.02, taper, clamp(y / (h * 0.86)));
-        const dent = (a, at) => {
-          let d = a - at;
+        const { height: h, taper } = p, side2 = (y) => lerp(1.02, taper, clamp(y / (h * 0.86)));
+        const dent = (a, at2) => {
+          let d = a - at2;
           d -= Math.round(d / TURN) * TURN;
           return Math.exp(-((d / 0.36) ** 2));
         };
-        onHat(id, p.cattleman ? cattlemanCrown(h, side) : spun([[1.02, 0], [side(h * 0.3), h * 0.3], [side(h * 0.6), h * 0.6], [side(h * 0.86), h * 0.86], [taper * 0.93, h * 0.97], [taper * 0.75, h], [taper * 0.4, h], [0, h]], (q, a) => {
+        onHat(id, p.cattleman ? cattlemanCrown(h, side2) : spun([[1.02, 0], [side2(h * 0.3), h * 0.3], [side2(h * 0.6), h * 0.6], [side2(h * 0.86), h * 0.86], [taper * 0.93, h * 0.97], [taper * 0.75, h], [taper * 0.4, h], [0, h]], (q, a) => {
           const top = smooth(h * 0.8, h, q.y), squeeze = 1 - p.pinch * (dent(a, FRONT + p.pinchAt) + dent(a, FRONT - p.pinchAt)) * smooth(h * 0.35, h * 0.9, q.y);
           const narrow = 1 - (p.wedge ?? 0) * smooth(-0.3, 1, Math.sin(a)) * smooth(h * 0.3, h * 0.95, q.y);
           return { x: q.x * squeeze * narrow, y: q.y - p.groove * top * Math.exp(-((q.x / 1.05) ** 2)) + 0.07 * q.z * top, z: q.z * (squeeze + 1) / 2 };
@@ -7452,7 +7464,7 @@ main{display:block;height:100%}
           const reach = p.reach(a) * t;
           return { x: Math.cos(a) * (HAT_RX * 1 + reach), y: p.lift(a) * t * t, z: Math.sin(a) * (HAT_RZ * 1 + reach) };
         }, true), hatSheets[id][1].mat);
-        onHat(id, spun([[1, 0.1], [side(0.1) + 0.03, 0.1], [side(p.bandTop / 2) + 0.03, p.bandTop / 2], [side(p.bandTop) + 0.03, p.bandTop], [side(p.bandTop) - 0.02, p.bandTop + 0.04]]), band2);
+        onHat(id, spun([[1, 0.1], [side2(0.1) + 0.03, 0.1], [side2(p.bandTop / 2) + 0.03, p.bandTop / 2], [side2(p.bandTop) + 0.03, p.bandTop], [side2(p.bandTop) - 0.02, p.bandTop + 0.04]]), band2);
       };
       ribbonMat = mat("#2a2320", 0.55);
       hatStrapMat = mat("#4a2a18", 0.5);
@@ -7540,7 +7552,7 @@ main{display:block;height:100%}
           add(front, new THREE.TorusGeometry(radius * 0.93, 0.045, 8, ROUND).translate(0, 0, deep), metal2);
           add(front, new THREE.CircleGeometry(radius * 0.92, ROUND).translate(0, 0, deep + 0.015), faces[id].mat);
           add(front, new THREE.CylinderGeometry(0.085, 0.085, 0.14, 12).rotateZ(Math.PI / 2).translate(radius + 0.05, 0, deep / 2), metal2);
-          for (const s of [1, -1]) for (const side of [1, -1]) add(front, new THREE.BoxGeometry(0.1, 0.3, deep * 0.7).translate(side * (h + 0.03), s * radius * 0.93, deep * 0.3), metal2);
+          for (const s of [1, -1]) for (const side2 of [1, -1]) add(front, new THREE.BoxGeometry(0.1, 0.3, deep * 0.7).translate(side2 * (h + 0.03), s * radius * 0.93, deep * 0.3), metal2);
         }
         if (id !== "diver") add(watch, buckleShape(wide * 0.8, wide + 0.12, 0.07), id === "dress" ? metal2 : steel).applyMatrix4(new THREE.Matrix4().makeRotationY(-Math.PI / 2).setPosition(-WRIST - THICK, 0, 0));
         const FACING2 = -0.6;
@@ -7850,7 +7862,7 @@ main{display:block;height:100%}
   });
 
   // src/scene/dress.ts
-  var HIP_HAND_Y, handRestX, hipHandX, pocketAt, chestOut, backOut, sleeveThick, THICK_ENDS, POCKETS, findPockets, SHIRT_FEEL, pantsShape, toBuild, built, madeAhead, planOutfit, shownCreases, LEAN_BACK, shortsRoom, dress;
+  var HIP_HAND_Y, handRestX, hipHandX, pocketAt, chestOut, backOut, sleeveThick, hasCuffs, THICK_ENDS, POCKETS, findPockets, SHIRT_FEEL, pantsShape, toBuild, built, madeAhead, planOutfit, shownCreases, LEAN_BACK, shortsRoom, dress;
   var init_dress = __esm({
     "src/scene/dress.ts"() {
       init_version();
@@ -7892,15 +7904,16 @@ main{display:block;height:100%}
       chestOut = 5;
       backOut = 5;
       sleeveThick = 2;
+      hasCuffs = true;
       THICK_ENDS = { shearling: 0.55, puffer: 0.5, parka: 0.5, fleece: 0.45, mackinaw: 0.45, overcoat: 0.4, barn: 0.32, leather: 0.28, bomber: 0.28, trucker: 0.26, chore: 0.24, field: 0.24, blazer: 0.22 };
       POCKETS = { hoodie: [0.52, 44, 0.9], blazer: [1, 40.4, 0], chore: [1, 40, 0], barn: [0.92, 45, 0.45], mackinaw: [1, 37.6, 0], field: [1, 40.6, 0], rain: [1.05, 42, 0.2], bomber: [0.92, 43.4, 0.45], leather: [0.92, 45.4, 0], shearling: [0.94, 43.8, 0.45], shell: [0.94, 43.4, 0.45], fleece: [0.94, 43.4, 0.45], puffer: [0.94, 43.4, 0.45], parka: [0.94, 43.4, 0.45], overcoat: [1.18, 38, 0], duster: [1.22, 40, 0] };
       findPockets = (f, outside, hem) => {
         const top = [S.coat, S.outer, S.vest, S.mid].find((id) => id !== "none") ?? "none", LOW_HEM = 35, HIP_POCKET = 1.12;
-        const waist = f.waistY - 2.6, own = [HIP_POCKET, hem > LOW_HEM ? Math.min(waist, hem - 0.3) : waist, 0], [round, y, turnIn] = POCKETS[top] ?? own, leg = f.section(y);
-        const { rx, rz } = y >= hem ? outside(y) : { rx: leg.cx + leg.rx, rz: leg.rz }, a = FRONT - round, pouch2 = top === "hoodie", SUNK = pouch2 ? 1.1 : 0.62, WRIST_OUT = pouch2 ? 0.15 : 0.95, WRIST_UP = 1.3, CLEAR = 2.6;
+        const waist = f.waistY - 2.6, own = [HIP_POCKET, hem > LOW_HEM ? Math.min(waist, hem - 0.3) : waist, 0], [round, y, turnIn] = POCKETS[top] ?? own, leg2 = f.section(y);
+        const { rx, rz } = y >= hem ? outside(y) : { rx: leg2.cx + leg2.rx, rz: leg2.rz }, a = FRONT - round, pouch2 = top === "hoodie", SUNK = pouch2 ? 1.1 : 0.62, WRIST_OUT = pouch2 ? 0.15 : 0.95, WRIST_UP = 1.3, CLEAR = 2.6;
         pocketAt = [1, -1].map((s) => {
-          const out = V(s * Math.cos(a) / rx, 0, Math.sin(a) / rz).normalize(), on2 = V(s * Math.cos(a) * rx, y, Math.sin(a) * rz), at = (away2, up) => on2.clone().addScaledVector(out, away2).add(V(0, up));
-          return { wrist: at(WRIST_OUT, WRIST_UP), mouth: at(CLEAR, 2.4), into: out.clone().multiplyScalar(-SUNK).add(V(-s * turnIn, -1, 0)).normalize(), out };
+          const out = V(s * Math.cos(a) / rx, 0, Math.sin(a) / rz).normalize(), on2 = V(s * Math.cos(a) * rx, y, Math.sin(a) * rz), at2 = (away2, up) => on2.clone().addScaledVector(out, away2).add(V(0, up));
+          return { wrist: at2(WRIST_OUT, WRIST_UP), mouth: at2(CLEAR, 2.4), into: out.clone().multiplyScalar(-SUNK).add(V(-s * turnIn, -1, 0)).normalize(), out };
         });
       };
       SHIRT_FEEL = { jersey: { stiff: 0.05, crumple: 1 }, oxford: { stiff: 0.1, crumple: 1 }, linen: { stiff: 0.14, crumple: 2.4 }, flannel: { stiff: 0.07, crumple: 0.5 }, corduroy: { stiff: 0.14, crumple: 0.4 }, chambray: { stiff: 0.12, crumple: 1.2 }, stripe: { stiff: 0.1, crumple: 1 }, wide: { stiff: 0.1, crumple: 1 }, paisley: { stiff: 0.08, crumple: 1 }, hawaiian: { stiff: 0.07, crumple: 0.8 } };
@@ -7915,11 +7928,11 @@ main{display:block;height:100%}
         const before = [];
         root.traverse((o) => {
           if (o.isBone) return;
-          const m = o, { visible, material } = m, at = o.position.clone(), turned = o.rotation.clone();
+          const m = o, { visible, material } = m, at2 = o.position.clone(), turned = o.rotation.clone();
           before.push(() => {
             o.visible = visible;
             if (material) m.material = material;
-            o.position.copy(at);
+            o.position.copy(at2);
             o.rotation.copy(turned);
           });
         });
@@ -8060,7 +8073,7 @@ main{display:block;height:100%}
         const settled = (size) => {
           const STEP = 1 / 16, known = [/* @__PURE__ */ new Map(), /* @__PURE__ */ new Map()];
           return (y) => {
-            const map = known[placingArms ? 1 : 0], n = Math.floor(y / STEP), t = y / STEP - n, at = (k) => {
+            const map = known[placingArms ? 1 : 0], n = Math.floor(y / STEP), t = y / STEP - n, at2 = (k) => {
               let b2 = map.get(k);
               if (!b2) {
                 b2 = size(k * STEP);
@@ -8068,9 +8081,9 @@ main{display:block;height:100%}
               }
               return b2;
             };
-            const a = at(n);
+            const a = at2(n);
             if (!t) return { rx: a.rx, rz: a.rz };
-            const b = at(n + 1);
+            const b = at2(n + 1);
             return { rx: a.rx + (b.rx - a.rx) * t, rz: a.rz + (b.rz - a.rz) * t };
           };
         };
@@ -8079,14 +8092,14 @@ main{display:block;height:100%}
           const loose = tuck ? 0.12 + waistRoom * smooth(f.waistY, f.waistY + 2.5, y) * (1 - smooth(48, Math.min(56, roomEnd), y)) : ease * (1 - smooth(48, 57, y)) + (waistRoom - ease) * (1 - smooth(48, roomEnd, y)) + 0.25;
           const p = tuck ? { rx: 0, rz: 0 } : overPants(y, worn2 ? 0.85 : 0.45);
           const boxy = fitHere(id) === "boxy", half = (body) => {
-            const at = along(body, y), deep = body === BODY_HALF_DEPTH;
-            return lerp(at, Math.max(at, along(body, 52)), cut.hang * chest * straight * (boxy ? deep ? BOXY_DEPTH : 1 : 0.5)) + loose - (boxy && deep ? Math.min(loose, cut.waist * chest) : 0);
+            const at2 = along(body, y), deep = body === BODY_HALF_DEPTH;
+            return lerp(at2, Math.max(at2, along(body, 52)), cut.hang * chest * straight * (boxy ? deep ? BOXY_DEPTH : 1 : 0.5)) + loose - (boxy && deep ? Math.min(loose, cut.waist * chest) : 0);
           };
           if (tuck && boxy) {
             const CHEST_Y = 51, TURN_IN = 2.3, SNUG = 0.12, up = smooth(f.waistY + 2, CHEST_Y, y), share = Math.min(1, ease / 0.92) * smooth(f.waistY, f.waistY + TURN_IN, y) * (1 - smooth(CHEST_Y, 57.6, y));
             const blouse = (body, low, high) => {
-              const at = along(body, y) + SNUG;
-              return lerp(at, Math.max(at, lerp(low, high, up)), share);
+              const at2 = along(body, y) + SNUG;
+              return lerp(at2, Math.max(at2, lerp(low, high, up)), share);
             };
             return { rx: blouse(BODY_HALF_WIDTH, 7.35, 7.75), rz: blouse(BODY_HALF_DEPTH, 4.65, 5.4) };
           }
@@ -8386,9 +8399,9 @@ main{display:block;height:100%}
           neckRoom += SCARF_ROOM;
         };
         const CHEST_TOP = 51, hungFrom = (size) => (y) => {
-          const at = { ...size(y) };
-          for (let h = CHEST_TOP; h > y; h -= 1) at.rz = Math.max(at.rz, size(h).rz);
-          return at;
+          const at2 = { ...size(y) };
+          for (let h = CHEST_TOP; h > y; h -= 1) at2.rz = Math.max(at2.rz, size(h).rz);
+          return at2;
         };
         const layFringe = (ends, halfWidth, lie) => {
           const STRANDS = 9, RINGS = 4, STRAND_R = 0.1, FRINGE_LENGTH = 1.5;
@@ -8408,17 +8421,17 @@ main{display:block;height:100%}
             return s.rz * Math.sqrt(Math.max(0.2, 1 - (x / s.rx) ** 2)) + OFF_CHEST;
           };
           const middle = (n, y) => {
-            const side = n ? -1 : 1, up = smooth(ENDS[n], JOIN_Y, y);
-            return side * (crossed ? lerp(-0.3, joinX, up) : lerp(inBlazer ? 1.75 : 2.15, joinX, up) + 0.12 * Math.sin(y * 0.4 + n * 2) * (1 - up));
+            const side2 = n ? -1 : 1, up = smooth(ENDS[n], JOIN_Y, y);
+            return side2 * (crossed ? lerp(-0.3, joinX, up) : lerp(inBlazer ? 1.75 : 2.15, joinX, up) + 0.12 * Math.sin(y * 0.4 + n * 2) * (1 - up));
           };
           const strip = (n, amount) => {
-            const side = n ? -1 : 1, SMOOTHINGS = 30, FROM = Math.round(ROWS * CHEST_SHARE);
+            const side2 = n ? -1 : 1, SMOOTHINGS = 30, FROM = Math.round(ROWS * CHEST_SHARE);
             let path = Array.from({ length: ROWS + 1 }, (_, i) => {
               if (i <= FROM) {
                 const y = lerp(ENDS[n], JOIN_Y, i / FROM), x = middle(n, y);
                 return V(x, y, lerp(onChest(x, y), throat, smooth(chestTo, JOIN_Y, y)) + (n ? 0 : CROSS) - (crossed && inBlazer ? PRESSED_IN * (1 - smooth(LAPEL_LOW_Y + 1, LAPEL_LOW_Y + 4, y)) : 0));
               }
-              const round = (i - FROM) / (ROWS - FROM), a = FRONT - side * lerp(JOIN_ANGLE, Math.PI, round), r = neckR(a) + (n ? 0 : CROSS * (1 - smooth(0, 0.4, round)));
+              const round = (i - FROM) / (ROWS - FROM), a = FRONT - side2 * lerp(JOIN_ANGLE, Math.PI, round), r = neckR(a) + (n ? 0 : CROSS * (1 - smooth(0, 0.4, round)));
               return V(Math.cos(a) * r, lerp(JOIN_Y, NAPE_Y, smooth(-0.2, 0.75, round)), Math.sin(a) * r);
             });
             for (let pass = 0; pass < SMOOTHINGS; pass++) path = path.map((p, i) => i && i < ROWS ? p.clone().multiplyScalar(2).add(path[i - 1]).add(path[i + 1]).multiplyScalar(0.25) : p);
@@ -8426,15 +8439,15 @@ main{display:block;height:100%}
             for (let i = 1; i <= ROWS; i++) long.push(long[i - 1] + path[i].distanceTo(path[i - 1]));
             const frames = path.map((p, i) => {
               const on2 = path[Math.min(ROWS, i + 1)].clone().sub(path[Math.max(0, i - 1)]).normalize(), out = V(p.x * 0.6, 0, p.z);
-              if (i === ROWS) on2.set(-side, 0, 0);
+              if (i === ROWS) on2.set(-side2, 0, 0);
               out.addScaledVector(on2, -out.dot(on2)).normalize();
-              return { out, across: on2.clone().cross(out).multiplyScalar(-side) };
+              return { out, across: on2.clone().cross(out).multiplyScalar(-side2) };
             });
             return tube(ROWS, COLS, (i, t) => {
               const p = path[i], { out, across } = frames[i], c = Math.cos(t), half = lerp(halfWidth(p.y), HALF_AT_NAPE, smooth(FROM, ROWS, i)), q = p.clone().addScaledVector(across, c * half);
               q.z += (onChest(q.x, p.y) - onChest(p.x, p.y)) * (1 - smooth(chestTo, chestTo + 2, p.y));
               const pleats = crossed ? 0.13 * ridge(c * 3.6 + 0.7 * Math.sin(long[i] * 0.55 + n * 2)) + 0.05 * ridge(long[i] * 1.1 + c * 2) : 0.09 * ridge(c * 2.7 + 0.12 * long[i] + n), fold = amount * pleats * (crossed ? lerp(0.3, 1, smooth(56.5, 58, p.y)) : 1);
-              q.addScaledVector(out, -side * Math.sin(t) * THICK2 + fold);
+              q.addScaledVector(out, -side2 * Math.sin(t) * THICK2 + fold);
               return { x: q.x, y: q.y, z: q.z, v: 1 - Math.abs(1 - long[i] / SHEET_LONG), w: i > FROM ? [["spine", 1]] : torsoWeights(q.y) };
             });
           };
@@ -8443,8 +8456,8 @@ main{display:block;height:100%}
             return [0, 1].map((n) => makePiece(strip(n, 0), strip(n, 1), ROWS, COLS, true, feel));
           });
           if (!crossed) layFringe(ENDS, halfWidth, (n, y, x) => {
-            const at = middle(n, y) + x;
-            return { x: at, z: onChest(at, y) };
+            const at2 = middle(n, y) + x;
+            return { x: at2, z: onChest(at2, y) };
           });
           neckRoom += SCARF_ROOM;
         };
@@ -8473,9 +8486,9 @@ main{display:block;height:100%}
           });
           const halfWidth = (y) => HALF_WIDTH * lerp(1, 0.52, smooth(49, 57.5, y));
           const lie = (n, y, x) => {
-            const fall = smooth(46, 57.5, y), sway = 0.22 * Math.sin(y * 0.33 + n * 2.1) * (1 - fall), mid = (n ? lerp(-1.35, -0.3, fall) : lerp(1.55, 0.35, fall)) + sway, s = chest(y), at = mid + x;
+            const fall = smooth(46, 57.5, y), sway = 0.22 * Math.sin(y * 0.33 + n * 2.1) * (1 - fall), mid = (n ? lerp(-1.35, -0.3, fall) : lerp(1.55, 0.35, fall)) + sway, s = chest(y), at2 = mid + x;
             const CROSS = 0.42, over = n ? 0 : CROSS * smooth(48, 53, y) * (1 - smooth(56.8, 58, y));
-            return { x: at, z: lerp(s.rz * Math.sqrt(Math.max(0.2, 1 - (at / s.rx) ** 2)) + OFF_CHEST + over, Math.sqrt(Math.max(1, loopFront ** 2 - at ** 2)), smooth(55, 58, y)) };
+            return { x: at2, z: lerp(s.rz * Math.sqrt(Math.max(0.2, 1 - (at2 / s.rx) ** 2)) + OFF_CHEST + over, Math.sqrt(Math.max(1, loopFront ** 2 - at2 ** 2)), smooth(55, 58, y)) };
           };
           const end = (n, amount) => tube(END_ROWS, LOOP_COLS, (i, t) => {
             const y = lerp(ENDS[n], TOP_Y, i / END_ROWS), across = Math.cos(t), x = across * halfWidth(y), p = lie(n, y, x), high = smooth(47, 55, y) * (1 - smooth(57, 58.2, y));
@@ -8526,9 +8539,9 @@ main{display:block;height:100%}
           const neck = Math.max(2.4 + neckRoom - (S.shirt === "none" && S.mid === "none" && !scarfOn ? 0.4 : 0), inside(59).rx + 0.2), neckDepth = Math.max(2.4 + roomAt(neckRoom, FRONT), inside(59).rz + 0.2), EVEN = [-3, -2, -1, 0, 1, 2, 3], evened = (y) => {
             let rx = 0, rz = 0;
             for (const d of EVEN) {
-              const at = shape2(y + d);
-              rx += at.rx / EVEN.length;
-              rz += at.rz / EVEN.length;
+              const at2 = shape2(y + d);
+              rx += at2.rx / EVEN.length;
+              rz += at2.rz / EVEN.length;
             }
             return { rx, rz };
           }, size = settled(tailoredOn ? necked((y) => {
@@ -8640,6 +8653,7 @@ main{display:block;height:100%}
         dressExtras(outside, slungOn, hoodRoom, neckRoom, chainOnTop, cordsOn, collarsOn, chainOver ? shirtCollarPlan : null, overChain, chainOnKnit);
         for (const [id, top] of Object.entries(tops)) top.cloth.show(layersOn.includes(id));
         strapWatch(longSleeves);
+        hasCuffs = longSleeves;
         for (const [id, g] of Object.entries(hatGroups)) g.visible = id === S.hat;
         hair.visible = S.hat === "none";
         hairUnderHat.visible = !hair.visible;
@@ -8651,9 +8665,9 @@ main{display:block;height:100%}
         });
         root.position.y = hasLugs(S.shoe) ? BOOT_LIFT : 0;
         findPockets(f, outside, outsideHem);
-        const SLING_THICK = 2.6, PACK_THICK = 5, HOOD_THICK = 1.5, most = (from, to, at) => {
+        const SLING_THICK = 2.6, PACK_THICK = 5, HOOD_THICK = 1.5, most = (from, to, at2) => {
           let far = 0;
-          for (let y = from; y <= to; y++) far = Math.max(far, at(y));
+          for (let y = from; y <= to; y++) far = Math.max(far, at2(y));
           return far;
         };
         chestOut = most(43, 49, (y) => outside(y).rz) + (S.bag === "sling" ? SLING_THICK : 0);
@@ -8666,14 +8680,58 @@ main{display:block;height:100%}
         const TOTE_LOW = 14, TOTE_HIGH = 40;
         setBesideTote([]);
         for (let y = TOTE_LOW; y <= TOTE_HIGH; y += 2) {
-          const leg = f.section(y), cloth = y >= outsideHem ? outside(y).rx : 0;
-          besideTote.push({ side: V(-Math.max(leg.cx + leg.rx + LEG_AIR, cloth && cloth + COAT_AIR), y, 0), withLeg: LEG_FOLLOW * (1 - smooth(CROTCH_Y - 3, PELVIS_Y, y)) });
+          const leg2 = f.section(y), cloth = y >= outsideHem ? outside(y).rx : 0;
+          besideTote.push({ side: V(-Math.max(leg2.cx + leg2.rx + LEG_AIR, cloth && cloth + COAT_AIR), y, 0), withLeg: LEG_FOLLOW * (1 - smooth(CROTCH_Y - 3, PELVIS_Y, y)) });
         }
         const PALM = 1.6, SATCHEL_OFF = 0.45;
         setOverSatchel(Math.max(0, slungOn(WRIST_Y - 2).rx + SATCHEL_OFF + SLUNG.messenger.size[2] + PALM - handRestX));
         const CASE_AIR = 0.4;
         HELD.briefcase.reach = Math.max(1, CASE_AIR + CASE.d / 2 - handRestX - Math.min(...besideTote.map((b) => b.side.x)));
         placingArms = false;
+      };
+    }
+  });
+
+  // src/scene/gestures.ts
+  var HAND_LONG, FIST_LONG, inFront, LOW_ELBOW, HIGH_ELBOW, touching, BRIMS, EYES_Y, HAT_LINE_Y, FACE_Z, SPOTS;
+  var init_gestures = __esm({
+    "src/scene/gestures.ts"() {
+      init_state();
+      init_stage();
+      init_bags();
+      init_dress();
+      HAND_LONG = 4;
+      FIST_LONG = 1.6;
+      inFront = () => chestOut + sleeveThick * 0.75;
+      LOW_ELBOW = (s) => V(s * 0.8, -0.9, -0.3);
+      HIGH_ELBOW = (s) => V(s, 0.15, 0.1);
+      touching = (at2, way, rest) => ({ ...rest, way, wrist: at2.clone().addScaledVector(way.clone().normalize(), -(rest.fist ? FIST_LONG : HAND_LONG)) });
+      BRIMS = { beanie: [0.3, 0.75], cap: [2.3, 1.2], bucket: [1.6, 0.95], fedora: [2.2, 0.95], openroad: [2.4, 0.95], widebrim: [3.6, 0.95], cowboy: [3.2, 1.1] };
+      EYES_Y = 64.2;
+      HAT_LINE_Y = 65.9;
+      FACE_Z = 4.6;
+      SPOTS = {
+        hat: (s) => {
+          const [reach, round] = BRIMS[S.hat === "none" ? "beanie" : S.hat];
+          return touching(V(s * (3.6 + reach) * Math.cos(round), HAT_LINE_Y + 0.2, 0.2 + (3.9 + reach) * Math.sin(round)), V(-s * 0.35, 0.9, -0.25), { on: "head", back: V(s * 0.5, 0.2, 0.85), elbow: LOW_ELBOW(s) });
+        },
+        /** At the corner of the frame, so his hand doesn't hide his face. */
+        glasses: (s) => touching(V(s * 3.45, EYES_Y + 0.2, 3.7), V(-s * 0.25, 0.85, -0.3), { on: "head", back: V(s * 0.8, 0.1, 0.6), elbow: LOW_ELBOW(s) }),
+        strap: (s) => touching((strapAt ?? V(3, 51, chestOut)).clone().multiply(V(s, 1, 1)).add(V(0, 0, 0.7)), V(-s * 0.55, 0.8, 0), { on: "spine", back: V(s * 0.35, 0, 1), elbow: LOW_ELBOW(s), fist: true }),
+        lapel: (s) => touching(V(s * 3.3, 50.5, chestOut + 0.7), V(-s * 0.5, 0.85, 0), { on: "spine", back: V(s * 0.35, 0, 1), elbow: LOW_ELBOW(s), fist: true }),
+        /** The knot of his tie, or the front of his scarf. */
+        knot: (s) => touching(V(0, S.scarf === "tie" ? 57.4 : 56.6, S.scarf === "tie" ? 5.4 : 7), V(-s * 0.6, 0.75, -0.2), { on: "spine", back: V(s * 0.4, 0, 0.9), elbow: LOW_ELBOW(s) }),
+        chin: (s) => touching(V(s * 0.2, 60, FACE_Z + 0.4), V(-s * 0.3, 0.95, -0.1), { on: "head", back: V(s * 0.5, 0, 0.85), elbow: V(s * 0.3, -1, 0.15), fist: true }),
+        /** Laid across him, under the elbow of the hand at his chin. */
+        fold: (s) => ({ on: "spine", wrist: V(-s * 1.6, 46.4, inFront() + 0.2), way: V(-s, 0.1, -0.2), back: V(0, -0.3, 1), elbow: V(s * 0.9, -0.8, -0.1) }),
+        behind: (s) => ({ on: "spine", wrist: V(s * 2.2, 40.5, -backOut - 0.8), way: V(-s * 0.8, -0.6, 0), back: V(0, 0, -1), elbow: V(s, 0, -0.5), behind: true }),
+        nape: (s) => touching(V(s * 0.6, 60.6, -3.2), V(-s * 0.75, 0.05, -0.65), { on: "head", back: V(s * 0.6, 0.2, -0.75), elbow: V(s, 0.35, 0.5) }),
+        rub: (s, move) => ({ on: "spine", wrist: V(s * 1.15, 48.5 + s * 0.5 * move, inFront() + 1.4 + s * 0.4 * move), way: V(-s * 0.12, 0.75, 0.65), back: V(s, 0, 0), elbow: LOW_ELBOW(s) }),
+        blow: (s) => touching(V(s * 0.9, 61.6, FACE_Z + 2.2), V(-s * 0.2, 0.95, -0.1), { on: "head", back: V(s * 0.8, 0, 0.6), elbow: LOW_ELBOW(s) }),
+        brow: (s, move) => touching(V(s * (-1 + 1.3 * move), 66.2, FACE_Z + 0.4), V(-s * 0.95, 0.15, 0.1), { on: "head", back: V(0, 0.3, -1), elbow: HIGH_ELBOW(s) }),
+        shade: (s) => touching(V(-s * 0.4, 66.3, FACE_Z + 1.2), V(-s * 0.95, 0.12, 0.25), { on: "head", back: V(0, 1, 0.25), elbow: HIGH_ELBOW(s) }),
+        /** Held out flat, to feel for rain. */
+        palm: (s) => ({ on: "spine", wrist: V(s * 13.5, 48, 9), way: V(s * 0.75, 0.1, 0.6), back: V(0, -1, 0), elbow: LOW_ELBOW(s) })
       };
     }
   });
@@ -8687,6 +8745,7 @@ main{display:block;height:100%}
     lastIdle: () => lastIdle,
     nextIdle: () => nextIdle,
     play: () => play,
+    setOutside: () => setOutside,
     startIn: () => startIn,
     step: () => step,
     time: () => time,
@@ -8694,13 +8753,15 @@ main{display:block;height:100%}
     yaw: () => yaw,
     yawGoal: () => yawGoal
   });
-  var REST, hold, breathe, fight, ready, CLIPS, POSES, calm, FIRST_IDLE, IDLE_GAP_MIN, IDLE_GAP_SPREAD, FACING, clip, clipT, nextIdle, lastIdle, yaw, yawGoal, time, turnTo, chosen, drifted, driftLeft, mark, CROSS_REACH, tooBulky, couldCross, checkCrossing, play, scheduleIdle, wander, startIn, CHANNELS, isWeight, QUICKNESS, quick, none, doing, now, speed, away, awaySpeed, glide, feet, stepFeet, WALL_Z, WALL, wall, wallUp, wallMats, bricks, moveWall, UP, quat, euler, turn2, aim, bend, put, attach, swing, pose, step;
+  var REST, hold, STANCE, flipped, breathe, fight, ready, leg, hand, rightBusy, side, at, both, readWrist, GESTURES, bothPockets, QUICK_GESTURES, CLIPS, POSES, calm, FIRST_IDLE, IDLE_GAP_MIN, IDLE_GAP_SPREAD, FACING, clip, clipT, nextIdle, lastIdle, yaw, yawGoal, time, turnTo, chosen, drifted, driftLeft, starting, mark, CROSS_REACH, tooBulky, STAYS, QUICK, feels, outdoors, setOutside, sunny, NEEDS_WEATHER, NEEDS_BOTH, whyNot, blocked, checkPoses, CARRIES, carry, scheduleIdle, begin, play, LIKE, kind, wander, startIn, CHANNELS, isWeight, QUICKNESS, quick, none, doing, now, speed, away, awaySpeed, glide, feet, stepFeet, WALL_Z, WALL, wall, wallUp, wallMats, bricks, moveWall, UP, quat, euler, turn2, aim, bend, put, attach, swing, pose, step;
   var init_motion = __esm({
     "src/scene/motion.ts"() {
       init_version();
       init_math();
       init_body();
+      init_cast();
       init_state();
+      init_weather();
       init_outfits();
       init_stage();
       init_shapes();
@@ -8708,6 +8769,7 @@ main{display:block;height:100%}
       init_head();
       init_brushes();
       init_bags();
+      init_gestures();
       init_dress();
       REST = {
         px: 0,
@@ -8740,19 +8802,51 @@ main{display:block;height:100%}
         pocket1: 0,
         /** Right hand at his left cuff. */
         cuff: 0,
+        /** Left wrist up in front of him, by itself. */
+        watch: 0,
         crossed: 0,
         armOut: 0,
-        armSwing: 0
+        armSwing: 0,
+        /** Shoulders drawn up, in inches. */
+        shrug: 0,
+        /** Back and forth, for hands that rub or wipe. */
+        move: 0,
+        /** How far an open umbrella leans back and in towards his head. */
+        tipBack: 0.12,
+        tipIn: 0.17,
+        ...Object.fromEntries(Object.keys(SPOTS).flatMap((k) => [[k + 0, 0], [k + 1, 0]]))
       };
       hold = (t, a, b, c, d) => smooth(a, b, t) * (1 - smooth(c, d, t));
+      STANCE = { f1x: -1.4, f1z: 2.2, f1yaw: -0.46 };
+      flipped = (p) => ({
+        ...p,
+        px: -p.px,
+        pyaw: -p.pyaw,
+        proll: -p.proll,
+        sroll: -p.sroll,
+        syaw: -p.syaw,
+        hyaw: -p.hyaw,
+        hroll: -p.hroll,
+        f0x: -p.f1x,
+        f0y: p.f1y,
+        f0z: p.f1z,
+        f0yaw: -p.f1yaw,
+        f0pitch: p.f1pitch,
+        f1x: -p.f0x,
+        f1y: p.f0y,
+        f1z: p.f0z,
+        f1yaw: -p.f0yaw,
+        f1pitch: p.f0pitch
+      });
       breathe = (t) => {
-        const shift = clamp(Math.sin(t * 0.62) * 1.9, -1, 1), breath = Math.sin(t * 1.9);
+        const EVEN = -0.1, shift = lerp(EVEN, 1, 0.5 + 0.5 * clamp(Math.sin(t * 0.62) * 1.9, -1, 1)), breath = Math.sin(t * 1.9);
         return {
           ...REST,
-          px: 1.35 * shift,
+          ...STANCE,
+          px: 1.7 * shift,
           py: REST.py - 0.12 * Math.abs(shift),
-          proll: 0.05 * shift,
-          sroll: -0.065 * shift,
+          proll: 0.075 * shift,
+          sroll: -0.09 * shift,
           syaw: 0.05 * Math.sin(t * 0.4),
           spitch: 0.02 + 0.012 * breath,
           hyaw: 0.3 * Math.sin(t * 0.37) * Math.sin(t * 0.23),
@@ -8790,11 +8884,71 @@ main{display:block;height:100%}
         };
       };
       ready = PS2 ? 1 : 0;
+      leg = 0;
+      hand = 1;
+      rightBusy = () => !!heldBag() || umbrellaUp();
+      side = () => hand ? -1 : 1;
+      at = (spot, by = 1, n = hand) => ({ [spot + n]: by });
+      both = (spot, by = 1) => ({ ...at(spot, by, 0), ...at(spot, by, 1) });
+      readWrist = (t) => ({ hpitch: 0.36, hyaw: 0.1 + 0.05 * Math.sin(t * 0.6), spitch: 0.05 });
+      GESTURES = {
+        /** Looks down at the cuff and gives it a tug every so often. */
+        cuff: (t) => {
+          const EVERY = 3.4, tug = hold(t % EVERY, 0.9, 1.2, 1.5, 2) + 0.5 * hold(t % EVERY, 2, 2.2, 2.4, 2.8);
+          return { cuff: 1, armSwing: 0.5 * tug, ...readWrist(t) };
+        },
+        /** The same look down, with his other hand left where it was. */
+        watch: (t) => ({ watch: 1, ...readWrist(t) }),
+        /** Holding on to the strap of a bag, or both straps of a backpack. */
+        strap: () => S.bag === "backpack" ? both("strap") : at("strap", 1, 0),
+        lapel: () => at("lapel"),
+        pocket: () => ({ [`pocket${hand}`]: 1 }),
+        chin: (t) => ({ ...at("chin"), ...at("fold", 1, 1 - hand), hpitch: 0.1, hroll: side() * 0.05, hyaw: side() * 0.25 * Math.sin(t * 0.5) }),
+        behind: () => ({ ...both("behind"), spitch: -0.04 }),
+        nape: (t) => ({ ...at("nape"), hpitch: 0.14, hroll: side() * 0.06, hyaw: -side() * (0.25 + 0.05 * Math.sin(t * 0.7)) }),
+        rub: (t) => {
+          const RUBS = 11, EVERY = 3;
+          return { ...both("rub"), move: Math.sin(t * RUBS) * hold(t % EVERY, 0, 0.3, 2, 2.4), shrug: 0.5, hpitch: 0.14 };
+        },
+        blow: (t) => ({ ...both("blow"), shrug: 0.6, spitch: 0.06, hpitch: 0.12 + 0.03 * Math.sin(t * 2.4), hyaw: 0 }),
+        hunch: (t) => ({ ...bothPockets, shrug: 1.1 + 0.08 * Math.sin(t * 13) * hold(t % 4, 1, 1.3, 1.9, 2.3), spitch: 0.09, hpitch: 0.08 }),
+        // with a shiver now and then
+        shade: (t) => ({ ...at("shade"), hpitch: -0.06, hyaw: 0.4 * Math.sin(t * 0.6) }),
+        /** Out from under the umbrella, to see whether it has stopped. */
+        sky: (t) => ({ tipBack: 0.5, tipIn: 0.02, hpitch: -0.34, hyaw: 0.2 + 0.12 * Math.sin(t * 0.5) }),
+        palm: () => ({ ...at("palm", 1, 0), tipBack: 0.3, tipIn: -0.05, hpitch: 0.06, hyaw: 0.32 })
+      };
+      bothPockets = { pocket0: 1, pocket1: 1 };
+      QUICK_GESTURES = {
+        hat: { length: 2.8, pose: (t) => {
+          const up = hold(t, 0, 0.7, 1.9, 2.7), nod = hold(t, 0.8, 1.1, 1.4, 1.9);
+          return { ...at("hat", up), hpitch: 0.05 + 0.2 * nod };
+        } },
+        glasses: { length: 2.2, pose: (t) => {
+          const up = hold(t, 0, 0.6, 1.3, 2.1), push = hold(t, 0.7, 0.85, 1, 1.3);
+          return { ...at("glasses", up), hpitch: 0.1 * up - 0.08 * push };
+        } },
+        knot: { length: 3.2, pose: (t) => {
+          const up = hold(t, 0, 0.7, 2.3, 3.1);
+          return { ...at("knot", up), hpitch: -0.08 * up, hroll: side() * 0.07 * Math.sin(t * 5) * up };
+        } },
+        brow: { length: 2.8, pose: (t) => {
+          const up = hold(t, 0, 0.7, 2, 2.7);
+          return { ...at("brow", up), move: lerp(-1, 1, smooth(0.8, 1.8, t)), hpitch: 0.1 * up, hyaw: 0 };
+        } }
+      };
       CLIPS = {
+        /** A slow look over his shoulder, with his feet where they are. */
+        over: { length: 4.6, pose: (t) => {
+          const look3 = hold(t, 0, 1, 3.3, 4.4);
+          return { pyaw: 0.1 * look3, syaw: 0.32 * look3, hyaw: 0.75 * look3, hpitch: 0.04 };
+        } },
         /** Kick a foot out and wiggle it, then twist round to see the back. */
         check: { length: 6.4, pose: (t) => {
           const kick = hold(t, 0.2, 0.9, 2.5, 3.1), twist = hold(t, 3.3, 4, 5.4, 6.1), wiggle = Math.sin(t * 7) * kick;
           return {
+            ...REST,
+            ...STANCE,
             px: -1.5 * kick,
             py: -0.45 - 0.35 * kick - 0.3 * twist,
             proll: -0.05 * kick,
@@ -8816,18 +8970,13 @@ main{display:block;height:100%}
         } }
       };
       POSES = {
-        pockets: () => ({ pocket0: 1, pocket1: 1, spitch: -0.02, f1x: -0.5, f1z: 2.2, f1yaw: -0.42 }),
+        pockets: () => ({ pocket0: 1, pocket1: 1, spitch: -0.02 }),
         /** Tapping a toe now and then, looking a bit impatient. */
         hips: (t) => {
           const EVERY = 6, tap = hold(t % EVERY, 1.2, 1.5, 4.2, 4.5) * Math.max(0, Math.sin(t * 9));
-          return { hips: 1, px: 1.7, proll: 0.075, sroll: -0.09, spitch: -0.03, hroll: 0.09, hyaw: 0.45 * Math.sin(t * 1.3) * Math.sin(t * 0.31), hpitch: 0, f1x: -1.4, f1z: 2.2, f1yaw: -0.46, f1pitch: -0.3 * tap };
+          return { hips: 1, px: 1.7, proll: 0.075, sroll: -0.09, spitch: -0.03, hroll: 0.09, hyaw: 0.45 * Math.sin(t * 1.3) * Math.sin(t * 0.31), hpitch: 0, f1pitch: -0.3 * tap };
         },
-        crossed: () => ({ crossed: 1, spitch: -0.03, f0x: 0.7, f1x: -0.7, f0yaw: 0.3, f1yaw: -0.3 }),
-        /** Looks down at the cuff and gives it a tug every so often. */
-        cuff: (t) => {
-          const EVERY = 3.4, tug = hold(t % EVERY, 0.9, 1.2, 1.5, 2) + 0.5 * hold(t % EVERY, 2, 2.2, 2.4, 2.8);
-          return { cuff: 1, armSwing: 0.5 * tug, hpitch: 0.36, hyaw: 0.1 + 0.05 * Math.sin(t * 0.6), spitch: 0.05, f0z: 1.6, f1yaw: -0.32 };
-        },
+        crossed: () => ({ crossed: 1, spitch: -0.03 }),
         /** Back on the wall, one foot up behind him, hands in pockets. */
         lean: (t) => {
           const pz = WALL_Z + backOut, look3 = Math.sin(t * 0.33);
@@ -8836,8 +8985,7 @@ main{display:block;height:100%}
       };
       calm = matchMedia("(prefers-reduced-motion: reduce)");
       FIRST_IDLE = 3;
-      IDLE_GAP_MIN = 5;
-      IDLE_GAP_SPREAD = 5;
+      [IDLE_GAP_MIN, IDLE_GAP_SPREAD] = CAST ? [1, 2] : [5, 5];
       FACING = -0.42;
       clip = null;
       clipT = 0;
@@ -8852,64 +9000,117 @@ main{display:block;height:100%}
       chosen = "";
       drifted = "";
       driftLeft = 0;
+      starting = false;
       mark = () => document.querySelectorAll("#bar [data-idle][aria-pressed]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.idle === chosen)));
       CROSS_REACH = 8;
-      tooBulky = () => chestOut + sleeveThick * 0.75 > CROSS_REACH;
-      couldCross = true;
-      checkCrossing = () => {
-        const can = !tooBulky();
-        if (can === couldCross) return;
-        couldCross = can;
-        if (!can && chosen === "crossed") {
-          chosen = "";
-          mark();
+      tooBulky = () => inFront() > CROSS_REACH;
+      STAYS = [...Object.keys(POSES), ...Object.keys(GESTURES)];
+      QUICK = { ...CLIPS, ...QUICK_GESTURES };
+      setOutside = (light) => {
+        outdoors = light;
+      };
+      sunny = () => {
+        const HIGH = 10;
+        return !!outdoors && outdoors.sun.height > HIGH && (outdoors.sky === "clear" || outdoors.sky === "partly");
+      };
+      NEEDS_WEATHER = { rub: () => (feels ?? HOT) <= COLD, blow: () => (feels ?? HOT) <= COLD, hunch: () => (feels ?? HOT) <= COLD, brow: () => (feels ?? COLD) >= HOT, shade: sunny };
+      NEEDS_BOTH = ["hips", "crossed", "cuff", "chin", "behind", "rub", "blow", "hunch"];
+      whyNot = (name) => {
+        const satchel = S.bag === "messenger" && (name === "hips" || name === "behind");
+        if (NEEDS_BOTH.includes(name) && (rightBusy() || satchel)) return "One of his hands is busy";
+        if ((name === "crossed" || name === "chin") && tooBulky()) return "Too many layers to cross his arms";
+        const BACK_REACH = 8.5, openFront = S.coat !== "none" || S.outer !== "none" && !isShut(S.outer), shaded = S.hat !== "none" && S.hat !== "beanie";
+        const lacking = {
+          cuff: [!hasCuffs, "No cuffs to fix"],
+          watch: [S.watch === "none", "No watch on"],
+          hat: [S.hat === "none", "No hat on"],
+          glasses: [S.glasses === "none", "No glasses on"],
+          strap: [!strapAt, "No strap to hold"],
+          lapel: [!openFront, "No open jacket on"],
+          knot: [S.scarf === "none", "No tie or scarf on"],
+          behind: [backOut > BACK_REACH, "Too many layers to reach behind him"],
+          brow: [S.hat !== "none", "His hat is in the way"],
+          shade: [shaded || umbrellaUp(), "He is in the shade already"],
+          sky: [!umbrellaUp(), "No umbrella up"],
+          palm: [!umbrellaUp(), "No umbrella up"]
+        };
+        return lacking[name]?.[0] ? lacking[name][1] : "";
+      };
+      blocked = {};
+      checkPoses = () => {
+        for (const name of STAYS) {
+          const why = whyNot(name);
+          if (why === (blocked[name] ?? "")) continue;
+          blocked[name] = why;
+          if (why && chosen === name) {
+            chosen = "";
+            mark();
+          }
+          const button = document.querySelector(`#bar [data-idle="${name}"]`);
+          if (button) {
+            button.disabled = !!why;
+            button.title = why;
+          }
         }
-        const button = document.querySelector('#bar [data-idle="crossed"]');
-        if (button) {
-          button.disabled = !can;
-          button.title = can ? "" : "Too many layers to cross his arms";
+      };
+      CARRIES = [[0.12, 0.17], [0.5, 0.03], [-0.18, 0.1], [0.26, -0.04], [-0.36, 0.14]];
+      carry = 0;
+      scheduleIdle = () => {
+        nextIdle = IDLE_GAP_MIN + Math.random() * IDLE_GAP_SPREAD;
+      };
+      begin = (name) => {
+        const STAY_MIN = 5, STAY_SPREAD = 5;
+        lastIdle = name;
+        hand = rightBusy() || Math.random() < 0.5 ? 0 : 1;
+        if (name in QUICK) {
+          clip = QUICK[name];
+          clipT = 0;
+          drifted = "";
+        } else {
+          clip = null;
+          drifted = name;
+          driftLeft = STAY_MIN + Math.random() * STAY_SPREAD;
         }
       };
       play = (name) => {
-        lastIdle = name;
-        drifted = "";
-        if (name in CLIPS) {
-          clip = CLIPS[name];
-          clipT = 0;
-        } else {
+        if (name === "next") {
+          const all = [...STAYS, ...Object.keys(QUICK)].filter((k) => k !== "lean" && !whyNot(k));
+          chosen = "";
+          mark();
+          begin(all[(all.indexOf(lastIdle) + 1) % all.length]);
+        } else if (name in QUICK) begin(name);
+        else {
+          lastIdle = name;
+          drifted = "";
           clip = null;
           chosen = chosen === name ? "" : name;
           mark();
         }
       };
-      scheduleIdle = () => {
-        nextIdle = IDLE_GAP_MIN + Math.random() * IDLE_GAP_SPREAD;
-      };
+      LIKE = { watch: "cuff", pocket: "pockets", hunch: "pockets", chin: "crossed", blow: "rub" };
+      kind = (name) => LIKE[name] ?? name;
       wander = () => {
-        const name = pick(["check", "pockets", "hips", "crossed", "cuff"].filter((k) => k !== lastIdle && (k !== "crossed" || couldCross))), STAY_MIN = 5, STAY_SPREAD = 5;
-        lastIdle = name;
-        if (name in CLIPS) {
-          clip = CLIPS[name];
-          clipT = 0;
-        } else {
-          drifted = name;
-          driftLeft = STAY_MIN + Math.random() * STAY_SPREAD;
-        }
+        const all = [...STAYS, ...starting ? [] : Object.keys(QUICK)].filter((k) => k !== "lean" && k !== lastIdle && !whyNot(k) && (NEEDS_WEATHER[k]?.() ?? true)), taken = [lastIdle, ...CAST?.others() ?? []].map(kind), fresh = all.filter((k) => !taken.includes(kind(k)));
+        if (umbrellaUp() && !starting) carry = Math.floor(Math.random() * CARRIES.length);
+        begin(pick(fresh.length ? fresh : all));
+        starting = false;
       };
-      startIn = (name, facing2 = FACING) => {
-        const ANY_MOMENT = 100, STAY_MIN = 4, STAY_SPREAD = 8;
+      startIn = ({ facing: facing2 = FACING, nth = 0, feels: warmth, light }) => {
+        const ANY_MOMENT = 100;
         clip = null;
-        drifted = "";
+        drifted = lastIdle = "";
         yaw = yawGoal = facing2;
         time = Math.random() * ANY_MOMENT;
-        if (name in POSES) {
-          drifted = lastIdle = name;
-          driftLeft = STAY_MIN + Math.random() * STAY_SPREAD;
-        } else scheduleIdle();
+        leg = nth % 2;
+        carry = nth % CARRIES.length;
+        feels = warmth;
+        outdoors = light;
+        starting = true;
+        if (CAST) CAST.doing = void 0;
       };
       CHANNELS = Object.keys(REST);
-      isWeight = (k) => k === "hips" || k === "guard" || k === "cuff" || k === "crossed" || k.startsWith("pocket");
-      QUICKNESS = (k) => k[0] === "h" && k !== "hips" ? 7.5 : k === "pocket1" ? 3.9 : isWeight(k) ? 4.6 : /^f\d/.test(k) ? 8 : 5;
+      isWeight = (k) => k === "hips" || k === "guard" || k === "cuff" || k === "watch" || k === "crossed" || /^[a-z]+[01]$/.test(k);
+      QUICKNESS = (k) => /^h(pitch|yaw|roll)$/.test(k) ? 7.5 : isWeight(k) && k.endsWith("1") ? 3.9 : isWeight(k) ? 4.6 : /^f\d/.test(k) ? 8 : 5;
       quick = Object.fromEntries(CHANNELS.map((k) => [k, QUICKNESS(k)]));
       none = () => Object.fromEntries(CHANNELS.map((k) => [k, 0]));
       doing = "still";
@@ -8938,16 +9139,16 @@ main{display:block;height:100%}
       };
       feet = [0, 1].map(() => ({ x: 0, z: 0, yaw: 0, stepping: false, t: 0, long: 0, from: [0, 0, 0], high: 0 }));
       stepFeet = (p, dt) => {
-        const CLOSE = 0.45, TURNED = 0.12, OFF_FLOOR = 0.05, FOLLOW = 11, at = (n) => {
+        const CLOSE = 0.45, TURNED = 0.12, OFF_FLOOR = 0.05, FOLLOW = 11, at2 = (n) => {
           const i = n ? 1 : 0;
           return [p[`f${i}x`], p[`f${i}z`], p[`f${i}yaw`]];
         };
         const off = feet.map((foot, n) => {
-          const [x, z, turned] = at(n), far = Math.hypot(x - foot.x, z - foot.z);
+          const [x, z, turned] = at2(n), far = Math.hypot(x - foot.x, z - foot.z);
           return far > CLOSE || Math.abs(turned - foot.yaw) > TURNED ? far + 0.1 : 0;
         }), busy = feet.some((foot) => foot.stepping), next = off[0] >= off[1] ? 0 : 1;
         feet.forEach((foot, n) => {
-          const [x, z, turned] = at(n), i = n ? 1 : 0;
+          const [x, z, turned] = at2(n), i = n ? 1 : 0;
           if (calm.matches) Object.assign(foot, { x, z, yaw: turned, stepping: false });
           else if (p[`f${i}y`] > OFF_FLOOR) {
             const k = 1 - Math.exp(-FOLLOW * dt);
@@ -9037,8 +9238,8 @@ main{display:block;height:100%}
       bend = (from, to, a, b, pole) => {
         const dir = to.clone().sub(from), d = Math.min(dir.length(), (a + b) * 0.9995);
         dir.normalize();
-        const s = (a * a - b * b + d * d) / (2 * d), side = pole.clone().addScaledVector(dir, -pole.dot(dir)).normalize();
-        return { mid: from.clone().addScaledVector(dir, s).addScaledVector(side, Math.sqrt(Math.max(0, a * a - s * s))), end: from.clone().addScaledVector(dir, d) };
+        const s = (a * a - b * b + d * d) / (2 * d), side2 = pole.clone().addScaledVector(dir, -pole.dot(dir)).normalize();
+        return { mid: from.clone().addScaledVector(dir, s).addScaledVector(side2, Math.sqrt(Math.max(0, a * a - s * s))), end: from.clone().addScaledVector(dir, d) };
       };
       put = (n, p, q) => {
         B[n].position.copy(p);
@@ -9054,76 +9255,87 @@ main{display:block;height:100%}
         put("head", attach("spine", J.head), sq.clone().multiply(turn2(p.hpitch, p.hyaw, p.hroll)));
         const hipRight = V(1, 0, 0).applyQuaternion(pq), chestRight = V(1, 0, 0).applyQuaternion(sq);
         for (const n of [0, 1]) {
-          const s = n ? -1 : 1, STANCE = 0.75;
-          const foot = V(s * (HIP_X + STANCE) + p[`f${n}x`], ANKLE_Y + p[`f${n}y`], p[`f${n}z`]);
+          const s = n ? -1 : 1, STANCE2 = 0.75;
+          const foot = V(s * (HIP_X + STANCE2) + p[`f${n}x`], ANKLE_Y + p[`f${n}y`], p[`f${n}z`]);
           const footTurn = turn2(p[`f${n}pitch`], p[`f${n}yaw`], 0);
           if (p[`f${n}pitch`] > 0) foot.y += Math.sin(p[`f${n}pitch`]) * 5;
           const hip = attach("pelvis", J["thigh" + n]);
-          const leg = bend(hip, foot, HIP_Y - KNEE_Y, KNEE_Y - ANKLE_Y, V(s * 0.14 + p.pyaw, 0, 1));
-          put("thigh" + n, hip, aim(leg.mid.clone().sub(hip), hipRight));
-          const thighDir = leg.mid.clone().sub(hip).normalize(), lifted = smooth(0.25, 0.5, Math.abs(thighDir.z)), hang = clamp(-thighDir.z, -shortsRoom, shortsRoom) * (1 - lifted);
+          const leg2 = bend(hip, foot, HIP_Y - KNEE_Y, KNEE_Y - ANKLE_Y, V(s * 0.14 + p.pyaw, 0, 1));
+          put("thigh" + n, hip, aim(leg2.mid.clone().sub(hip), hipRight));
+          const thighDir = leg2.mid.clone().sub(hip).normalize(), lifted = smooth(0.25, 0.5, Math.abs(thighDir.z)), hang = clamp(-thighDir.z, -shortsRoom, shortsRoom) * (1 - lifted);
           put("shorts" + n, hip, aim(thighDir.clone().setZ(thighDir.z + hang), hipRight));
-          const shinDir = leg.end.clone().sub(leg.mid).normalize();
-          put("shin" + n, leg.mid, aim(shinDir, hipRight));
-          put("foot" + n, leg.end, footTurn);
+          const shinDir = leg2.end.clone().sub(leg2.mid).normalize();
+          put("shin" + n, leg2.mid, aim(shinDir, hipRight));
+          put("foot" + n, leg2.end, footTurn);
           const ease = Math.max(0, (S.cut.knee + S.cut.hem) / 2 / Math.PI - 2.1), w = swing[n];
           const goal = shinDir.clone().lerp(V(0, -1, 0), 0.6), STIFF = 90, DAMP = 9;
           w.vel.addScaledVector(goal.sub(w.pos), STIFF * dt).multiplyScalar(Math.max(0, 1 - DAMP * dt));
           w.pos.addScaledVector(w.vel, dt);
           const lag = w.pos.clone().sub(shinDir).clampLength(0, ease * 0.8 / (KNEE_Y - ANKLE_Y));
-          put("cloth" + n, leg.mid, aim(shinDir.clone().add(lag), hipRight));
-          const shoulder = attach("spine", J["arm" + n]);
+          put("cloth" + n, leg2.mid, aim(shinDir.clone().add(lag), hipRight));
+          const shoulder = attach("spine", J["arm" + n].clone().add(V(0, p.shrug, 0)));
           const held = n === 1 ? heldBag() : null, satchel = n === 1 && S.bag === "messenger", brolly = S.bag === "umbrella", raised2 = umbrellaUp() && n === 1, reach = held?.reach ?? (satchel ? overSatchel : 0);
           const rest = V(s * (handRestX + p.armOut + reach), WRIST_Y + 0.25 + p.armOut * 0.35, 1.2 + s * p.armSwing);
           const onHip = held || satchel || raised2 ? 0 : p.hips;
-          const hand = attach("spine", rest.lerp(V(s * hipHandX, HIP_HAND_Y, 0.6), onHip));
+          const hand2 = attach("spine", rest.lerp(V(s * hipHandX, HIP_HAND_Y, 0.6), onHip));
           const onGuard = held || satchel || raised2 ? 0 : p.guard;
-          hand.lerp(attach("spine", V(s * (n ? 5.2 : 4.8), (n ? 52.5 : 55) + p.armOut, (n ? 7.5 : 11.5) + s * p.armSwing)), onGuard);
+          hand2.lerp(attach("spine", V(s * (n ? 5.2 : 4.8), (n ? 52.5 : 55) + p.armOut, (n ? 7.5 : 11.5) + s * p.armSwing)), onGuard);
           const pole = V(s * lerp(0.25, 1, onHip), 0, lerp(-1, -0.45, onHip)).lerp(V(s * 0.6, -1, -0.2), onGuard), aims = [];
+          let gripping = false;
           const inPocket = held || raised2 ? 0 : p[`pocket${n}`];
           if (inPocket) {
-            const { wrist, mouth, into, out } = pocketAt[n], high = smooth(PELVIS_Y, SPINE_Y + 4, wrist.y), carry = (v) => attach("pelvis", v).lerp(attach("spine", v), high), w2 = inPocket, over = carry(mouth), end = carry(wrist);
-            hand.multiplyScalar((1 - w2) ** 2).addScaledVector(over, 2 * w2 * (1 - w2)).addScaledVector(end, w2 * w2);
+            const { wrist, mouth, into, out } = pocketAt[n], high = smooth(PELVIS_Y, SPINE_Y + 4, wrist.y), carry2 = (v) => attach("pelvis", v).lerp(attach("spine", v), high), w2 = inPocket, over = carry2(mouth), end = carry2(wrist);
+            hand2.multiplyScalar((1 - w2) ** 2).addScaledVector(over, 2 * w2 * (1 - w2)).addScaledVector(end, w2 * w2);
             pole.lerp(V(s * 0.85, 0, -0.75), w2);
             aims.push({ way: into, side: out.clone().multiplyScalar(s), by: smooth(0.35, 0.95, w2) });
           }
-          const bring = (w2, to, way, side, elbow) => {
+          const bring = (w2, to, way, side2, elbow, on2 = "spine", behind = false) => {
             if (!w2) return;
             const ROUND2 = 2.6, arc = Math.sin(Math.PI * w2) * ROUND2;
-            hand.lerp(attach("spine", to), w2).add(V(s * arc, 0, arc).applyQuaternion(sq));
+            hand2.lerp(attach(on2, to), w2).add(V(s * arc * (behind ? 2 : 1), 0, behind ? 0 : arc).applyQuaternion(sq));
             pole.lerp(elbow, w2);
-            aims.push({ way, side, by: smooth(0.2, 0.9, w2) });
+            aims.push({ way, side: side2, by: smooth(0.2, 0.9, w2), on: on2 });
           };
-          const tug = p.armSwing * p.cuff, front = chestOut + sleeveThick * 0.75;
+          const tug = p.armSwing * p.cuff, front = inFront();
           const THIN_SLEEVE = 1.9, FROM_ABOVE = 10, lift = (sleeveThick - THIN_SLEEVE) * 0.6 + (1 - p.cuff) * FROM_ABOVE;
-          if (!held && !brolly) bring(p.cuff, n ? V(-0.2 - tug, 47.85 + lift, front + 1.4) : V(2.8, 45, front + 0.2), n ? V(1, -0.5, -0.2) : V(-1, -0.45, 0), n ? V(-0.3, -0.85, -0.5) : V(-0.4, 1, 0.1), V(s * 0.8, -0.9, -0.3));
+          const atWrist = n ? held || brolly ? 0 : p.cuff : clamp(p.cuff + p.watch);
+          bring(atWrist, n ? V(-0.2 - tug, 47.85 + lift, front + 1.4) : V(2.8, 45, front + 0.2), n ? V(1, -0.5, -0.2) : V(-1, -0.45, 0), n ? V(-0.3, -0.85, -0.5) : V(-0.4, 1, 0.1), V(s * 0.8, -0.9, -0.3));
           if (!held && !brolly) bring(p.crossed, n ? V(3, 45.2, front - 1) : V(-3.4, 47.7, front + sleeveThick * 0.55), n ? V(1, 0.1, -0.35) : V(-1, 0.22, -0.5), V(0, 0, n ? -1 : 1), V(s * 0.9, -0.8, -0.1));
+          if (!held && !raised2) for (const id of Object.keys(SPOTS)) {
+            const w2 = p[`${id}${n}`];
+            if (!w2) continue;
+            const { on: on2, wrist, way, back, elbow, fist, behind } = SPOTS[id](s, p.move);
+            bring(w2, wrist, way, back.multiplyScalar(s), elbow, on2, behind);
+            gripping ||= !!fist && w2 > 0.6;
+          }
           if (raised2) {
-            hand.copy(attach("spine", UMBRELLA_HOLD.wrist));
+            const tip = turn2(REST.tipBack - p.tipBack, 0, REST.tipIn - p.tipIn);
+            hand2.copy(attach("spine", UMBRELLA_HOLD.wrist));
             pole.set(-0.5, -1, -0.4);
-            aims.push({ way: UMBRELLA_HOLD.way, side: UMBRELLA_HOLD.side, by: 1 });
+            aims.push({ way: UMBRELLA_HOLD.way.clone().applyQuaternion(tip), side: UMBRELLA_HOLD.side.clone().applyQuaternion(tip), by: 1 });
           }
           pole.applyQuaternion(sq);
-          const closed = !!held || raised2 || onGuard > 0.5;
+          const closed = !!held || raised2 || gripping || onGuard > 0.5;
           hands[n][0].visible = !closed;
           hands[n][1].visible = closed;
-          const arm = bend(shoulder, hand, SHOULDER_Y - ELBOW_Y, ELBOW_Y - WRIST_Y, pole);
+          const arm = bend(shoulder, hand2, SHOULDER_Y - ELBOW_Y, ELBOW_Y - WRIST_Y, pole);
           put("arm" + n, shoulder, aim(arm.mid.clone().sub(shoulder), chestRight));
           const foreQ = aim(arm.end.clone().sub(arm.mid), chestRight);
           put("fore" + n, arm.mid, foreQ);
           const handQ = foreQ.clone().multiply(turn2(0, 0, s * 0.5 * onHip));
           const forearm = arm.end.clone().sub(arm.mid).normalize();
-          for (const { way, side, by } of aims) {
-            const MOST_BEND = lerp(0.75, 1.6, inPocket), to = way.clone().applyQuaternion(sq).normalize(), bent = forearm.angleTo(to);
+          for (const { way, side: side2, by, on: on2 = "spine" } of aims) {
+            const oq = B[on2].quaternion;
+            const MOST_BEND = lerp(0.75, 1.6, inPocket), to = way.clone().applyQuaternion(oq).normalize(), bent = forearm.angleTo(to);
             if (bent > MOST_BEND) to.sub(forearm.clone().multiplyScalar(Math.cos(bent))).normalize().multiplyScalar(Math.sin(MOST_BEND)).addScaledVector(forearm, Math.cos(MOST_BEND));
-            handQ.slerp(aim(to, side.clone().applyQuaternion(sq)), by);
+            handQ.slerp(aim(to, side2.clone().applyQuaternion(oq)), by);
           }
           put("hand" + n, arm.end, handQ);
         }
       };
       step = (dt) => {
         time += dt;
-        checkCrossing();
+        checkPoses();
         const still = calm.matches, life = still ? { ...REST, px: 1.1, proll: 0.04, sroll: -0.05 } : breathe(time), WALL_READY = 0.7;
         if (clip) {
           clipT += dt;
@@ -9137,16 +9349,22 @@ main{display:block;height:100%}
             scheduleIdle();
           }
         } else if (!still && !PS2 && !chosen && (nextIdle -= dt) < 0) wander();
-        const name = clip ? lastIdle : chosen === "lean" && wallUp < WALL_READY && !still ? doing === "lean" ? "lean" : "still" : chosen || (drifted === "crossed" && !couldCross ? "" : drifted) || "still";
+        if (starting) wander();
+        const name = clip ? lastIdle : chosen === "lean" && wallUp < WALL_READY && !still ? doing.startsWith("lean") ? "lean" : "still" : chosen || (whyNot(drifted) ? "" : drifted) || "still";
+        const moment = still ? 0 : time, body = clip ? CLIPS[name] && clip.pose(clipT) : POSES[name]?.(moment), arms = clip ? QUICK_GESTURES[name] && clip.pose(clipT) : GESTURES[name]?.(moment), [tipBack, tipIn] = CARRIES[carry];
         let goal = life;
-        if (clip) goal = { ...REST, ...clip.pose(clipT) };
-        else if (name !== "still") goal = { ...life, armOut: 0, armSwing: 0, ...POSES[name](still ? 0 : time) };
-        else if (PS2) {
+        if (name !== "still") {
+          goal = { ...life, ...STANCE, armOut: 0, armSwing: 0, ...body };
+          if (leg) goal = flipped(goal);
+          goal = { ...goal, tipBack, tipIn, ...arms };
+        } else goal = { ...leg && !still ? flipped(life) : life, tipBack, tipIn };
+        if (CAST) CAST.doing = name;
+        if (name === "still" && PS2) {
           const guarded = S.close ? 0 : 1, EASE = 6, f = fight(still ? 0 : time);
           ready = still ? guarded : ready + (guarded - ready) * Math.min(1, dt * EASE);
           for (const k of CHANNELS) goal[k] = lerp(goal[k], f[k], ready);
         }
-        const p = glide(name, goal, dt);
+        const p = glide(`${name} ${hand} ${leg} ${carry}`, goal, dt);
         stepFeet(p, dt);
         const TURN_SPEED = 9;
         yaw += (yawGoal - yaw) * Math.min(1, dt * TURN_SPEED);
@@ -9157,7 +9375,7 @@ main{display:block;height:100%}
         pose(p, dt);
         const held = heldBag();
         if (held) holdBag(held);
-        if (umbrellaUp()) holdUmbrella();
+        if (umbrellaUp()) holdUmbrella(p.tipBack, p.tipIn);
       };
     }
   });
@@ -9238,8 +9456,8 @@ main{display:block;height:100%}
         });
         const TOWERS = 90, towerMat = new THREE.MeshBasicMaterial({ ...glow(0.3), vertexColors: true });
         for (let i = 0; i < TOWERS; i++) {
-          const tall = 10 + 75 * rnd() ** 2.5, wide = between(4, 8), g2 = new THREE.BoxGeometry(wide, tall, wide), at = g2.getAttribute("position"), low = new THREE.Color("#020617"), high = new THREE.Color("#3f86ff").multiplyScalar(between(0.3, 1));
-          g2.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: at.count }, (_, k) => (at.getY(k) > 0 ? high : low).toArray()).flat(), 3));
+          const tall = 10 + 75 * rnd() ** 2.5, wide = between(4, 8), g2 = new THREE.BoxGeometry(wide, tall, wide), at2 = g2.getAttribute("position"), low = new THREE.Color("#020617"), high = new THREE.Color("#3f86ff").multiplyScalar(between(0.3, 1));
+          g2.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: at2.count }, (_, k) => (at2.getY(k) > 0 ? high : low).toArray()).flat(), 3));
           const tower = new THREE.Mesh(g2, towerMat);
           tower.position.set(between(-170, 170), tall / 2 - 14, between(-330, -70));
           floor.add(tower);
@@ -9372,7 +9590,7 @@ main{display:block;height:100%}
           if (!m.isMesh) return;
           const n = pieces.findIndex(({ of }) => {
             if (of.has(m.material)) return true;
-            for (let at2 = o; at2; at2 = at2.parent) if (of.has(at2)) return true;
+            for (let at3 = o; at3; at3 = at3.parent) if (of.has(at3)) return true;
             return false;
           });
           before.push([m, m.material]);
@@ -9391,9 +9609,9 @@ main{display:block;height:100%}
           renderer.shadowMap.autoUpdate = true;
           for (const [m, material] of before) m.material = material;
         }
-        const at = (x, y) => pixels[((h - 1 - y) * w + x) * 4], sums = pieces.map(() => ({ n: 0, x: 0, y: 0, xx: 0 }));
+        const at2 = (x, y) => pixels[((h - 1 - y) * w + x) * 4], sums = pieces.map(() => ({ n: 0, x: 0, y: 0, xx: 0 }));
         for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-          const s = sums[at(x, y) - 1];
+          const s = sums[at2(x, y) - 1];
           if (s) {
             s.n++;
             s.x += x;
@@ -9407,9 +9625,9 @@ main{display:block;height:100%}
           return { far: Infinity, x: 0, y: 0, wantX: clamp(x + sideOf(pieces[i].name) * TO_SIDE * Math.sqrt(Math.max(0, s.xx / s.n - x * x)), CLEAR * w, (1 - CLEAR) * w), wantY: s.y / s.n };
         });
         for (let y = INSIDE; y < h - INSIDE; y++) for (let x = INSIDE; x < w - INSIDE; x++) {
-          const id = at(x, y), b = best[id - 1];
+          const id = at2(x, y), b = best[id - 1];
           if (!b || sums[id - 1].n < ENOUGH) continue;
-          const whole = at(x - INSIDE, y) === id && at(x + INSIDE, y) === id && at(x, y - INSIDE) === id && at(x, y + INSIDE) === id, far = Math.hypot(x - b.wantX, y - b.wantY) + (whole ? 0 : EDGE2);
+          const whole = at2(x - INSIDE, y) === id && at2(x + INSIDE, y) === id && at2(x, y - INSIDE) === id && at2(x, y + INSIDE) === id, far = Math.hypot(x - b.wantX, y - b.wantY) + (whole ? 0 : EDGE2);
           if (far < b.far) Object.assign(b, { far, x, y });
         }
         best.forEach((b, i) => {
@@ -9434,18 +9652,18 @@ main{display:block;height:100%}
         }
         labels.clear();
       };
-      makeLabel = (name, side, goal) => {
+      makeLabel = (name, side2, goal) => {
         const text = document.createElement("span"), line2 = document.createElementNS(SVG, "g");
         text.textContent = name.replace(/(T|lace)-/, "$1‑");
-        text.className = side < 0 ? "left" : "right";
-        for (const kind of ["halo", "ink"]) for (const part of ["polyline", "path"]) {
+        text.className = side2 < 0 ? "left" : "right";
+        for (const kind2 of ["halo", "ink"]) for (const part of ["polyline", "path"]) {
           const el = document.createElementNS(SVG, part);
-          el.setAttribute("class", `${kind} ${part}`);
+          el.setAttribute("class", `${kind2} ${part}`);
           line2.append(el);
         }
         layer.append(text);
         lines.append(line2);
-        return { side, text, line: line2, to: { ...goal }, y: goal.y, goal, goalY: goal.y };
+        return { side: side2, text, line: line2, to: { ...goal }, y: goal.y, goal, goalY: goal.y };
       };
       arrange = (found) => {
         for (const [name, l] of labels) if (!found.has(name)) {
@@ -9453,7 +9671,7 @@ main{display:block;height:100%}
           l.line.remove();
           labels.delete(name);
         }
-        const middle = CAST.box.clientWidth / 2, OFF_CENTER = 22, sideCount = (side) => [...labels.values()].filter((l) => l.side === side).length;
+        const middle = CAST.box.clientWidth / 2, OFF_CENTER = 22, sideCount = (side2) => [...labels.values()].filter((l) => l.side === side2).length;
         for (const [name, spot] of [...found].sort((a, b) => a[1].y - b[1].y)) {
           const old = labels.get(name);
           if (old) {
@@ -9464,8 +9682,8 @@ main{display:block;height:100%}
           labels.set(name, makeLabel(name, only || (Math.abs(off) > OFF_CENTER && Math.abs(crowded) < 2 ? Math.sign(off) : crowded > 0 ? 1 : -1), spot));
         }
         const GAP = 9, MARGIN = 6, tall = CAST.box.clientHeight - MARGIN;
-        for (const side of [-1, 1]) {
-          const all = [...labels.values()].filter((l) => l.side === side).sort((a, b) => a.goal.y - b.goal.y), high = all.map((l) => l.text.offsetHeight + GAP);
+        for (const side2 of [-1, 1]) {
+          const all = [...labels.values()].filter((l) => l.side === side2).sort((a, b) => a.goal.y - b.goal.y), high = all.map((l) => l.text.offsetHeight + GAP);
           let low = MARGIN;
           all.forEach((l, i) => {
             l.goalY = Math.max(l.goal.y, low + high[i] / 2);
@@ -9648,12 +9866,12 @@ main{display:block;height:100%}
         }
         if (PS2) renderer.setDrawingBufferSize(Math.round(PS2_LINES * PS2_PIXEL * w / h), PS2_LINES, 1);
         camera.aspect = w / h;
-        const half = Math.tan(camera.fov * Math.PI / 360), [from, at, tall, wide] = frame;
+        const half = Math.tan(camera.fov * Math.PI / 360), [from, at2, tall, wide] = frame;
         const ONE_ROW = 60, SHIFT = $("bar").offsetHeight ? 34 : 0, more = Math.min(h / 4, Math.max(0, $("bar").offsetHeight - ONE_ROW));
         const dist = Math.max(tall / 2 / half / (1 - more / h), wide / 2 / half / camera.aspect);
         const sink = 2 * dist * half / h * (SHIFT + more / 2);
         camera.position.set(0, from, dist);
-        camera.lookAt(0, at - sink, 0);
+        camera.lookAt(0, at2 - sink, 0);
         camera.updateProjectionMatrix();
       };
       sizeWatcher = new ResizeObserver(() => {
@@ -9791,12 +10009,15 @@ main{display:block;height:100%}
       setLight(CAST?.outfit.light);
       onChange(({ outfit, resting: rest, strike: struck, light }) => {
         if (struck) strike();
-        if (light) setLight(light);
+        if (light) {
+          setLight(light);
+          setOutside(light);
+        }
         if (rest !== void 0) resting = rest;
         if (!outfit) return;
         Object.assign(S, outfit.wear);
         setLight(outfit.light);
-        startIn(outfit.pose ?? "", outfit.facing);
+        startIn(outfit);
         dressed = false;
         allWork = loadingShare = 0;
         onWear();
@@ -9890,7 +10111,7 @@ main{display:block;height:100%}
     }
     if (!DETAIL.wrinkles) S.live = false;
     paint();
-    (CAST ? loadGently() : Promise.resolve()).then(() => Promise.resolve().then(() => (init_scene(), scene_exports))).then(() => given && Promise.resolve().then(() => (init_motion(), motion_exports))).then((m) => m && m.startIn(given?.pose ?? "", CAST ? given?.facing : void 0)).catch((err) => {
+    (CAST ? loadGently() : Promise.resolve()).then(() => Promise.resolve().then(() => (init_scene(), scene_exports))).then(() => given && Promise.resolve().then(() => (init_motion(), motion_exports))).then((m) => m && given && m.startIn(CAST ? given : { ...given, facing: void 0 })).catch((err) => {
       console.error(err);
       $("fail").hidden = false;
     });

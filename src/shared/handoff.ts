@@ -6,7 +6,7 @@ import { type Sun } from '../weather/sun.ts';
 /** The sky over him, and where the sun is. */
 export type Sky = 'clear' | 'partly' | 'cloudy' | 'fog' | 'drizzle' | 'rain' | 'snow' | 'storm';
 export interface Light { sky: Sky; sun: Sun }
-export interface Handoff { wear: Partial<State>; /** The pose he starts in. */ pose?: string; /** Which way he faces in a row, in radians. */ facing?: number; /** What he is lit by. */ light?: Light; /** Which of the page's requests this answers. */ turn?: number }
+export interface Handoff { wear: Partial<State>; /** Which man in the row he is, counting from 0, so neighbors stand differently. */ nth?: number; /** Which way he faces in a row, in radians. */ facing?: number; /** How warm it feels now, in °F. */ feels?: number; /** What he is lit by. */ light?: Light; /** Which of the page's requests this answers. */ turn?: number }
 const keyOf = (name: string) => `wear:${name}`;
 export const handOver = (name: string, outfit: Handoff) => { sessionStorage.setItem(keyOf(name), JSON.stringify(outfit)); return `?wear=${name}`; };
 /** How far along he is when only the cloth is left to settle, so the next man can start. */

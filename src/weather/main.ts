@@ -16,7 +16,7 @@ const SHORTCUTS: (Place & { short?: string })[] = [
   { name: 'Honolulu', latitude: 21.3, longitude: -157.9 }, { name: 'Los Angeles', short: 'LA', latitude: 34.1, longitude: -118.2 }, { name: 'New York', short: 'NYC', latitude: 40.7, longitude: -74 }, { name: 'Stockholm', latitude: 59.3, longitude: 18.1 },
   { name: 'Dubai', latitude: 25.2, longitude: 55.3 }, { name: 'Singapore', latitude: 1.3, longitude: 103.8 }, { name: 'Tokyo', latitude: 35.7, longitude: 139.7 }, { name: 'Sydney', latitude: -33.9, longitude: 151.2 },
 ];
-const PLACE_KEY = 'place', POSES = ['pockets', 'crossed', 'hips', 'cuff', ''], AHEAD = 12, EVERY = 2 /* hours he is dressed for, and between those shown */, ARC = 1.15; // the last is how far the row curves round, in radians from the first man to the last
+const PLACE_KEY = 'place', MEN = 5, AHEAD = 12, EVERY = 2 /* hours he is dressed for, and between those shown */, ARC = 1.15; // the last is how far the row curves round, in radians from the first man to the last
 const temp = $('temp'), sky = $('sky'), time = $('time'), city = $<HTMLInputElement>('city'), men = $('men'), shortcuts = $('shortcuts');
 const saved = localStorage.getItem(PLACE_KEY), elsewhere = SHORTCUTS.filter(({ name }) => !saved?.includes(name)), globe = makeGlobe($<HTMLCanvasElement>('globe'), elsewhere[Math.floor(Math.random() * elsewhere.length)]); // the first flight comes in from another of the cities
 const fahrenheit = /-US\b/.test(navigator.language), degrees = (f: number) => `${Math.round(fahrenheit ? f : (f - 32) / 1.8)}°`;
@@ -56,7 +56,7 @@ const townAt = async ({ latitude, longitude }: GeolocationCoordinates) => {
   return String(city || locality).replace(/^(City|Town|Village) of /, '');
 };
 /** A link for each man. It opens his outfit in the full fitting room, and he stands wherever it is. The names of his clothes go in the space around it. */
-const links = POSES.map((_, i) => { const link = document.createElement('a'); link.setAttribute('aria-label', `Outfit ${i + 1}`); link.draggable = false; link.append(document.createElement('div'), document.createElement('span')); return link; }); men.append(...links);
+const links = Array.from({ length: MEN }, (_, i) => { const link = document.createElement('a'); link.setAttribute('aria-label', `Outfit ${i + 1}`); link.draggable = false; link.append(document.createElement('div'), document.createElement('span')); return link; }); men.append(...links);
 let row: Awaited<ReturnType<typeof makeRow>> | undefined; const rowReady = makeRow($<HTMLCanvasElement>('view'), links, () => men.ariaBusy === 'true', (i, done, turn) => hear(i, done, turn)).then(made => row = made); rowReady.catch(() => {}); // show() is told if it fails
 /** Men get dressed one at a time, so the page never has more than one of them to work on. */
 let dressing: HTMLAnchorElement | null = null, queue: HTMLAnchorElement[] = [], outfits: Handoff[] = [];
@@ -102,9 +102,9 @@ const show = async (place: Place) => {
   if (turn !== asked) return; globe.progress(FORECAST_SHARE);
   city.value = place.name; temp.textContent = degrees(current.temperature_2m); there = { place, sky: skyOf(current.weather_code, true).sky, zone: timezone }; const light = lightNow(), sunUp = light.sun.height > RISES_AT; lit = performance.now();
   sky.textContent = skyOf(current.weather_code, sunUp).name; tick(); lightUp(light); clearTimeout(brewing); if (light.sky === 'storm' && !air.calm.matches) brew();
-  const hours = hoursFrom({ current, hourly, utc_offset_seconds }, light.sky, place), outfits = several(POSES.length, dayFrom(hours, new Date(), place.latitude)); showAhead(hours.slice(1), dressedFor(hours), timezone);
+  const hours = hoursFrom({ current, hourly, utc_offset_seconds }, light.sky, place), outfits = several(MEN, dayFrom(hours, new Date(), place.latitude)); showAhead(hours.slice(1), dressedFor(hours), timezone);
   men.classList.toggle('umbrella', outfits.some(o => o.bag === 'umbrella' && o.looks.umbrella.material === 'open')); // they are drawn a little smaller, to make space over them
-  await rowReady; if (turn !== asked) return; row!.fall(light.sky); bringIn(outfits.map((o, i) => ({ wear: stateOf(o), pose: POSES[i], facing: -ARC * (i / (POSES.length - 1) - 0.5), light, turn })));
+  await rowReady; if (turn !== asked) return; row!.fall(light.sky); bringIn(outfits.map((o, i) => ({ wear: stateOf(o), nth: i, facing: -ARC * (i / (MEN - 1) - 0.5), feels: hours[0].feels, light, turn })));
 };
 // Dragging a man turns him, and a tap opens his outfit in the full fitting room.
 const TAP_WOBBLE = 6, KEY_DRAG = 27; // in pixels: how far a tap may slip, and how far one arrow key press counts as dragging

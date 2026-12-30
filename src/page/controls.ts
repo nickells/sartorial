@@ -44,7 +44,7 @@ $('tabs').innerHTML = Object.entries(TABS).map(([k, name]) => `<div class="piece
 $('wear').innerHTML = `<label for="s-wear">New to worn in<output id="o-wear"></output><input id="s-wear" data-wear type="range" min="0" max="1" step="0.01"></label>`;
 $('bar').innerHTML = `<button data-view="0">Front</button><button data-view="1">Side</button><button data-view="2">Back</button>
   <button id="close" data-close>Close-up</button><button id="dark" data-dark>Silhouette</button><button id="live" data-live>Live wrinkles</button>
-  <button data-idle="check">Check the fit</button>${Object.entries({ pockets: 'Hands in pockets', hips: 'Hands on hips', crossed: 'Arms crossed', cuff: 'Fix a cuff', lean: 'Lean on a wall' }).map(([k, name]) => `<button data-idle="${k}" aria-pressed="false">${name}</button>`).join('')}`;
+  <button data-idle="check">Check the fit</button>${Object.entries({ pockets: 'Hands in pockets', hips: 'Hands on hips', crossed: 'Arms crossed', cuff: 'Fix a cuff', watch: 'Check the time', lean: 'Lean on a wall' }).map(([k, name]) => `<button data-idle="${k}" aria-pressed="false">${name}</button>`).join('')}<button data-idle="next">Another pose</button>`;
 
 const colorRow = (set: 'color' | 'beltcolor' | 'sockcolor', item: Item) => `<div class="row colors">${item.colors.map((c, i) => `<button id="${set}-${i}" data-set="${set}" data-to="${c.color}"><span class="dot" style="background:${c.color}"></span>${c.name}</button>`).join('')}<label class="any" for="any-${set}"><input id="any-${set}" type="color">Any color</label></div>`;
 /** What the color row changes, where that isn't the whole piece. */

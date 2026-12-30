@@ -38,6 +38,7 @@ export const makeRow = async (canvas: HTMLCanvasElement, links: HTMLElement[], i
     const place = new THREE.Group(), box = link.querySelector('div')!; world.add(place);
     return { renderer, world, camera, ground, key, rim, shade, place, link, box, page: new DOMParser().parseFromString(ROOM, 'text/html'), outfit: { wear: {} }, started: false, dressed: false, on: false,
       cropped: draw => { const { left, top, width, height } = box.getBoundingClientRect(); aim(left, top, width, height); try { draw(); } finally { aim(); } },
+      others: () => men.flatMap((m, k) => k !== i && m.doing ? [m.doing] : []),
       tell: (dressing, turn) => { if (dressing === 1) { men[i].dressed = true; men[i].on = false; arrange(); renderer.render(world, camera); /* so the graphics card has everything of his before anyone sees him */ } told(i, dressing, turn); } };
   });
 

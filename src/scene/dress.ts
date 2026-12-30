@@ -40,6 +40,8 @@ export let handRestX = 9.3, hipHandX = 7.9;
 export let pocketAt: { wrist: Vec; mouth: Vec; into: Vec; out: Vec }[] = [];
 /** How far his chest and his back stick out in what he has on, and how thick his sleeves are, in inches. */
 export let chestOut = 5, backOut = 5, sleeveThick = 2;
+/** Whether his sleeves reach his wrists, so there is a cuff there to fix. */
+export let hasCuffs = true;
 /** Where each garment's pockets open: how far round from the middle of the front, in radians, the height, and how far the fingers turn in towards the middle. */
 /** How thick each jacket's and coat's hem and cuffs look, in inches. Thin cloth, such as a rain shell's, has none. */
 const THICK_ENDS: Record<string, number> = { shearling: 0.55, puffer: 0.5, parka: 0.5, fleece: 0.45, mackinaw: 0.45, overcoat: 0.4, barn: 0.32, leather: 0.28, bomber: 0.28, trucker: 0.26, chore: 0.24, field: 0.24, blazer: 0.22 };
@@ -572,7 +574,7 @@ export const dress = () => {
   const PANTS_FOLDS = 0.35, lastOutside = outside, lastHem = outsideHem, slungOn: Size = y => { const o = lastOutside(y); if (y >= lastHem + 1) return o; const q = f.section(Math.min(y, f.waistY)); return { rx: larger(o.rx, q.cx + q.rx + PANTS_FOLDS), rz: larger(o.rz, q.rz + PANTS_FOLDS) }; };
   dressExtras(outside, slungOn, hoodRoom, neckRoom, chainOnTop, cordsOn, collarsOn, chainOver ? shirtCollarPlan : null, overChain, chainOnKnit);
   for (const [id, top] of Object.entries(tops)) top.cloth.show((layersOn as string[]).includes(id));
-  strapWatch(longSleeves);
+  strapWatch(longSleeves); hasCuffs = longSleeves;
   for (const [id, g] of Object.entries(hatGroups)) g.visible = id === S.hat;
   hair.visible = S.hat === 'none'; hairUnderHat.visible = !hair.visible;
   ageAll(); setFrame();
