@@ -8103,7 +8103,7 @@ main{display:block;height:auto}
           return { rx: lerp(own.rx, Math.min(own.rx, q.cx + q.rx - inside), held2), rz: lerp(own.rz, Math.min(own.rz, q.rz - inside), held2) };
         };
         const SHIRT_INSIDE = 0.05, TEE_INSIDE = 0.55;
-        const TANK_EASE = 0.3, HIP_AIR = 0.55, snug = innerSize(base, tank ? TANK_EASE : teeUnder ? 0.5 : EASE), teeOwn = !tank || topOf(base) === "tucked" ? snug : (y) => {
+        const TANK_EASE = 0.3, HIP_AIR = 0.55, snug = innerSize(base, tank ? TANK_EASE : teeUnder ? 0.5 : EASE), teeOwn = topOf(base) === "tucked" ? snug : (y) => {
           const { rx, rz } = snug(y), air = HIP_AIR * (1 - smooth(f.waistY - 4, f.waistY + 8, y));
           return { rx: rx + air, rz: rz + air };
         }, teeSize = topOf(base) === "tucked" ? settled(behindBand(teeOwn, teeUnder ? TEE_INSIDE : SHIRT_INSIDE)) : teeOwn, closedSize = innerSize("oxford", EASE);
