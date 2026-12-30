@@ -16,8 +16,11 @@ export const sleevesOf = (id: string): SleevesId => S.looks[id]?.sleeves ?? (id 
 export const HIGH_COLLARS: Partial<Record<OuterId, true>> = { shearling: true, shell: true, fleece: true, puffer: true };
 /** Jackets and coats with a hood of their own, which is also their only collar. */
 export const HOODED: Partial<Record<OuterId | CoatId, true>> = { rain: true, parka: true };
-/** Until he picks a way to wear it, a scarf is bundled up inside a high collar or a zipped hooded jacket, and hangs loose with anything else. */
-export const wrapOf = (): WrapId => S.looks.scarf?.wrap ?? (S.outer in HIGH_COLLARS || (S.outer in HOODED && isShut(S.outer)) ? 'bundled' : 'loose');
+/** Until he picks a way to wear it, a scarf is bundled up inside a high collar or a zipped hooded jacket, and hangs loose with anything else. It can only be tucked into a jacket that is done up, and there is no room in one for it to hang down. */
+export const wrapOf = (): WrapId => {
+  const shut = isShut(S.outer), chosen = S.looks.scarf?.wrap ?? (S.outer in HIGH_COLLARS || (S.outer in HOODED && shut) ? 'bundled' : 'loose');
+  return chosen === 'draped' && shut ? 'tucked' : chosen === 'tucked' && !shut ? 'bundled' : chosen;
+};
 export const printOf = (id: string): PrintId => { const print = S.looks[id]?.print; return print && print in PRINTS ? print : 'none'; }; // a saved outfit may have a print that has since been removed
 export const fitOf = (id: string): FitId => S.looks[id]?.fit ?? 'regular';
 export const materialOf = (id: string) => { const all = Object.keys(ITEMS[id].materials ?? { '': '' }), chosen = S.looks[id]?.material; return chosen && all.includes(chosen) ? chosen : all[0]; }; // a saved material may no longer exist

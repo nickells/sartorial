@@ -380,15 +380,15 @@ export const dress = () => {
   }
   // Scarf: a loop round the neck and two ends. It goes inside tailoring, tall padded necks and hoods, and wraps over the collar of any other jacket.
   // Bundled up, it fills the neck from the inside of every collar, with its ends tucked away.
-  const bundled = scarfOn && wrapOf() === 'bundled', scarfOver = scarfOn && !bundled && S.outer in WRAPPED_OVER && !coatOn && S.mid !== 'hoodie';
-  const scarfTucked = bundled || (isShut(S.outer) && !scarfOver); // under a closed jacket only the loop shows
+  const wrap = wrapOf(), bundled = scarfOn && wrap === 'bundled', scarfOver = scarfOn && wrap === 'loose' && S.outer in WRAPPED_OVER && !coatOn && S.mid !== 'hoodie';
+  const scarfTucked = bundled || wrap === 'tucked' || (isShut(S.outer) && !scarfOver); // under a closed jacket only the loop shows
   fringe.visible = scarfOn && !scarfTucked;
   /** Three turns of cloth stacked from the shoulders to the chin. Each fills the space between his neck and its own outer edge, so none stands away from him. */
   const layBundle = () => {
-    const under = outside, held = jacketOn || coatOn || S.mid === 'hoodie', TURN_ROWS = 120, TURN_COLS = 36, NECK = 2.15, NECKLINE = COLLAR_BASE_Y + 0.5, LOOSE_OVER = 0.45, SPILL = 2, CLEAR = 0.08, MOST_PUSH = 0.35, DEEPEST = 0.29 /* the most a fold stands out */;
+    const under = outside, room = neckRoom /* as it is now: the weather page builds this only after the coat has added its own */, held = jacketOn || coatOn || S.mid === 'hoodie', TURN_ROWS = 120, TURN_COLS = 36, NECK = 2.15, NECKLINE = COLLAR_BASE_Y + 0.5, LOOSE_OVER = 0.45, SPILL = 2, CLEAR = 0.08, MOST_PUSH = 0.35, DEEPEST = 0.29 /* the most a fold stands out */;
     const TALL_COLLAR = 61.1, WOOL_COLLAR = 60.6, FOLDED_COLLAR = 60.1, tall = S.mid === 'hoodie' || S.outer in HOODED || S.coat in HOODED || (S.outer in HIGH_COLLARS && S.outer !== 'shearling'), collarTop = tall ? TALL_COLLAR : S.outer === 'shearling' ? WOOL_COLLAR : FOLDED_COLLAR; // where the tops of the collars that could hold it are
     /** The furthest out cloth can go: inside a collar up to its top edge, then free to spill over it. */
-    const most = (a: number, y: number) => held ? 2.35 + roomAt(neckRoom + SCARF_ROOM, a) - CLEAR + SPILL * smooth(collarTop, collarTop + LOOSE_OVER, y) : Infinity;
+    const most = (a: number, y: number) => held ? 2.35 + roomAt(room + SCARF_ROOM, a) - CLEAR + SPILL * smooth(collarTop, collarTop + LOOSE_OVER, y) : Infinity;
     // From the bottom up, in inches: height of the middle, half height, how far out it reaches, how much it dips at the throat, and how far and which way it slants
     const TURNS = [{ y: 59.5, half: 1, out: 1.8, dip: 0.75, slant: 0.16, way: 0.4 }, { y: 60.4, half: 0.9, out: 1.95, dip: 0.7, slant: 0.24, way: 2.6 }, { y: 61.1, half: 0.75, out: 1.65, dip: 0.75, slant: 0.2, way: 5.2 }];
     const turn = (n: number, amount: number) => { const { y, half, out, dip, slant, way } = TURNS[n], base = NECK + (held ? 0.3 : 0); return tube(TURN_ROWS, TURN_COLS, (i, t) => {
@@ -403,10 +403,53 @@ export const dress = () => {
     wear('scarf', () => { const feel = { stiff: 0.12, shade: 0.7, limit: () => held ? { reach: 0.06, inward: 0.06, outward: 0.04 } : { reach: 0.1, inward: 0.08, outward: 0.12 } }; return TURNS.map((_, n) => makePiece(turn(n, 0), turn(n, 1), TURN_ROWS, TURN_COLS, true, feel)); });
     neckRoom += SCARF_ROOM;
   };
+  /** A garment as something hanging from the chest sees it: from its fullest part, straight down. */
+  const CHEST_TOP = 51, hungFrom = (size: Size): Size => y => { const at = { ...size(y) }; for (let h = CHEST_TOP; h > y; h -= 1) at.rz = Math.max(at.rz, size(h).rz); return at; };
+  /** Fringe: strands along each end. Rings shrink to a point between strands, so one tube can draw them all. */
+  const layFringe = (ends: number[], halfWidth: (y: number) => number, lie: (n: number, y: number, x: number) => { x: number; z: number }) => {
+    const STRANDS = 9, RINGS = 4, STRAND_R = 0.1, FRINGE_LENGTH = 1.5;
+    swap(fringe, tube(STRANDS * 2 * RINGS - 1, 6, (i, t) => {
+      const k = Math.floor(i / RINGS), ringNo = i % RINGS, n = k < STRANDS ? 0 : 1, q = (k % STRANDS) / (STRANDS - 1), x = lerp(-0.9, 0.9, q) * halfWidth(ends[n]), low = ringNo < 2, y = ends[n] + (low ? -FRINGE_LENGTH - 0.15 * Math.sin(k * 5) : 0.15), p = lie(n, ends[n], x), rad = ringNo === 0 || ringNo === 3 ? 0 : STRAND_R;
+      return { x: p.x + (low ? 0.1 * Math.sin(k * 7) : 0) + Math.cos(t) * rad, y, z: p.z + Math.sin(t) * rad, w: torsoWeights(ends[n]) };
+    }));
+  };
+  /** One length of cloth round the back of the neck, without a loop, made as two halves that meet at the nape. Draped, both ends hang straight down. Tucked in, they cross at the throat and fill the neck of a closed jacket. */
+  const layStrip = () => {
+    const room = neckRoom, chest = hungFrom(outside), crossed = wrap === 'tucked', inBlazer = S.outer === 'blazer'; // a blazer has a deep V to fill, and is cut close at the waist
+    const ROWS = 110, COLS = 28, CHEST_SHARE = 0.68 /* of the rows, up to the side of the throat */, JOIN_Y = 58.4, NAPE_Y = crossed ? 60.5 : 60.2, JOIN_ANGLE = crossed ? 0.3 : 0.72 /* from the middle of the front */, SHEET_LONG = 18.6 /* inches of cloth the sheet is painted for */;
+    const PRESSED_IN = 0.2 /* how much closer it lies where a blazer's button holds it */, BLAZER_END = LAPEL_LOW_Y + 1, JACKET_END = 55.6, ENDS = crossed ? [0, 1].map(() => inBlazer ? BLAZER_END : JACKET_END) : [38.6, 37.2], THICK = crossed ? 0.12 : 0.2, OFF_CHEST = crossed ? 0.14 : 0.28 /* a closed jacket presses it flat */, CROSS = crossed ? 2 * THICK : 0; // the first half crosses over the other
+    const DRAWN_IN = crossed && !inBlazer ? 0.12 : 0 /* pulled in at the throat, clear of the collar's front edges */, neckR = (a: number) => 2.35 + roomAt(room, a) - DRAWN_IN * smooth(0, 0.9, Math.sin(a)), joinX = Math.sin(JOIN_ANGLE) * neckR(FRONT + JOIN_ANGLE), throat = Math.cos(JOIN_ANGLE) * neckR(FRONT + JOIN_ANGLE), chestTo = crossed ? 56.6 : 55; // how high it lies on the chest before it starts to turn round the neck
+    const halfWidth = (y: number) => crossed ? (inBlazer ? lerp(0.3, 1.45, smooth(48.5, 57, y)) : lerp(0.35, 1.3, smooth(56, 59, y))) : lerp(inBlazer ? 1.2 : 1.5, 0.95, smooth(47, 58, y)), HALF_AT_NAPE = crossed ? 1.2 : 1;
+    const onChest = (x: number, y: number) => { const s = chest(y); return s.rz * Math.sqrt(Math.max(0.2, 1 - (x / s.rx) ** 2)) + OFF_CHEST; };
+    /** The middle of a half at height y, before it turns round the neck. */
+    const middle = (n: number, y: number) => { const side = n ? -1 : 1, up = smooth(ENDS[n], JOIN_Y, y); return side * (crossed ? lerp(-0.3, joinX, up) : lerp(inBlazer ? 1.75 : 2.15, joinX, up) + 0.12 * Math.sin(y * 0.4 + n * 2) * (1 - up)); };
+    const strip = (n: number, amount: number) => {
+      const side = n ? -1 : 1, SMOOTHINGS = 30, FROM = Math.round(ROWS * CHEST_SHARE);
+      let path = Array.from({ length: ROWS + 1 }, (_, i) => {
+        if (i <= FROM) { const y = lerp(ENDS[n], JOIN_Y, i / FROM), x = middle(n, y); return V(x, y, lerp(onChest(x, y), throat, smooth(chestTo, JOIN_Y, y)) + (n ? 0 : CROSS) - (crossed && inBlazer ? PRESSED_IN * (1 - smooth(LAPEL_LOW_Y + 1, LAPEL_LOW_Y + 4, y)) : 0)); }
+        const round = (i - FROM) / (ROWS - FROM), a = FRONT - side * lerp(JOIN_ANGLE, Math.PI, round), r = neckR(a) + (n ? 0 : CROSS * (1 - smooth(0, 0.4, round))); return V(Math.cos(a) * r, lerp(JOIN_Y, NAPE_Y, smooth(-0.2, 0.75, round)), Math.sin(a) * r);
+      });
+      for (let pass = 0; pass < SMOOTHINGS; pass++) path = path.map((p, i) => i && i < ROWS ? p.clone().multiplyScalar(2).add(path[i - 1]).add(path[i + 1]).multiplyScalar(0.25) : p);
+      const long = [0]; for (let i = 1; i <= ROWS; i++) long.push(long[i - 1] + path[i].distanceTo(path[i - 1]));
+      /** Which way is out, and which way is across: towards the middle on the chest, and up on the neck. */
+      const frames = path.map((p, i) => { const on = path[Math.min(ROWS, i + 1)].clone().sub(path[Math.max(0, i - 1)]).normalize(), out = V(p.x * 0.6, 0, p.z); if (i === ROWS) on.set(-side, 0, 0); out.addScaledVector(on, -out.dot(on)).normalize(); return { out, across: on.clone().cross(out).multiplyScalar(-side) }; });
+      return tube(ROWS, COLS, (i, t) => {
+        const p = path[i], { out, across } = frames[i], c = Math.cos(t), half = lerp(halfWidth(p.y), HALF_AT_NAPE, smooth(FROM, ROWS, i)), q = p.clone().addScaledVector(across, c * half);
+        q.z += (onChest(q.x, p.y) - onChest(p.x, p.y)) * (1 - smooth(chestTo, chestTo + 2, p.y)); // its edges follow the chest round
+        const pleats = crossed ? 0.13 * ridge(c * 3.6 + 0.7 * Math.sin(long[i] * 0.55 + n * 2)) + 0.05 * ridge(long[i] * 1.1 + c * 2) : 0.09 * ridge(c * 2.7 + 0.12 * long[i] + n), fold = amount * pleats * (crossed ? lerp(0.3, 1, smooth(56.5, 58, p.y)) : 1);
+        q.addScaledVector(out, -side * Math.sin(t) * THICK + fold); // turned the other way on one side, so that both face out
+        return { x: q.x, y: q.y, z: q.z, v: 1 - Math.abs(1 - long[i] / SHEET_LONG) /* past the end of the sheet, it is painted back the other way */, w: i > FROM ? [['spine', 1]] : torsoWeights(q.y) };
+      });
+    };
+    wear('scarf', () => { const feel = { stiff: 0.12, shade: 0.6, limit: (_x: number, y: number) => ({ reach: crossed ? 0.06 : lerp(0.3, 0.06, smooth(50, 57, y)), inward: 0.06, outward: 0.06 }) }; return [0, 1].map(n => makePiece(strip(n, 0), strip(n, 1), ROWS, COLS, true, feel)); });
+    if (!crossed) layFringe(ENDS, halfWidth, (n, y, x) => { const at = middle(n, y) + x; return { x: at, z: onChest(at, y) }; });
+    neckRoom += SCARF_ROOM;
+  };
   const layScarf = () => {
     if (bundled) { layBundle(); return; }
-    const hoodOn = S.mid === 'hoodie', outside0 = outside; // the ends hang straight down from the fullest part of the chest
-    const CHEST_TOP = 51, chest: Size = y => { const at = { ...outside0(y) }; for (let h = CHEST_TOP; h > y; h -= 1) at.rz = Math.max(at.rz, outside0(h).rz); return at; }, LOOP_ROWS = 96, END_ROWS = 72, LOOP_COLS = 28, LOOP_Y = 59.7, TOP_Y = 58.8, loopR = (a: number) => 2.35 + roomAt(neckRoom, a), HALF_WIDTH = 1.45, ENDS = [40.2, 44];
+    if (wrap !== 'loose') { layStrip(); return; }
+    const hoodOn = S.mid === 'hoodie', outside0 = outside, room = neckRoom; // as they are now, since the weather page builds this only after the coat has changed them
+    const chest = hungFrom(outside0), LOOP_ROWS = 96, END_ROWS = 72, LOOP_COLS = 28, LOOP_Y = 59.7, TOP_Y = 58.8, loopR = (a: number) => 2.35 + roomAt(room, a), HALF_WIDTH = 1.45, ENDS = [40.2, 44];
     // Anything worn over the scarf presses it flatter, so it fits in the room collars and fronts leave for it
     const pressed = !scarfOver && (jacketOn || coatOn || hoodOn), thick = pressed ? 0.46 : 0.72, HALF_THICK = pressed ? 0.2 : 0.28, OFF_CHEST = pressed ? 0.28 : 0.45, droop = scarfTucked ? 1 : 1.35, ON_COLLAR = 0.62; // how far it sits off the jacket, in inches
     /** Middle of the loop's cloth at each angle. Over a collar it rests on the jacket, so the shoulders and chest hold it up and out. */
@@ -435,12 +478,7 @@ export const dress = () => {
       const feel = { stiff: 0.12, shade: 0.5, limit: (_x: number, y: number) => ({ reach: 0.3 * (1 - 0.6 * smooth(52, 58, y)), inward: 0.1, outward: pressed ? 0.08 : 0.3 }) };
       return [makePiece(loop(0), loop(1), LOOP_ROWS, LOOP_COLS, true, { ...feel, limit: () => pressed ? { reach: 0.06, inward: 0.06, outward: 0.04 } : { reach: 0.14, inward: 0.1, outward: 0.2 } }), ...(scarfTucked ? [] : [0, 1]).map(n => makePiece(end(n, 0), end(n, 1), END_ROWS, LOOP_COLS, true, feel))];
     });
-    // Fringe: strands along each end. Rings shrink to a point between strands, so one tube can draw them all.
-    const STRANDS = 9, RINGS = 4, STRAND_R = 0.1, FRINGE_LENGTH = 1.5;
-    swap(fringe, tube(STRANDS * 2 * RINGS - 1, 6, (i, t) => {
-      const k = Math.floor(i / RINGS), ringNo = i % RINGS, n = k < STRANDS ? 0 : 1, q = (k % STRANDS) / (STRANDS - 1), x = lerp(-0.9, 0.9, q) * halfWidth(ENDS[n]), low = ringNo < 2, y = ENDS[n] + (low ? -FRINGE_LENGTH - 0.15 * Math.sin(k * 5) : 0.15), p = lie(n, ENDS[n], x), rad = ringNo === 0 || ringNo === 3 ? 0 : STRAND_R;
-      return { x: p.x + (low ? 0.1 * Math.sin(k * 7) : 0) + Math.cos(t) * rad, y, z: p.z + Math.sin(t) * rad, w: torsoWeights(ENDS[n]) };
-    }));
+    layFringe(ENDS, halfWidth, lie);
     neckRoom += SCARF_ROOM;
   };
   if (scarfOn && !scarfOver) layScarf();

@@ -379,7 +379,10 @@ main{display:block;height:auto}
       sleevesOf = (id) => S.looks[id]?.sleeves ?? (id === "tee" || id === "oxford" && materialOf(id) === "hawaiian" ? "short" : "long");
       HIGH_COLLARS = { shearling: true, shell: true, fleece: true, puffer: true };
       HOODED = { rain: true, parka: true };
-      wrapOf = () => S.looks.scarf?.wrap ?? (S.outer in HIGH_COLLARS || S.outer in HOODED && isShut(S.outer) ? "bundled" : "loose");
+      wrapOf = () => {
+        const shut = isShut(S.outer), chosen2 = S.looks.scarf?.wrap ?? (S.outer in HIGH_COLLARS || S.outer in HOODED && shut ? "bundled" : "loose");
+        return chosen2 === "draped" && shut ? "tucked" : chosen2 === "tucked" && !shut ? "bundled" : chosen2;
+      };
       printOf = (id) => {
         const print = S.looks[id]?.print;
         return print && print in PRINTS ? print : "none";
@@ -566,7 +569,7 @@ main{display:block;height:auto}
           if (id === "oxford") out.push(block("Collar", choices("collar", { down: "Button-down", camp: "Camp" })), block("Sleeves", choices("sleeves", { long: "Long", cuffed: "Cuffed", short: "Short" })));
           if (id === "tee") out.push(block("Sleeves", choices("sleeves", { short: "Short", long: "Long" })));
           if (id === "oxford") out.push(block("Front", choices("front", { buttoned: "Buttoned", one: "1 undone", two: "2 undone", ralph: "Ralph tuck", open: "Open" })));
-          if (id === "scarf") out.push(block("Worn", choices("wrap", { loose: "Hanging", bundled: "Bundled up" })));
+          if (id === "scarf") out.push(block("Worn", choices("wrap", { loose: "Looped", draped: "Draped", ...S.outer === "none" ? {} : { tucked: "Tucked in" }, bundled: "Bundled up" })));
           if (id in FASTENS) out.push(block("Front", choices("jacketfront", { open: "Open", closed: FASTENS[id] })));
           if (tab === "tee" || tab === "shirt" || id === "turtleneck") out.push(block("Length", choices("top", id === "oxford" && S.front === "open" ? { cropped: TOPS.cropped, regular: TOPS.regular, long: TOPS.long } : id === "oxford" && S.front === "ralph" ? { tucked: TOPS.tucked } : id === "oxford" ? TOPS : { tucked: TOPS.tucked, cropped: TOPS.cropped, regular: TOPS.regular, long: TOPS.long })));
           if (id === "tee") out.push(block("Print", choices("print", PRINTS)));
@@ -860,11 +863,16 @@ main{display:block;height:auto}
           const lens = { round: ["clear", "clear", "yellow", "rose", "blue", "dark"], shades: ["dark", "dark", "green", "brown"], club: ["green", "dark", "brown", "clear"], aviator: ["green", "brown", "yellow", "rose", "mirror"], wrap: ["mirror", "fire", "dark", "blue"] }[o.glasses];
           set(o.glasses, { material: pick(lens) });
         };
+        const wraps = () => {
+          const outer = o.outer ?? "none", hooded = outer in HOODED || (o.coat ?? "none") in HOODED, snug = o.mid === "hoodie" || hooded || outer in HIGH_COLLARS;
+          if (o.outer && o.jacketShut) return hooded || outer in HIGH_COLLARS && outer !== "shearling" ? ["bundled"] : snug ? ["tucked", "tucked", "tucked", "bundled"] : ["tucked", "tucked", "tucked", "loose", "loose", "bundled"];
+          return snug ? ["draped", "draped", "draped", "bundled"] : o.outer || o.coat ? ["draped", "draped", "draped", "loose", "loose", "loose", "bundled"] : ["loose", "loose", "loose", "draped", "bundled"];
+        };
+        const PAISLEY_SCARF = 0.06;
         const neckOn = () => {
           if (cold && o.scarf !== "tie") {
-            const snug = o.mid === "hoodie" || (o.outer ?? "none") in HOODED || (o.coat ?? "none") in HOODED || (o.outer ?? "none") in HIGH_COLLARS;
             o.scarf = "scarf";
-            set("scarf", { material: pick(["lambswool", "check", "paisley", "rib"]), wrap: snug ? "bundled" : pick(["loose", "bundled"]) });
+            set("scarf", { material: chance(PAISLEY_SCARF) ? "paisley" : pick(["lambswool", "check", "rib"]), wrap: pick(wraps()) });
           } else if (o.tee && !o.jacketShut) o.chain = pick(["links", "pearls"]);
         };
         const extras = [hatOn, bagOn, glassesOn, neckOn];
@@ -1157,6 +1165,7 @@ main{display:block;height:auto}
             if (d.set === "material" && hat === "parka" && to !== materialOf(hat)) setLook({ color: tone(hat, to === "corduroy" ? "Tan" : "Sage") });
             if (d.set === "material" && FELT_HATS[hat] && to !== materialOf(hat)) setLook({ color: tone(hat, to === "straw" ? "Natural straw" : FELT_HATS[hat]) });
             setLook({ [d.set]: to });
+            if (d.set === "wrap" && (to === "draped" || to === "tucked")) S.jacketShut = to === "tucked";
           } else if (d.set === "jacketfront") {
             if (S.tab === "mid") S.knitOpen = to === "open";
             else if (S.tab === "vest") S.vestShut = to === "closed";
@@ -8336,13 +8345,13 @@ main{display:block;height:auto}
             b.position.set(q.x * 1.02, q.y - SPINE_Y, q.z + 0.06);
           });
         }
-        const bundled = scarfOn && wrapOf() === "bundled", scarfOver = scarfOn && !bundled && S.outer in WRAPPED_OVER && !coatOn && S.mid !== "hoodie";
-        const scarfTucked = bundled || isShut(S.outer) && !scarfOver;
+        const wrap = wrapOf(), bundled = scarfOn && wrap === "bundled", scarfOver = scarfOn && wrap === "loose" && S.outer in WRAPPED_OVER && !coatOn && S.mid !== "hoodie";
+        const scarfTucked = bundled || wrap === "tucked" || isShut(S.outer) && !scarfOver;
         fringe.visible = scarfOn && !scarfTucked;
         const layBundle = () => {
-          const under2 = outside, held2 = jacketOn || coatOn || S.mid === "hoodie", TURN_ROWS = 120, TURN_COLS = 36, NECK2 = 2.15, NECKLINE = COLLAR_BASE_Y + 0.5, LOOSE_OVER = 0.45, SPILL = 2, CLEAR = 0.08, MOST_PUSH = 0.35, DEEPEST = 0.29;
+          const under2 = outside, room = neckRoom, held2 = jacketOn || coatOn || S.mid === "hoodie", TURN_ROWS = 120, TURN_COLS = 36, NECK2 = 2.15, NECKLINE = COLLAR_BASE_Y + 0.5, LOOSE_OVER = 0.45, SPILL = 2, CLEAR = 0.08, MOST_PUSH = 0.35, DEEPEST = 0.29;
           const TALL_COLLAR = 61.1, WOOL_COLLAR = 60.6, FOLDED_COLLAR = 60.1, tall = S.mid === "hoodie" || S.outer in HOODED || S.coat in HOODED || S.outer in HIGH_COLLARS && S.outer !== "shearling", collarTop = tall ? TALL_COLLAR : S.outer === "shearling" ? WOOL_COLLAR : FOLDED_COLLAR;
-          const most2 = (a, y) => held2 ? 2.35 + roomAt(neckRoom + SCARF_ROOM, a) - CLEAR + SPILL * smooth(collarTop, collarTop + LOOSE_OVER, y) : Infinity;
+          const most2 = (a, y) => held2 ? 2.35 + roomAt(room + SCARF_ROOM, a) - CLEAR + SPILL * smooth(collarTop, collarTop + LOOSE_OVER, y) : Infinity;
           const TURNS = [{ y: 59.5, half: 1, out: 1.8, dip: 0.75, slant: 0.16, way: 0.4 }, { y: 60.4, half: 0.9, out: 1.95, dip: 0.7, slant: 0.24, way: 2.6 }, { y: 61.1, half: 0.75, out: 1.65, dip: 0.75, slant: 0.2, way: 5.2 }];
           const turn3 = (n, amount) => {
             const { y, half, out, dip, slant, way } = TURNS[n], base2 = NECK2 + (held2 ? 0.3 : 0);
@@ -8366,17 +8375,80 @@ main{display:block;height:auto}
           });
           neckRoom += SCARF_ROOM;
         };
+        const CHEST_TOP = 51, hungFrom = (size) => (y) => {
+          const at = { ...size(y) };
+          for (let h = CHEST_TOP; h > y; h -= 1) at.rz = Math.max(at.rz, size(h).rz);
+          return at;
+        };
+        const layFringe = (ends, halfWidth, lie) => {
+          const STRANDS = 9, RINGS = 4, STRAND_R = 0.1, FRINGE_LENGTH = 1.5;
+          swap(fringe, tube(STRANDS * 2 * RINGS - 1, 6, (i, t) => {
+            const k = Math.floor(i / RINGS), ringNo = i % RINGS, n = k < STRANDS ? 0 : 1, q = k % STRANDS / (STRANDS - 1), x = lerp(-0.9, 0.9, q) * halfWidth(ends[n]), low = ringNo < 2, y = ends[n] + (low ? -FRINGE_LENGTH - 0.15 * Math.sin(k * 5) : 0.15), p = lie(n, ends[n], x), rad = ringNo === 0 || ringNo === 3 ? 0 : STRAND_R;
+            return { x: p.x + (low ? 0.1 * Math.sin(k * 7) : 0) + Math.cos(t) * rad, y, z: p.z + Math.sin(t) * rad, w: torsoWeights(ends[n]) };
+          }));
+        };
+        const layStrip = () => {
+          const room = neckRoom, chest = hungFrom(outside), crossed = wrap === "tucked", inBlazer = S.outer === "blazer";
+          const ROWS = 110, COLS = 28, CHEST_SHARE = 0.68, JOIN_Y = 58.4, NAPE_Y = crossed ? 60.5 : 60.2, JOIN_ANGLE = crossed ? 0.3 : 0.72, SHEET_LONG = 18.6;
+          const PRESSED_IN = 0.2, BLAZER_END = LAPEL_LOW_Y + 1, JACKET_END = 55.6, ENDS = crossed ? [0, 1].map(() => inBlazer ? BLAZER_END : JACKET_END) : [38.6, 37.2], THICK2 = crossed ? 0.12 : 0.2, OFF_CHEST = crossed ? 0.14 : 0.28, CROSS = crossed ? 2 * THICK2 : 0;
+          const DRAWN_IN = crossed && !inBlazer ? 0.12 : 0, neckR = (a) => 2.35 + roomAt(room, a) - DRAWN_IN * smooth(0, 0.9, Math.sin(a)), joinX = Math.sin(JOIN_ANGLE) * neckR(FRONT + JOIN_ANGLE), throat = Math.cos(JOIN_ANGLE) * neckR(FRONT + JOIN_ANGLE), chestTo = crossed ? 56.6 : 55;
+          const halfWidth = (y) => crossed ? inBlazer ? lerp(0.3, 1.45, smooth(48.5, 57, y)) : lerp(0.35, 1.3, smooth(56, 59, y)) : lerp(inBlazer ? 1.2 : 1.5, 0.95, smooth(47, 58, y)), HALF_AT_NAPE = crossed ? 1.2 : 1;
+          const onChest = (x, y) => {
+            const s = chest(y);
+            return s.rz * Math.sqrt(Math.max(0.2, 1 - (x / s.rx) ** 2)) + OFF_CHEST;
+          };
+          const middle = (n, y) => {
+            const side = n ? -1 : 1, up = smooth(ENDS[n], JOIN_Y, y);
+            return side * (crossed ? lerp(-0.3, joinX, up) : lerp(inBlazer ? 1.75 : 2.15, joinX, up) + 0.12 * Math.sin(y * 0.4 + n * 2) * (1 - up));
+          };
+          const strip = (n, amount) => {
+            const side = n ? -1 : 1, SMOOTHINGS = 30, FROM = Math.round(ROWS * CHEST_SHARE);
+            let path = Array.from({ length: ROWS + 1 }, (_, i) => {
+              if (i <= FROM) {
+                const y = lerp(ENDS[n], JOIN_Y, i / FROM), x = middle(n, y);
+                return V(x, y, lerp(onChest(x, y), throat, smooth(chestTo, JOIN_Y, y)) + (n ? 0 : CROSS) - (crossed && inBlazer ? PRESSED_IN * (1 - smooth(LAPEL_LOW_Y + 1, LAPEL_LOW_Y + 4, y)) : 0));
+              }
+              const round = (i - FROM) / (ROWS - FROM), a = FRONT - side * lerp(JOIN_ANGLE, Math.PI, round), r = neckR(a) + (n ? 0 : CROSS * (1 - smooth(0, 0.4, round)));
+              return V(Math.cos(a) * r, lerp(JOIN_Y, NAPE_Y, smooth(-0.2, 0.75, round)), Math.sin(a) * r);
+            });
+            for (let pass = 0; pass < SMOOTHINGS; pass++) path = path.map((p, i) => i && i < ROWS ? p.clone().multiplyScalar(2).add(path[i - 1]).add(path[i + 1]).multiplyScalar(0.25) : p);
+            const long = [0];
+            for (let i = 1; i <= ROWS; i++) long.push(long[i - 1] + path[i].distanceTo(path[i - 1]));
+            const frames = path.map((p, i) => {
+              const on2 = path[Math.min(ROWS, i + 1)].clone().sub(path[Math.max(0, i - 1)]).normalize(), out = V(p.x * 0.6, 0, p.z);
+              if (i === ROWS) on2.set(-side, 0, 0);
+              out.addScaledVector(on2, -out.dot(on2)).normalize();
+              return { out, across: on2.clone().cross(out).multiplyScalar(-side) };
+            });
+            return tube(ROWS, COLS, (i, t) => {
+              const p = path[i], { out, across } = frames[i], c = Math.cos(t), half = lerp(halfWidth(p.y), HALF_AT_NAPE, smooth(FROM, ROWS, i)), q = p.clone().addScaledVector(across, c * half);
+              q.z += (onChest(q.x, p.y) - onChest(p.x, p.y)) * (1 - smooth(chestTo, chestTo + 2, p.y));
+              const pleats = crossed ? 0.13 * ridge(c * 3.6 + 0.7 * Math.sin(long[i] * 0.55 + n * 2)) + 0.05 * ridge(long[i] * 1.1 + c * 2) : 0.09 * ridge(c * 2.7 + 0.12 * long[i] + n), fold = amount * pleats * (crossed ? lerp(0.3, 1, smooth(56.5, 58, p.y)) : 1);
+              q.addScaledVector(out, -side * Math.sin(t) * THICK2 + fold);
+              return { x: q.x, y: q.y, z: q.z, v: 1 - Math.abs(1 - long[i] / SHEET_LONG), w: i > FROM ? [["spine", 1]] : torsoWeights(q.y) };
+            });
+          };
+          wear("scarf", () => {
+            const feel = { stiff: 0.12, shade: 0.6, limit: (_x, y) => ({ reach: crossed ? 0.06 : lerp(0.3, 0.06, smooth(50, 57, y)), inward: 0.06, outward: 0.06 }) };
+            return [0, 1].map((n) => makePiece(strip(n, 0), strip(n, 1), ROWS, COLS, true, feel));
+          });
+          if (!crossed) layFringe(ENDS, halfWidth, (n, y, x) => {
+            const at = middle(n, y) + x;
+            return { x: at, z: onChest(at, y) };
+          });
+          neckRoom += SCARF_ROOM;
+        };
         const layScarf = () => {
           if (bundled) {
             layBundle();
             return;
           }
-          const hoodOn = S.mid === "hoodie", outside0 = outside;
-          const CHEST_TOP = 51, chest = (y) => {
-            const at = { ...outside0(y) };
-            for (let h = CHEST_TOP; h > y; h -= 1) at.rz = Math.max(at.rz, outside0(h).rz);
-            return at;
-          }, LOOP_ROWS = 96, END_ROWS = 72, LOOP_COLS = 28, LOOP_Y = 59.7, TOP_Y = 58.8, loopR = (a) => 2.35 + roomAt(neckRoom, a), HALF_WIDTH = 1.45, ENDS = [40.2, 44];
+          if (wrap !== "loose") {
+            layStrip();
+            return;
+          }
+          const hoodOn = S.mid === "hoodie", outside0 = outside, room = neckRoom;
+          const chest = hungFrom(outside0), LOOP_ROWS = 96, END_ROWS = 72, LOOP_COLS = 28, LOOP_Y = 59.7, TOP_Y = 58.8, loopR = (a) => 2.35 + roomAt(room, a), HALF_WIDTH = 1.45, ENDS = [40.2, 44];
           const pressed = !scarfOver && (jacketOn || coatOn || hoodOn), thick = pressed ? 0.46 : 0.72, HALF_THICK = pressed ? 0.2 : 0.28, OFF_CHEST = pressed ? 0.28 : 0.45, droop = scarfTucked ? 1 : 1.35, ON_COLLAR = 0.62;
           const loopMiddle = (a) => {
             const q = { x: Math.cos(a) * loopR(a), y: LOOP_Y - droop * Math.max(0, Math.sin(a)) ** 2, z: Math.sin(a) * loopR(a) };
@@ -8404,11 +8476,7 @@ main{display:block;height:auto}
             const feel = { stiff: 0.12, shade: 0.5, limit: (_x, y) => ({ reach: 0.3 * (1 - 0.6 * smooth(52, 58, y)), inward: 0.1, outward: pressed ? 0.08 : 0.3 }) };
             return [makePiece(loop(0), loop(1), LOOP_ROWS, LOOP_COLS, true, { ...feel, limit: () => pressed ? { reach: 0.06, inward: 0.06, outward: 0.04 } : { reach: 0.14, inward: 0.1, outward: 0.2 } }), ...(scarfTucked ? [] : [0, 1]).map((n) => makePiece(end(n, 0), end(n, 1), END_ROWS, LOOP_COLS, true, feel))];
           });
-          const STRANDS = 9, RINGS = 4, STRAND_R = 0.1, FRINGE_LENGTH = 1.5;
-          swap(fringe, tube(STRANDS * 2 * RINGS - 1, 6, (i, t) => {
-            const k = Math.floor(i / RINGS), ringNo = i % RINGS, n = k < STRANDS ? 0 : 1, q = k % STRANDS / (STRANDS - 1), x = lerp(-0.9, 0.9, q) * halfWidth(ENDS[n]), low = ringNo < 2, y = ENDS[n] + (low ? -FRINGE_LENGTH - 0.15 * Math.sin(k * 5) : 0.15), p = lie(n, ENDS[n], x), rad = ringNo === 0 || ringNo === 3 ? 0 : STRAND_R;
-            return { x: p.x + (low ? 0.1 * Math.sin(k * 7) : 0) + Math.cos(t) * rad, y, z: p.z + Math.sin(t) * rad, w: torsoWeights(ENDS[n]) };
-          }));
+          layFringe(ENDS, halfWidth, lie);
           neckRoom += SCARF_ROOM;
         };
         if (scarfOn && !scarfOver) layScarf();

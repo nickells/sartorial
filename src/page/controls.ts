@@ -59,7 +59,7 @@ export const tabBody = () => {
     if (id === 'oxford') out.push(block('Collar', choices('collar', { down: 'Button-down', camp: 'Camp' })), block('Sleeves', choices('sleeves', { long: 'Long', cuffed: 'Cuffed', short: 'Short' })));
     if (id === 'tee') out.push(block('Sleeves', choices('sleeves', { short: 'Short', long: 'Long' })));
     if (id === 'oxford') out.push(block('Front', choices('front', { buttoned: 'Buttoned', one: '1 undone', two: '2 undone', ralph: 'Ralph tuck', open: 'Open' })));
-    if (id === 'scarf') out.push(block('Worn', choices('wrap', { loose: 'Hanging', bundled: 'Bundled up' })));
+    if (id === 'scarf') out.push(block('Worn', choices('wrap', { loose: 'Looped', draped: 'Draped', ...(S.outer === 'none' ? {} : { tucked: 'Tucked in' }) /* it takes a jacket to tuck it into */, bundled: 'Bundled up' })));
     if (id in FASTENS) out.push(block('Front', choices('jacketfront', { open: 'Open', closed: FASTENS[id] })));
     if (tab === 'tee' || tab === 'shirt' || id === 'turtleneck') out.push(block('Length', choices('top', id === 'oxford' && S.front === 'open' ? { cropped: TOPS.cropped, regular: TOPS.regular, long: TOPS.long } : id === 'oxford' && S.front === 'ralph' ? { tucked: TOPS.tucked } : id === 'oxford' ? TOPS : { tucked: TOPS.tucked, cropped: TOPS.cropped, regular: TOPS.regular, long: TOPS.long })));
     if (id === 'tee') out.push(block('Print', choices('print', PRINTS)));
