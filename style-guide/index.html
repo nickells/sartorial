@@ -179,7 +179,7 @@ for(const photo of document.querySelectorAll('.pics img')){
 {
 // Every figure is man.html, a slim copy of the fitting room that build.mjs makes, in a frame. It is given his clothes before it starts, and hands back its live state, so his clothes can be changed from here.
 const KEEP=matchMedia('(max-width:600px)').matches?3:5; // how many stay up at once
-const SHOW_AT='900px', SHOWN_AFTER_MS=250;
+const SHOW_AT='900px', SHOWN_AFTER_MS=250, FRAME_MS=16, LONGEST_DRESSING_MS=20000;
 const QUARTER_SWAY_S=Math.PI/2/.62; // he sways at .62 radians a second, in src/scene/motion.ts
 const NAVY='#2b3350',WHITE='#f4f2ee',BLUE='#8fb0d8',BROWN='#5a3826';
 const cut=(rise,thigh,knee,hem,inseam=30)=>({rise,thigh,knee,hem,inseam});
@@ -211,9 +211,14 @@ class Man{
   async load(){
     const f=this.frame=document.createElement('iframe');f.title='3D man wearing the outfit. Drag, or use the arrow keys, to turn him.';
     f.wearing=structuredClone({...this.state,...this.tryOn});f.startAt=performance.now()/1000+this.nth*QUARTER_SWAY_S;f.src='man.html'; // everyone on one clock, each a quarter of a sway after the one before
-    const loaded=new Promise(done=>{f.onload=done});this.stage.append(f);await loaded;if(!f.contentWindow.outfit)throw Error('man.html did not start');await f.contentWindow.started;if(this.tryOn)this.apply();await new Promise(done=>setTimeout(done,SHOWN_AFTER_MS));
+    const loaded=new Promise(done=>{f.onload=done});this.stage.append(f);await loaded;if(!f.contentWindow.outfit)throw Error('man.html did not start');await f.contentWindow.started;await this.dress();if(this.tryOn){this.apply();await this.dress()}await new Promise(done=>setTimeout(done,SHOWN_AFTER_MS));
         this.stage.classList.add('up');up.add(this);if(this.waiting){this.waiting=false;this.apply()}
     for(const man of up)if(up.size>KEEP&&!man.near)man.stop();
+  }
+  /** Works on his clothes until they are all on. He does it here because phones hardly draw a frame that is off screen. */
+  async dress(){
+    const late=performance.now()+LONGEST_DRESSING_MS;
+    while(!this.frame.contentWindow.dress?.()){if(performance.now()>late)throw Error('He took too long to dress');await new Promise(done=>setTimeout(done,FRAME_MS))}
   }
   /** Off screen he rests, which costs almost nothing but memory. Only the longest unseen are taken down. */
   stop(){this.state=JSON.parse(JSON.stringify(this.frame.contentWindow.outfit()));this.frame.remove();this.frame=null;up.delete(this);this.stage.classList.remove('up')}

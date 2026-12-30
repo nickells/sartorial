@@ -28,6 +28,10 @@ const POST_SOURCE = {
     ['wrinkles: true, paintAhead: true, keepUp: true', 'wrinkles: true, paintAhead: false, keepUp: true'], // painting every boot in case it is picked is most of the work of starting him
     ['polygons: null, shrink: 1', 'polygons: null, shrink: 2'], // at the size he is in the post, his clothes are painted finer than a screen can show
   ],
+  'scene/scene.ts': [ // so the post can dress him while he is off screen, where phones hardly draw, and show him only once his clothes are on
+    ['plugIn(() => { changing = true; planned = false; }', 'plugIn(() => { changing = true; planned = dressed = false; }'],
+    ['else renderer.setAnimationLoop(draw);', 'else { renderer.setAnimationLoop(draw); (window as any).dress = () => { if (!dressed) draw(performance.now()); return dressed; }; }'],
+  ],
   'scene/stage.ts': [['#e8b3c2', '#dedcd8']], // a grey stand instead of the pink one
   'scene/motion.ts': [ // so that several of him on screen don't move in step
     ['yawGoal = FACING, time = 0', 'yawGoal = FACING, time = (window.frameElement as any)?.startAt ?? 0'],
