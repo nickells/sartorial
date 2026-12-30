@@ -1,3 +1,10 @@
 .env
 node_modules
 looks
+# Made by npm run build
+/index.html
+/mini.html
+/ps2.html
+/weather.html
+/style-guide/man.html
+/style-guide/man.js
