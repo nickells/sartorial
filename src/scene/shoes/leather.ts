@@ -1,6 +1,7 @@
 // Boot and loafer leather.
 import { along, clamp, lerp, smooth } from '../../shared/math.ts';
 import { ANKLE_Y } from '../../shared/body.ts';
+import { DETAIL } from '../../shared/version.ts';
 import { type BootId, type LeatherShoeId } from '../../wardrobe/types.ts';
 import { skin, tube } from '../shapes.ts';
 import { BOOT_SHAFT, type ShoeRing, UPPER_RINGS } from './outline.ts';
@@ -103,15 +104,18 @@ const leatherAt = (x: number, y: number, z: number, shaft: boolean, stage: numbe
   return [...color, clamp(relief)];
 };
 const leatherSheet = (h: number, at: (v: number) => (a: number) => number[], shaft: boolean, foot: number, kind: LeatherShoeId) => {
-  const size = { w: 640, h, low: 0, high: 1 };
+  const size = { w: 640, h, low: 0, high: 1 }, DOT = DETAIL.shrink > 1 ? 2 : 1; // a sheet that will be shrunk is worked out in dots two wide and two tall, four times quicker
   // Every dot is worked out one by one, which is slow, so rows can be done a few at a time ahead of being needed.
   const stages = [0, 1, 2].map(stage => {
     let color: ImageData | null = null, bump: ImageData | null = null, j = 0;
     const rows = (until: number) => {
       color ??= new ImageData(size.w, h); bump ??= new ImageData(size.w, h);
-      for (; j < h && performance.now() < until; j++) for (let i = 0, p = j * size.w * 4, row = at(1 - j / h); i < size.w; i++, p += 4) {
+      for (; j < h && performance.now() < until; j += DOT) for (let i = 0, row = at(1 - j / h); i < size.w; i += DOT) {
         const [x, y, z] = row((i / size.w) * TURN), [r, g, b, k] = leatherAt(x, y, z, shaft, stage, foot, kind);
-        color.data[p] = r; color.data[p + 1] = g; color.data[p + 2] = b; bump.data[p] = bump.data[p + 1] = bump.data[p + 2] = k * 255; color.data[p + 3] = bump.data[p + 3] = 255;
+        for (let down = 0; down < DOT; down++) for (let along = 0; along < DOT; along++) {
+          const p = ((j + down) * size.w + i + along) * 4;
+          color.data[p] = r; color.data[p + 1] = g; color.data[p + 2] = b; bump.data[p] = bump.data[p + 1] = bump.data[p + 2] = k * 255; color.data[p + 3] = bump.data[p + 3] = 255;
+        }
       }
       return j === h;
     };

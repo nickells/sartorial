@@ -38,8 +38,8 @@ import './motion.ts';
 import './input.ts';
 import './ps2/backdrop.ts';
 
-import { DETAIL, PS2 } from '../shared/version.ts';
-import { DRESSED } from '../shared/handoff.ts';
+import { DETAIL, FRAMED, PS2 } from '../shared/version.ts';
+import { handedOver, LOADING_SHARE, NEARLY, onChange, tellDressing, waits } from '../shared/handoff.ts';
 import { clamp, lerp } from '../shared/math.ts';
 import { creased, printOf, S } from '../wardrobe/state.ts';
 import { fit } from '../wardrobe/fit.ts';
@@ -54,8 +54,10 @@ import { BOOTS, loaferLeather, shaftLeather, upperLeather } from './shoes/leathe
 import { ageAll, sheetsWorn } from './aging.ts';
 import { applyLook, drawSilhouette, frame, frameGoal, moveFrame } from './view.ts';
 import { built, dress, planOutfit, shownCreases, toBuild } from './dress.ts';
-import { calm, step } from './motion.ts';
+import { calm, startIn, step } from './motion.ts';
 import { ps2 } from './ps2/backdrop.ts';
+import { drawLabels } from './labels.ts';
+import { moveLight, setLight, strike } from './light.ts';
 
 let shownW = 0, shownH = 0, stageW = canvas.clientWidth, stageH = canvas.clientHeight;
 const resize = () => {
@@ -73,11 +75,14 @@ const resize = () => {
 const sizeWatcher = new ResizeObserver(() => { stageW = canvas.clientWidth; stageH = canvas.clientHeight; resize(); }); sizeWatcher.observe(canvas);
 
 // Changing clothes: paint what's missing first, a little each frame, and only then swap. He keeps moving in his old outfit until the new one is ready.
-let changing = false;
-const PAINT_FRAME_MS = 9;
+let changing = FRAMED; // there, even his first outfit is put on a little at a time
+const PAINT_FRAME_MS = 9, HIDDEN_FRAME_MS = 24; // a longer share while there is nothing to see moving
 let planned = false;
+/** Things whose materials the graphics card still has to get ready for. In a frame that is done a few at a time too, by showing it the scene with only one thing in it. */
+const unready: InstanceType<typeof THREE.Object3D>[] = []; if (FRAMED) scene.traverse(o => { if ('material' in o) unready.push(o); });
 /** Does one more piece of work towards the next outfit. Returns false once only the swap itself is left. */
 const prepareNext = (until: number) => {
+  const mesh = unready.pop(); if (mesh) { renderer.compile(Object.assign(Object.create(scene) as typeof scene, { traverse: (f: (o: typeof mesh) => void) => f(mesh) }), camera); return true; }
   const sheets = sheetsWorn(), blank = sheets.find(b => b.painted() < b.stages);
   if (blank) { if (blank.partly(until)) blank.paintNext(); return true; }
   const stale = sheets.find(b => !b.aged(S.wear)); if (stale) { stale.age(S.wear, true); return true; }
@@ -86,15 +91,21 @@ const prepareNext = (until: number) => {
   const next = toBuild.shift(); if (next) { built.set(next.id, { key: next.key, pieces: next.build() }); return true; }
   return false;
 };
+/** Roughly how many milliseconds of work are left before he is dressed. */
+const workLeft = () => {
+  const MATERIAL = 0.6, LAYER = 30, PIECE = 40, USUAL_PIECES = 4; // milliseconds each takes, and how many pieces to expect before the outfit is planned
+  return unready.length * MATERIAL + sheetsWorn().reduce((sum, b) => sum + Math.max(0, b.stages - b.painted()), 0) * LAYER + (planned ? toBuild.length : USUAL_PIECES) * PIECE;
+};
+let allWork = 0, loadingShare = LOADING_SHARE, dressed = false;
 const changeClothes = () => {
-  const start = performance.now(), ROOM_FOR_MORE = 0.4; // start another piece of work only early in the frame's share
-  do if (!prepareNext(start + PAINT_FRAME_MS)) { if (performance.now() - start < 1) { changing = false; dress(); built.clear(); } return; }
-  while (performance.now() - start < PAINT_FRAME_MS * ROOM_FOR_MORE);
+  const start = performance.now(), share = FRAMED && !dressed ? HIDDEN_FRAME_MS : PAINT_FRAME_MS, ROOM_FOR_MORE = 0.4; // start another piece of work only early in the frame's share
+  do if (!prepareNext(start + share)) { if (performance.now() - start < 1) { changing = false; dress(); built.clear(); } return; }
+  while (performance.now() - start < share * ROOM_FOR_MORE);
 };
 let aging = false; // the slider can move several times a frame, but one repaint is enough
 plugIn(() => { changing = true; planned = false; }, applyLook, () => { aging = true; });
-dress(); applyLook(); resize(); renderer.compile(scene, camera); // get every material ready now rather than the first time it is worn
-document.fonts?.load('20px "Dela Gothic One"').then(() => { letteringReady(); if (S.tee !== 'none' && printOf('tee') !== 'none') ageAll(); }, () => {});
+if (!FRAMED) dress(); applyLook(); resize(); if (!FRAMED) renderer.compile(scene, camera); // get every material ready now rather than the first time it is worn
+document.fonts?.load('20px "Dela Gothic One"').then(() => { letteringReady(); if (!changing && S.tee !== 'none' && printOf('tee') !== 'none') ageAll(); }, () => {});
 // Boots take about a second to paint, so do it in small steps before anyone asks for them.
 const PAINT_DELAY_MS = 24, PAINT_SLICE_MS = 3, bootSheets = [...BOOTS.flatMap(k => [...upperLeather[k], shaftLeather[k]]), ...loaferLeather];
 /** Uses only the time left over between frames, where the browser can say how much that is. */
@@ -118,24 +129,33 @@ const keepUp = (now: number) => {
 };
 const MAX_STEP = 0.033; // keeps springs steady after a slow frame or a hidden tab
 let last = performance.now();
-let dressed = false;
 let inView = true; // off screen, such as when several of him are in a row to swipe through, he rests
 new IntersectionObserver(seen => { inView = seen[seen.length - 1].isIntersecting; }).observe(canvas);
+const SETTLE_S = 1.5; // long enough to be in his pose by the time anyone sees him
+/** On the weather page he stands still until everyone is ready, and changes when that page has a new outfit for him. */
+let resting = waits; if (waits) setLight(handedOver()?.light);
+onChange(({ outfit, resting: rest, strike: struck, light }) => {
+  if (struck) strike(); if (light) setLight(light);
+  if (rest !== undefined) resting = rest; if (!outfit) return;
+  Object.assign(S, outfit.wear); setLight(outfit.light); startIn(outfit.pose ?? '', outfit.facing); dressed = false; allWork = loadingShare = 0; onWear();
+});
 const EARLY_MS = 2; // screens are never exactly on time, so a frame this close to due is drawn
 renderer.setAnimationLoop(now => {
-  if (!inView && dressed) return;
-  if (now - last < 1000 / DETAIL.fps - EARLY_MS) return;
+  if (dressed && (!inView || resting)) return;
+  const hidden = FRAMED && !dressed; if (!hidden && now - last < 1000 / DETAIL.fps - EARLY_MS) return;
   const dt = clamp((now - last) / 1000, 0, MAX_STEP); last = now;
-  if (changing) changeClothes(); else if (aging) { aging = false; paintFades(S.fabric, fit(S.cut, S.shoe)); showFades(); ageAll(); if (S.shirt !== 'none' && creased() !== shownCreases) onWear(); }
+  if (changing) { changeClothes(); if (hidden) { const left = workLeft(); allWork ||= left; tellDressing(loadingShare + (NEARLY - loadingShare) * clamp(1 - left / allWork)); if (!changing) for (let t = 0; t < SETTLE_S; t += MAX_STEP) step(MAX_STEP); } } else if (aging) { aging = false; paintFades(S.fabric, fit(S.cut, S.shoe)); showFades(); ageAll(); if (S.shirt !== 'none' && creased() !== shownCreases) onWear(); }
+  if (hidden && changing) return;
   keepUp(now);
   step(dt);
   simulate(dt);
   // If wrinkles take too long on this device, go back to the ready-made folds so everything keeps up.
   if (S.live && garments.some(g => g.tooSlow())) { S.live = false; paint(); }
   canvas.dataset.wrinkleMs = garments.map(g => g.ms.toFixed(1)).join(' ');
-  if (frame.some((v, i) => Math.abs(v - frameGoal[i]) > 0.01)) { moveFrame(calm.matches ? frameGoal : frame.map((v, i) => lerp(v, frameGoal[i], Math.min(1, dt * 7)))); resize(); }
-  ps2?.drift(dt);
+  if (frame.some((v, i) => Math.abs(v - frameGoal[i]) > 0.01)) { moveFrame(calm.matches || hidden ? frameGoal : frame.map((v, i) => lerp(v, frameGoal[i], Math.min(1, dt * 7)))); resize(); }
+  const ready = !changing && garments.every(g => g.ready); if (hidden && !ready) return;
+  ps2?.drift(dt); moveLight(now / 1000, dt);
   if (S.dark) drawSilhouette(); else renderer.render(scene, camera);
-  ps2?.shine();
-  if (!dressed && !changing && garments.every(g => g.ready)) { dressed = true; if (parent !== window) parent.postMessage(DRESSED, location.origin); }
+  ps2?.shine(); drawLabels(now, dt);
+  if (!dressed && ready) { dressed = true; if (FRAMED) requestAnimationFrame(() => { if (dressed) tellDressing(1); }); /* once this picture of him is on screen */ }
 });

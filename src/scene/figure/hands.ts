@@ -1,5 +1,5 @@
 // Hands: one smooth skin, or squared off on the PS2 page.
-import { PS2 } from '../../shared/version.ts';
+import { DETAIL, PS2 } from '../../shared/version.ts';
 import { clamp, lerp, smooth } from '../../shared/math.ts';
 import { B, V, type Vec } from '../stage.ts';
 import { skinMat, WRIST_BALL } from './body.ts';
@@ -26,7 +26,7 @@ const oneSkin = (rough: BoneGroup[]) => {
   /** A bone, and a ball that holds all of it, to tell quickly that the bone is too far away to matter. */
   const held = (bone: number[][]) => { const mid = [0, 1, 2].map(k => bone.reduce((sum, q) => sum + q[k], 0) / bone.length); return { bone, mid, reach: Math.max(...bone.map(q => Math.hypot(q[0] - mid[0], q[1] - mid[1], q[2] - mid[2]) + q[3])) }; };
   const groups = rough.map(g => ({ ...g, bones: g.bones.map(b => held(rounded(b))) }));
-  const CELL = 0.1, ROOM = 0.25, melted = (a: number, b: number, k: number) => { const h = Math.max(0, k - Math.abs(a - b)) / k; return Math.min(a, b) - (h * h * k) / 4; };
+  const CELL = DETAIL.hand, ROOM = 0.25, melted = (a: number, b: number, k: number) => { const h = Math.max(0, k - Math.abs(a - b)) / k; return Math.min(a, b) - (h * h * k) / 4; };
   const toBone = (x: number, y: number, z: number, bone: number[][]) => {
     let near = Infinity;
     for (let i = 0; i < bone.length; i++) {

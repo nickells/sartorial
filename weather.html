@@ -6,40 +6,65 @@
 <title>Weather</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
 <style>
-:root{color-scheme:light dark;--stage:light-dark(#f4a6bb,#a34a66);--ink:light-dark(#35101f,#fff)}
+:root{color-scheme:light dark;--dark:0;--dusk:0;--day:light-dark(#f4a6bb,#a34a66);--night:#3b2147;--stage:color-mix(in oklab,color-mix(in oklab,var(--day),var(--night) calc(var(--dark)*100%)),#f0835a calc(var(--dusk)*32%));--ink:light-dark(#35101f,#fff)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--stage);color:var(--ink);font:700 16px/1.4 "M PLUS Rounded 1c",ui-rounded,system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr auto;min-height:420px}
-form{display:flex;align-items:center;gap:14px;padding:18px 20px 0;font:400 clamp(26px,3.4vw,44px)/1.2 "Dela Gothic One","Arial Black",sans-serif}
-#temp{min-width:1.6em}
-input{font:inherit;color:inherit;background:none;border:0;padding:0;max-width:100%;field-sizing:content;text-overflow:ellipsis;border-radius:6px}
+/* The page takes on the light outside: duller under cloud, warmer around sunrise and sunset, dark at night */
+:root:is([data-sky=cloudy],[data-sky=drizzle],[data-sky=snow],[data-sky=fog]){--day:light-dark(#dba9b9,#86505f);--night:#41304b}:root[data-sky=rain]{--day:light-dark(#c596aa,#74475a);--night:#41304b}:root[data-sky=storm]{color-scheme:dark;--day:#6d4a62;--night:#41304b}
+:root[data-time=night]{color-scheme:dark}
+#air{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}[data-sky=fog] #air{z-index:3}
+body{transition:background-color .8s;margin:0;background:var(--stage);color:var(--ink);font:700 16px/1.4 "M PLUS Rounded 1c",ui-rounded,system-ui,sans-serif;display:grid;grid-template-rows:auto auto 1fr auto;min-height:420px}
+/* Everything written starts at one left edge, and goes down the page by 8px. The city is the headline, with its weather and time right under it at half the size */
+:root{--edge:clamp(20px,3vw,40px);--big:clamp(32px,round(down,3.7vw,8px),48px)}
+/* The men are as big as fits. --inch is one of their inches: they need 77 from the bottom of the page to the header, or 90 for an umbrella, and 25 across. Their pictures are 62 by 92, with the horizon 28 up, as view.ts has it */
+:root{--high:77;--across:125;--header:calc(58px + var(--big)*1.5 + 32px);--inch:min((max(100dvh,420px) - var(--header))/var(--high),100vw/var(--across))}
+:root:has(#men.under-name){--high:90}
+#ground{position:absolute;inset:auto 0 0;height:calc(var(--inch)*28);z-index:-1;transition:background-color .8s;background:linear-gradient(#0000,#fff2) color-mix(in oklab,var(--stage),var(--ink) 9%)}#ground{mask-image:linear-gradient(#0000,#000 14%)} /* hazy far away */
+[data-sky=snow] #ground{background-color:color-mix(in oklab,var(--stage),#fff 45%)}
+nav,form,small{z-index:4}
+form{display:grid;grid-template-areas:"city city city" "temp sky time";grid-template-columns:auto auto 1fr;grid-template-rows:calc(var(--big)*1.5) 32px;column-gap:16px;margin:0 calc(var(--edge) + 104px) 0 var(--edge);align-items:baseline;white-space:nowrap;font:700 calc(var(--big)/2)/1.333 "M PLUS Rounded 1c",ui-rounded,system-ui,sans-serif}
+#city{grid-area:city;justify-self:start;font:400 var(--big)/1.5 "Dela Gothic One","Arial Black",sans-serif}#temp{grid-area:temp}#sky{grid-area:sky}#time{grid-area:time}
+input{display:block;font:inherit;color:inherit;background:none;border:0;padding:0;max-width:100%;field-sizing:content;text-overflow:ellipsis;border-radius:6px}
 button{color:inherit;background:none;border:0;border-radius:50%;width:44px;height:44px;padding:10px;cursor:pointer}
+nav{display:flex;gap:24px;padding:14px 0 0 8px;margin-left:calc(var(--edge) - 8px);overflow-x:auto;scrollbar-width:none}
+nav button{flex:none;font:inherit;width:auto;border-radius:6px;padding:0;text-underline-offset:5px}nav button:hover,nav [aria-pressed=true]{text-decoration:underline 2px}nav button:not(#here){padding:0 8px;margin:0 -8px}nav :focus-visible{outline-offset:-3px}
+nav #here{margin-right:-20px;width:64px;padding:10px 20px;border-radius:0}
+/* The loader too: while the men get dressed it sits in the middle at twice the size, then goes to its corner. --x and --y are how far its center is from the right and the top there */
+#globe{--x:calc(var(--edge) + 40px);--y:64px;position:absolute;top:14px;right:calc(var(--edge) - 10px);width:100px;height:100px;opacity:.7;pointer-events:none;transition:transform .9s cubic-bezier(.6,0,.2,1),opacity .9s}
+#globe:has(~#men[aria-busy=true]){opacity:1;transform:translate(calc(var(--x) - 50vw),calc(55vh - var(--y))) scale(2)}
+@media(prefers-reduced-motion:reduce){#globe{transition:none}}
+nav{margin-right:calc(var(--edge) + 104px)}
 svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 :focus-visible{outline:3px solid currentColor;outline-offset:3px}
-#men,#wait{grid-area:2/1}
-#men{display:flex;justify-content:center;align-items:center;overflow-x:auto;padding:8px}
-/* Short enough that he is always drawn with the lighter detail, which five at once need */
-#men a{color:inherit;position:relative;-webkit-user-drag:none;-webkit-touch-callout:none;user-select:none;flex:0 1 250px;height:min(100%,470px);border-radius:16px}
-/* Wider than its place in the row, so an elbow or a bag isn't cut off */
-iframe{display:block;width:130%;height:100%;margin-left:-15%;border:0;color-scheme:normal;pointer-events:none}
+#men{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-end;overflow:auto hidden;padding:0 calc(var(--inch)*2)}
+/* They stand in an arc, so those at the ends are a little closer, and in front */
+#men a:is(:nth-child(1),:nth-child(5)){z-index:2}#men a:is(:nth-child(2),:nth-child(4)){z-index:1;translate:0 calc(var(--inch)*-1.4)}#men a:nth-child(3){z-index:0;translate:0 calc(var(--inch)*-2)}
+#men a:is(:hover,:focus-visible):nth-child(n){z-index:3}
+#men a{color:inherit;position:relative;-webkit-user-drag:none;-webkit-touch-callout:none;user-select:none;flex:0 1 calc(var(--inch)*36);height:calc(var(--inch)*77);border-radius:16px}
+/* Wider and taller than his place in the row, so there is room for an elbow, an umbrella and the names of his clothes */
+iframe{--wide:calc(var(--inch)*62);position:absolute;bottom:0;left:calc((100% - var(--wide))/2);width:var(--wide);height:calc(var(--inch)*92);border:0;color-scheme:normal;pointer-events:none}
 /* Where he can be dragged to turn him */
 #men span{position:absolute;inset:0;cursor:grab;touch-action:pan-y}#men span:active{cursor:grabbing}
+/* The rest step back while one has his clothes named */
+#men[aria-busy=false]:has(a:is(:hover,:focus-visible)) a.dressed:not(:hover,:focus-visible){opacity:.25}
 #men a{transition:opacity .4s}#men[aria-busy=true] a,#men a:not(.dressed){opacity:0;pointer-events:none}
-#wait{place-self:center;opacity:0;transition:opacity .2s;pointer-events:none}#wait:has(+[aria-busy=true]){opacity:1}
-#wait svg{width:64px;height:64px;stroke-width:1.4;stroke-linejoin:round;transform-origin:50% 12%;animation:swing 1.1s ease-in-out infinite alternate}
-@keyframes swing{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
-@media(prefers-reduced-motion:reduce){#wait svg{animation:none}}
-small{padding:0 20px 12px;font-size:12px}small a{color:inherit}
+small{position:absolute;top:116px;right:var(--edge);width:80px;text-align:center;font-size:12px}small a{color:inherit}
 @media(max-width:760px){
-#men{justify-content:flex-start;scroll-snap-type:x mandatory;scrollbar-width:none}
-#men a{flex:0 0 72%;scroll-snap-align:center}#men a:first-child{margin-left:14%}#men a:last-child{margin-right:14%}
+:root{--across:39;--header:130px}:root:has(#men.umbrella){--high:90}
+nav #here{position:absolute;top:14px;right:0;margin:0} /* beside the row, which scrolls */
+small{top:148px;right:14px}#globe{--x:54px;--y:104px;top:62px;right:12px;width:84px;height:84px}nav{margin-right:60px;padding-right:0}form{grid-template-rows:48px 24px} /* under the row of cities, beside the temperature */
+#men{justify-content:flex-start;padding:0;scroll-snap-type:x mandatory;scrollbar-width:none}
+#men a{flex:0 0 72%;scroll-snap-align:center}#men a:nth-child(n){translate:none}#men a:first-child{margin-left:14%}#men a:last-child{margin-right:14%}
 #men span{inset:0 20%} /* beside him, a sideways swipe moves along the row */
 }
 </style>
 </head>
 <body>
-<form id="where"><output id="temp"></output><input id="city" size="10" aria-label="City" autocomplete="off" enterkeyhint="go"><button type="button" id="here" aria-label="Use my location"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></form>
-<div id="wait" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.8 5.2a2.2 2.2 0 1 1 3.2 2c-.7.4-1 .8-1 1.6v.7M12 9.5l9 6.3c1 .7.6 2.2-.7 2.2H3.7c-1.3 0-1.7-1.5-.7-2.2z"/></svg></div>
+<div id="ground"></div>
+<canvas id="air" aria-hidden="true"></canvas>
+<canvas id="globe" aria-hidden="true"></canvas>
+<nav id="shortcuts" aria-label="Cities"><button type="button" id="here" aria-label="Use my location"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></nav>
+<form id="where"><input id="city" size="10" aria-label="City" autocomplete="off" enterkeyhint="go"><output id="time"></output><output id="temp"></output><output id="sky"></output></form>
 <div id="men" aria-busy="true"></div>
 <small><a href="https://open-meteo.com/">Open-Meteo</a></small>
 <script>
@@ -173,6 +198,13 @@ small{padding:0 20px 12px;font-size:12px}small a{color:inherit}
     shoe: SHOES
   };
 
+  // src/shared/math.ts
+  var clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  var smooth = (a, b, v) => {
+    const t = clamp((v - a) / (b - a));
+    return t * t * (3 - 2 * t);
+  };
+
   // src/shared/body.ts
   var RISE_BASE_Y = 29.8;
   var CROP_HEM_Y = 40.8;
@@ -207,7 +239,7 @@ small{padding:0 20px 12px;font-size:12px}small a{color:inherit}
     const LIKELY = 50, SOME_RAIN = 0.5, SOME_SNOW = 0.3, CLEAR = 45, SUNNY_HOURS = 2;
     const sum = (all) => all.reduce((a, b) => a + b, 0), snow = sum(h.snowfall) >= SOME_SNOW;
     const falls = sum(h.precipitation) >= SOME_RAIN && Math.max(...h.precipitation_probability.map((p) => p ?? 100)) >= LIKELY;
-    return { low: Math.min(...h.apparent_temperature), snow, wet: falls && !snow, sunny: h.is_day.filter((up, i) => up && h.cloud_cover[i] < CLEAR).length >= SUNNY_HOURS, lean: seasonAt(date, latitude) };
+    return { low: Math.min(...h.apparent_temperature), snow, wet: falls && !snow, sunny: h.is_day.filter((up2, i) => up2 && h.cloud_cover[i] < CLEAR).length >= SUNNY_HOURS, lean: seasonAt(date, latitude) };
   };
 
   // src/wardrobe/fit.ts
@@ -547,11 +579,11 @@ small{padding:0 20px 12px;font-size:12px}small a{color:inherit}
     const OVERLAP = 0.4, highRise = CROP_HEM_Y + OVERLAP - RISE_BASE_Y, cropped = [o.tee, o.shirt, o.mid].some((id) => !!id && o.looks[id]?.top === "cropped");
     if (off(cropped && PRESETS[cut].rise < highRise)) o.rise = highRise;
     const shown = accents.filter(({ id, option }) => o.looks[id].color === option.color && [...Object.values(o)].includes(id));
-    const named = shown.map(({ id, option }) => {
+    const named2 = shown.map(({ id, option }) => {
       const tab = Object.keys(STYLES).find((t) => id in STYLES[t]), what = STYLES[tab][id].toLowerCase();
       return `${option.name.toLowerCase()} ${tab !== "pants" ? what : short ? what.replace(" shorts", "") + " shorts" : what + " pants"}`;
     });
-    o.scheme = !named.length ? mood === "warm" ? "All neutrals, on the warm side" : "All neutrals, on the cool side" : named.length === 1 ? `Neutrals and one pop: ${named[0]}` : `Neutrals, with ${named.join(" and ")}: ${rule === "near" ? "neighbors" : "opposites"} on the color wheel`;
+    o.scheme = !named2.length ? mood === "warm" ? "All neutrals, on the warm side" : "All neutrals, on the cool side" : named2.length === 1 ? `Neutrals and one pop: ${named2[0]}` : `Neutrals, with ${named2.join(" and ")}: ${rule === "near" ? "neighbors" : "opposites"} on the color wheel`;
     return o;
   };
   var several = (count, day) => {
@@ -566,24 +598,454 @@ small{padding:0 20px 12px;font-size:12px}small a{color:inherit}
     return all;
   };
 
+  // src/shared/version.ts
+  var VERSION = document.documentElement.dataset.look ?? "full";
+  var PS2 = VERSION === "ps2";
+  var DETAILS = {
+    full: { antialias: true, shadow: 2048, arm: 48, floor: 72, ball: [32, 24], hand: 0.1, polygons: null, shrink: 1, wrinkles: true, paintAhead: true, keepUp: true, fps: Infinity },
+    ps2: { antialias: false, shadow: 256, arm: 20, floor: 24, ball: [12, 8], hand: 0.1, polygons: { even: 4, limb: [9, 8], body: [14, 16] }, shrink: 1, wrinkles: true, paintAhead: true, keepUp: false, fps: Infinity },
+    // For drawing him a few hundred pixels tall, where finer detail can't be seen
+    small: { antialias: true, shadow: 512, arm: 16, floor: 40, ball: [12, 8], hand: 0.22, polygons: { even: 18, limb: [22, 14], body: [28, 26] }, shrink: 4, wrinkles: false, paintAhead: false, keepUp: false, fps: 30 }
+  };
+  var drawnTall = () => {
+    const TALL_FOR_WIDTH = 86 / 46, { clientWidth: w, clientHeight: h } = document.getElementById("view");
+    return Math.min(h, w * TALL_FOR_WIDTH);
+  };
+  var SMALL_BELOW = 480;
+  var FRAMED = VERSION === "mini" && parent !== window;
+  var small = VERSION === "mini" && (FRAMED || drawnTall() < SMALL_BELOW);
+  var DETAIL = DETAILS[small ? "small" : PS2 ? "ps2" : "full"];
+
   // src/shared/handoff.ts
   var keyOf = (name) => `wear:${name}`;
   var handOver = (name, outfit) => {
     sessionStorage.setItem(keyOf(name), JSON.stringify(outfit));
     return `?wear=${name}`;
   };
-  var DRESSED = "dressed";
+  var NEARLY = 0.97;
+  var handedOver = () => {
+    const name = new URLSearchParams(location.search).get("wear");
+    if (!name) return void 0;
+    try {
+      return JSON.parse(sessionStorage.getItem(keyOf(name)) ?? "null") ?? void 0;
+    } catch {
+      return void 0;
+    }
+  };
+  var turn = FRAMED ? handedOver()?.turn : void 0;
+
+  // src/weather/background.ts
+  var drawBehind = (canvas, drawing, ...args) => {
+    if (!("transferControlToOffscreen" in canvas)) return () => {
+    };
+    const w = new Worker(URL.createObjectURL(new Blob([`(${drawing.toString()})(...${JSON.stringify(args)})`], { type: "text/javascript" }))), drawn = canvas.transferControlToOffscreen();
+    w.postMessage({ canvas: drawn }, [drawn]);
+    return (told) => w.postMessage(told);
+  };
+
+  // src/weather/globe.ts
+  var LAND = "AADgABwFA0wH0fKw7/8/wkb//k/IA///gB+4CP//EAP/gH///kAB/0A////AAB/4AH5f/9AAB/wAGb3/6QAAH/AADB//9QAAB/gAD6f//wAAADxAAH/9//wAAAAMAAD/95//AAAAAaQAD/94d8AAAAABAAA//sGPIAAAAACQAH//AYMQAAAAAH4AP//AQAgAAAAAD8AAf+ABkAAAAAAH8AAf8AAsAAAAAAH/gAP4AABGAAAAAH/wAPwAAIEAAAAAP/AA/gAABAAAAAAf4AH9gAAdAAAAAD+AA+QAAfwAAAAD4AB8gAD/gAAAAfAAPAAA/wAAAAeAAMAADvAAAADgAAAAABgAAAHAAAAAAAAAABgAAAAAAQAAMAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHfgAh+/j4/+ef5/8A=";
+  var globeWorker = (land, start) => {
+    const ROW = 4, RAD = Math.PI / 180, bits = [...atob(land)].map((c2) => c2.charCodeAt(0));
+    const dots = [], onBall = ({ latitude, longitude }) => [Math.cos(latitude * RAD) * Math.sin(longitude * RAD), Math.sin(latitude * RAD), Math.cos(latitude * RAD) * Math.cos(longitude * RAD)];
+    let bit = 0;
+    for (let latitude = 90 - ROW / 2; latitude > -90; latitude -= ROW) {
+      const n = Math.round(360 / ROW * Math.cos(latitude * RAD));
+      for (let i = 0; i < n; i++, bit++) if (bits[bit >> 3] >> 7 - (bit & 7) & 1) dots.push(onBall({ latitude, longitude: -180 + (i + 0.5) * 360 / n }));
+    }
+    let canvas, c, ink = "#000", still = false, drawing = false, last = 0;
+    let now = start, from = now, to = now, city2 = onBall(start), takeoff;
+    let goal = 0, shown = 0, speed = 0, ring = 1;
+    const flownTo = (a, b, share) => {
+      const LIFT = 0.07, angle = Math.acos(Math.min(1, Math.max(-1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))), over = Math.max(1e-4, Math.sin(angle)), p = Math.sin((1 - share) * angle) / over, q = Math.sin(share * angle) / over, up2 = 1 + LIFT * angle * Math.sin(Math.PI * share);
+      return [0, 1, 2].map((i) => (a[i] * p + b[i] * q) * up2);
+    };
+    const draw = () => {
+      const half = canvas.width / 2, r = half * 0.8, RING_AT = half * 0.94, DOT = 0.024, CITY = 0.075, HALO = 0.17, TOP = -Math.PI / 2, sinX = Math.sin(now.longitude * RAD), cosX = Math.cos(now.longitude * RAD), sinY = Math.sin(now.latitude * RAD), cosY = Math.cos(now.latitude * RAD);
+      const seen = ([x, y, z]) => {
+        const side = x * cosX - z * sinX, near = x * sinX + z * cosX;
+        return { x: half + side * r, y: half - (y * cosY - near * sinY) * r, z: y * sinY + near * cosY };
+      };
+      const circle = (x, y, size, turn2 = 1) => {
+        c.beginPath();
+        c.arc(x, y, size, TOP, TOP + turn2 * 2 * Math.PI);
+      };
+      c.clearRect(0, 0, canvas.width, canvas.height);
+      c.fillStyle = c.strokeStyle = ink;
+      c.lineCap = "round";
+      c.lineWidth = r * 0.02;
+      c.globalAlpha = 0.35;
+      circle(half, half, r);
+      c.stroke();
+      for (const dot of dots) {
+        const at2 = seen(dot);
+        if (at2.z <= 0) continue;
+        c.globalAlpha = 0.15 + 0.5 * at2.z;
+        circle(at2.x, at2.y, r * DOT);
+        c.fill();
+      }
+      const at = seen(city2);
+      if (at.z > 0) {
+        c.globalAlpha = 1;
+        circle(at.x, at.y, r * CITY);
+        c.fill();
+        c.lineWidth = r * 0.035;
+        circle(at.x, at.y, r * HALO);
+        c.stroke();
+      }
+      if (takeoff && ring > 0) {
+        const PLANE = 0.13, OUTLINE = "M1.1 0Q1 .16 .7 .16L.3 .16 -.25 1 -.5 1 -.22 .16 -.7 .14 -.92 .42 -1.1 .42 -.98 0 -1.1 -.42 -.92 -.42 -.7 -.14 -.22 -.16 -.5 -1 -.25 -1 .3 -.16 .7 -.16Q1 -.16 1.1 0Z";
+        const PIECES = 64, line = (start2, end) => {
+          c.beginPath();
+          let on = false;
+          for (let i = 0; i <= PIECES; i++) {
+            const p = flownTo(takeoff, city2, start2 + (end - start2) * i / PIECES), s = seen(p), hidden = s.z <= 0 && Math.hypot(s.x - half, s.y - half) < r;
+            if (hidden) on = false;
+            else if (on) c.lineTo(s.x, s.y);
+            else {
+              c.moveTo(s.x, s.y);
+              on = true;
+            }
+          }
+          c.stroke();
+        };
+        c.lineWidth = r * 0.03;
+        c.globalAlpha = 0.4 * ring;
+        c.setLineDash([r * 0.03, r * 0.075]);
+        line(shown, 1);
+        c.setLineDash([]);
+        c.lineWidth = r * 0.045;
+        c.globalAlpha = ring;
+        line(0, shown);
+        const from2 = seen(takeoff);
+        if (from2.z > 0) {
+          circle(from2.x, from2.y, r * CITY * 0.7);
+          c.fill();
+        }
+        const AHEAD = 0.01, tip = seen(flownTo(takeoff, city2, shown)), back = seen(flownTo(takeoff, city2, shown - AHEAD)), next = seen(flownTo(takeoff, city2, shown + AHEAD));
+        if (tip.z > 0 && shown < 1) {
+          c.save();
+          c.translate(tip.x, tip.y);
+          c.rotate(Math.atan2(next.y - back.y, next.x - back.x));
+          c.scale(r * PLANE, r * PLANE);
+          c.lineJoin = "round";
+          const shape = new Path2D(OUTLINE);
+          c.globalCompositeOperation = "destination-out";
+          c.globalAlpha = 1;
+          c.lineWidth = 0.5;
+          c.stroke(shape);
+          c.globalCompositeOperation = "source-over";
+          c.globalAlpha = ring;
+          c.fill(shape);
+          c.restore();
+        }
+      }
+      if (ring > 0) {
+        c.lineWidth = r * 0.055;
+        c.globalAlpha = 0.15 * ring;
+        circle(half, half, RING_AT);
+        c.stroke();
+        if (shown > 0) {
+          c.globalAlpha = ring;
+          circle(half, half, RING_AT, shown);
+          c.stroke();
+        }
+      }
+    };
+    const step = () => {
+      const FOLLOW = goal === 1 ? 8 : 3.5, FADE_S = 0.4, CLOSE = 1e-3, MAX_STEP = 0.05, t = performance.now(), dt = Math.min(MAX_STEP, (t - last) / 1e3);
+      last = t;
+      speed += (FOLLOW * FOLLOW * (goal - shown) - 2 * FOLLOW * speed) * dt;
+      shown = Math.min(1, Math.max(shown, shown + speed * dt));
+      const arrived = goal - shown < CLOSE;
+      if (arrived) {
+        shown = Math.max(shown, goal);
+        speed = 0;
+      }
+      ring = Math.max(0, Math.min(1, ring + (shown === 1 ? -dt : dt) / FADE_S));
+      const turned2 = still ? 1 : shown;
+      now = { latitude: from.latitude + (to.latitude - from.latitude) * turned2, longitude: from.longitude + (to.longitude - from.longitude) * turned2 };
+      draw();
+      drawing = !arrived || ring !== (shown === 1 ? 0 : 1);
+      if (drawing) requestAnimationFrame(step);
+    };
+    onmessage = ({ data }) => {
+      if (data.canvas) {
+        canvas = data.canvas;
+        c = canvas.getContext("2d");
+      }
+      if (data.ink) ink = data.ink;
+      if (data.to) {
+        const b = onBall(data.to), a = takeoff ? flownTo(takeoff, city2, shown).map((v, _, p) => v / Math.hypot(...p)) : city2, SAME = 0.9999;
+        takeoff = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] < SAME ? a : void 0;
+        city2 = b;
+        from = now;
+        still = !!data.still;
+        goal = shown = speed = 0;
+        const WHOLE = 360, around = data.to.longitude - from.longitude, short = around - WHOLE * Math.round(around / WHOLE);
+        to = { latitude: data.to.latitude, longitude: from.longitude + short };
+      }
+      if (data.progress !== void 0) goal = Math.min(1, Math.max(goal, data.progress));
+      if (!drawing) {
+        last = performance.now();
+        step();
+      }
+    };
+  };
+  var makeGlobe = (canvas, { latitude, longitude }) => {
+    const LARGEST = 2, ink = () => getComputedStyle(canvas).color;
+    canvas.width = canvas.height = canvas.clientWidth * LARGEST * devicePixelRatio;
+    const tell2 = drawBehind(canvas, globeWorker, LAND, { latitude, longitude }), repaint = () => tell2({ ink: ink() });
+    repaint();
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", repaint);
+    return {
+      /** Takes the page's ink color again, after it changes. */
+      repaint,
+      /** Starts a new turn, with the ring empty. How far it has turned follows the ring, so it faces the place once that is full. */
+      turnTo: ({ latitude: latitude2, longitude: longitude2 }) => tell2({ to: { latitude: latitude2, longitude: longitude2 }, still: matchMedia("(prefers-reduced-motion: reduce)").matches }),
+      progress: (progress) => tell2({ progress })
+    };
+  };
+
+  // src/weather/sky.ts
+  var skyWorker = () => {
+    const AIR = { clear: {}, partly: { clouds: 4, thick: 0.2 }, cloudy: { clouds: 8, thick: 0.24 }, fog: { clouds: 12, thick: 0.5 }, drizzle: { rain: 130, clouds: 6, thick: 0.16 }, rain: { rain: 330, clouds: 7, thick: 0.18 }, snow: { snow: 260, clouds: 6, thick: 0.18 }, storm: { rain: 480, clouds: 8, thick: 0.2 } };
+    const STARS = 150, MILLION = 1e6, FULL = 2 * Math.PI;
+    let c, canvas, w = 1, h = 1, ratio = 1, horizon = 1, light, next, still = false, shown = 0, flash = 0, last = 0, going = false;
+    let bits = [], clouds = [], stars = [], splashes = [];
+    const scatter = (n) => Array.from({ length: Math.round(n) }, () => ({ x: Math.random(), y: Math.random(), near: Math.random(), turn: Math.random() * FULL }));
+    const begin = () => {
+      light = next;
+      if (!light) return;
+      const air2 = AIR[light.sky], area = w * h / MILLION;
+      bits = scatter((air2.rain ?? air2.snow ?? 0) * area).sort((a, b) => a.near - b.near);
+      clouds = scatter(air2.clouds ?? 0);
+      stars = light.sky !== "clear" && light.sky !== "partly" ? [] : scatter(STARS * area * (light.sky === "clear" ? 1 : 0.4));
+    };
+    const glow = (x, y, r, color, strength) => {
+      const g = c.createRadialGradient(x, y, 0, x, y, r);
+      for (const [at, part] of [[0, 1], [0.5, 0.45], [1, 0]]) g.addColorStop(at, `rgba(${color},${strength * part})`);
+      c.fillStyle = g;
+      c.fillRect(x - r, y - r, 2 * r, 2 * r);
+    };
+    const draw = (t, dt) => {
+      c.setTransform(ratio, 0, 0, ratio, 0, 0);
+      c.clearRect(0, 0, w, h);
+      if (!light) return;
+      const { sky: sky2, sun: { height, way } } = light, air2 = AIR[sky2], ramp = (a, b) => {
+        const v = Math.min(1, Math.max(0, (height - a) / (b - a)));
+        return v * v * (3 - 2 * v);
+      }, day = ramp(-9, 6), dark = 1 - ramp(-12, -4), mix = (a, b, v) => a.map((n, i) => Math.round(n + (b[i] - n) * v)).join();
+      c.globalAlpha = shown;
+      c.save();
+      if (sky2 !== "fog") {
+        c.beginPath();
+        c.rect(0, 0, w, horizon);
+        c.clip();
+      }
+      if (height > -7 && (sky2 === "clear" || sky2 === "partly")) {
+        const high = ramp(2, 26), SIZE = 0.72, breathe = 1 + 0.03 * Math.sin(t * 0.6), up2 = Math.min(1, Math.max(-0.1, height / 55));
+        glow(w * (0.5 + 0.48 * way[0]), horizon * (1 - 1.05 * up2), Math.max(w, h) * SIZE * breathe, mix([255, 152, 84], [255, 250, 236], high), (0.62 - 0.2 * high) * ramp(-7, 1) * (sky2 === "clear" ? 1 : 0.6));
+      }
+      if (dark > 0) for (const s of stars) {
+        c.fillStyle = `rgba(255,255,255,${dark * (0.25 + 0.55 * s.near * (0.65 + 0.35 * Math.sin(t * (0.6 + s.near) + s.turn)))})`;
+        c.beginPath();
+        c.arc(s.x * w, s.y * horizon, 0.5 + 1.1 * s.near, 0, FULL);
+        c.fill();
+      }
+      for (const b of clouds) {
+        const r = Math.max(w * 0.18, 170) * (0.7 + 0.8 * b.near), DRIFT = 9, low = sky2 === "fog" ? 0.25 + 0.75 * b.y : 0.45 * b.y;
+        b.x += dt * DRIFT * (0.5 + b.near) / w;
+        const over = r / w;
+        if (b.x > 1 + over) b.x = -over;
+        c.save();
+        c.translate(b.x * w, low * h);
+        c.scale(1, 0.42);
+        glow(0, 0, r, mix([150, 160, 205], [255, 255, 255], day), (air2.thick ?? 0) * (0.6 + 0.4 * day));
+        c.restore();
+      }
+      c.restore();
+      const landing = (b) => horizon + (h - horizon) * b.near;
+      if (air2.rain) {
+        const FALL = 900, SLANT = 0.16, LONG = 0.024;
+        c.strokeStyle = "#fff";
+        c.lineCap = "round";
+        for (const b of bits) {
+          const speed = FALL * (0.6 + 0.7 * b.near);
+          b.y += speed * dt / h;
+          b.x -= speed * SLANT * dt / w;
+          if (b.y * h > landing(b)) {
+            splashes.push({ x: b.x * w, y: landing(b), near: b.near, age: 0 });
+            b.y = -0.08 * Math.random();
+            b.x = Math.random() * 1.2;
+          }
+          const x = b.x * w, y = b.y * h, long = speed * LONG * (0.7 + 0.6 * b.near);
+          c.globalAlpha = shown * (0.18 + 0.42 * b.near);
+          c.lineWidth = 0.8 + 0.9 * b.near;
+          c.beginPath();
+          c.moveTo(x, y);
+          c.lineTo(x + long * SLANT, y - long);
+          c.stroke();
+        }
+        const SPREAD_S = 0.4, FLAT = 0.3;
+        splashes = splashes.filter((s) => (s.age += dt / SPREAD_S) < 1);
+        c.lineWidth = 1;
+        for (const s of splashes) {
+          const r = (3 + 11 * s.near) * Math.sqrt(s.age);
+          c.globalAlpha = shown * 0.55 * (1 - s.age);
+          c.beginPath();
+          c.ellipse(s.x, s.y, r, r * FLAT, 0, 0, FULL);
+          c.stroke();
+        }
+      } else if (air2.snow) {
+        const FALL = 46, SWAY = 14;
+        c.fillStyle = "#fff";
+        for (const b of bits) {
+          b.y += FALL * (0.5 + b.near) * dt / h;
+          if (b.y * h > landing(b)) {
+            b.y = -0.02;
+            b.x = Math.random();
+          }
+          c.globalAlpha = shown * (0.4 + 0.55 * b.near);
+          c.beginPath();
+          c.arc(b.x * w + SWAY * Math.sin(t * (0.5 + 0.5 * b.near) + b.turn), b.y * h, 1 + 2.6 * b.near * b.near, 0, FULL);
+          c.fill();
+        }
+      }
+      if (flash > 0) {
+        const BRIGHT = 0.55;
+        c.globalAlpha = BRIGHT * flash * flash;
+        c.fillStyle = "#eef2ff";
+        c.fillRect(0, 0, w, h);
+      }
+    };
+    const step = () => {
+      const FADE_S = 0.6, FLASH_FADE = 4.5, MAX_STEP = 0.05, t = performance.now(), dt = Math.min(MAX_STEP, (t - last) / 1e3);
+      last = t;
+      flash = Math.max(0, flash - dt * FLASH_FADE);
+      if (next !== light) {
+        shown -= dt / FADE_S;
+        if (shown <= 0 || still) {
+          shown = 0;
+          begin();
+        }
+      } else shown = still ? 1 : Math.min(1, shown + dt / FADE_S);
+      if (still) shown = 1;
+      draw(t / 1e3, still ? 0 : dt);
+      going = !still && !!light;
+      if (going) requestAnimationFrame(step);
+    };
+    onmessage = ({ data }) => {
+      if (data.canvas) {
+        canvas = data.canvas;
+        c = canvas.getContext("2d");
+      }
+      if (data.size) {
+        ({ w, h, ratio, horizon } = data.size);
+        splashes = [];
+        canvas.width = w * ratio;
+        canvas.height = h * ratio;
+      }
+      if (data.light) {
+        if (light && data.light.sky === light.sky && next === light) light = next = data.light;
+        else next = data.light;
+        still = !!data.still;
+        if (!light) begin();
+      }
+      if (data.strike) flash = 1;
+      if (!going && light) {
+        last = performance.now();
+        step();
+      }
+    };
+  };
+  var makeSky = (canvas, ground) => {
+    const SHARPEST = 1.5, tell2 = drawBehind(canvas, skyWorker), calm = matchMedia("(prefers-reduced-motion: reduce)");
+    const measured = new ResizeObserver(() => tell2({ size: { w: canvas.clientWidth, h: canvas.clientHeight, ratio: Math.min(devicePixelRatio, SHARPEST), horizon: ground.offsetTop } }));
+    measured.observe(canvas);
+    measured.observe(ground);
+    return { show: (light) => tell2({ light, still: calm.matches }), strike: () => tell2({ strike: true }), calm };
+  };
+
+  // src/weather/sun.ts
+  var RISES_AT = -0.833;
+  var sunAt = (date, latitude, longitude) => {
+    const RAD = Math.PI / 180, DAY_MS = 864e5, Y2K = Date.UTC(2e3, 0, 1, 12), days = (date.getTime() - Y2K) / DAY_MS;
+    const orbit = (357.529 + 0.98560028 * days) * RAD, along3 = (280.459 + 0.98564736 * days + 1.915 * Math.sin(orbit) + 0.02 * Math.sin(2 * orbit)) * RAD, tilt = 23.439 * RAD;
+    const over = Math.asin(Math.sin(tilt) * Math.sin(along3));
+    const turned2 = (280.46062 + 360.98564737 * days + longitude) * RAD - Math.atan2(Math.cos(tilt) * Math.sin(along3), Math.cos(along3)), here = latitude * RAD;
+    const up2 = Math.sin(here) * Math.sin(over) + Math.cos(here) * Math.cos(over) * Math.cos(turned2), east = -Math.cos(over) * Math.sin(turned2), north = Math.cos(here) * Math.sin(over) - Math.sin(here) * Math.cos(over) * Math.cos(turned2);
+    const facing = here > over ? 1 : -1;
+    return { height: Math.asin(up2) / RAD, way: [east * facing, up2, -north * facing] };
+  };
 
   // src/weather/main.ts
   var $ = (id) => document.getElementById(id);
+  var SHORTCUTS = [
+    { name: "Honolulu", latitude: 21.3, longitude: -157.9 },
+    { name: "Los Angeles", short: "LA", latitude: 34.1, longitude: -118.2 },
+    { name: "New York", short: "NYC", latitude: 40.7, longitude: -74 },
+    { name: "Stockholm", latitude: 59.3, longitude: 18.1 },
+    { name: "Dubai", latitude: 25.2, longitude: 55.3 },
+    { name: "Singapore", latitude: 1.3, longitude: 103.8 },
+    { name: "Tokyo", latitude: 35.7, longitude: 139.7 },
+    { name: "Sydney", latitude: -33.9, longitude: 151.2 }
+  ];
   var PLACE_KEY = "place";
   var POSES = ["pockets", "crossed", "hips", "cuff", ""];
   var HOURS = 8;
+  var ARC = 1.15;
   var temp = $("temp");
+  var sky = $("sky");
+  var time = $("time");
   var city = $("city");
   var men = $("men");
+  var shortcuts = $("shortcuts");
+  var saved = localStorage.getItem(PLACE_KEY);
+  var elsewhere = SHORTCUTS.filter(({ name }) => !saved?.includes(name));
+  var globe = makeGlobe($("globe"), elsewhere[Math.floor(Math.random() * elsewhere.length)]);
   var fahrenheit = /-US\b/.test(navigator.language);
   var degrees = (f) => `${Math.round(fahrenheit ? f : (f - 32) / 1.8)}°`;
+  var SKIES = [[1, "Clear", "clear"], [2, "Partly cloudy", "partly"], [3, "Cloudy", "cloudy"], [48, "Fog", "fog"], [57, "Drizzle", "drizzle"], [67, "Rain", "rain"], [77, "Snow", "snow"], [82, "Rain", "rain"], [86, "Snow", "snow"], [99, "Thunderstorm", "storm"]];
+  var skyOf = (code, day) => {
+    const [, name, sky2] = SKIES.find(([upTo]) => code <= upTo) ?? SKIES[0];
+    return { name: sky2 === "clear" && day ? "Sunny" : name, sky: sky2 };
+  };
+  var air = makeSky($("air"), $("ground"));
+  var lightUp = (light) => {
+    const { height } = light.sun, open = light.sky === "clear" || light.sky === "partly", dark = 1 - smooth(-9, 6, height), dusk = open ? clamp(1 - Math.abs(height) / 11) : 0, WHITE_INK_FROM = 0.3;
+    const { style, dataset } = document.documentElement;
+    style.setProperty("--dark", dark.toFixed(3));
+    style.setProperty("--dusk", dusk.toFixed(3));
+    Object.assign(dataset, { sky: light.sky, time: dark > WHITE_INK_FROM ? "night" : "day" });
+    air.show(light);
+    globe.repaint();
+  };
+  var brewing = 0;
+  var brew = () => {
+    const SOONEST_MS = 3500, SPREAD_MS = 7e3;
+    brewing = window.setTimeout(() => {
+      air.strike();
+      for (const f of frames()) tell(f, { strike: true });
+      brew();
+    }, SOONEST_MS + Math.random() * SPREAD_MS);
+  };
+  var there;
+  var lit = 0;
+  var lightNow = () => ({ sky: there.sky, sun: sunAt(/* @__PURE__ */ new Date(), there.place.latitude, there.place.longitude) });
+  var TICK_MS = 1e3;
+  var SUN_MOVES_MS = 6e4;
+  var tick = () => {
+    if (!there) return;
+    time.textContent = (/* @__PURE__ */ new Date()).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", timeZone: there.zone });
+    if (performance.now() - lit > SUN_MOVES_MS) {
+      lit = performance.now();
+      const light = lightNow();
+      lightUp(light);
+      for (const f of frames()) tell(f, { light });
+    }
+  };
+  setInterval(tick, TICK_MS);
   var getJson = async (url) => {
     const r = await fetch(url);
     if (!r.ok) throw new Error(`${r.status} from ${new URL(url).host}`);
@@ -593,56 +1055,152 @@ small{padding:0 20px 12px;font-size:12px}small a{color:inherit}
     const all = (await getJson(`https://geocoding-api.open-meteo.com/v1/search?count=10&name=${encodeURIComponent(name)}`)).results ?? [];
     return all.find((p) => p.timezone === timezone) ?? all[0];
   };
+  var townAt = async ({ latitude, longitude }) => {
+    const NEARBY = 2;
+    const { city: city2, locality } = await getJson(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude.toFixed(NEARBY)}&longitude=${longitude.toFixed(NEARBY)}&localityLanguage=en`);
+    return String(city2 || locality).replace(/^(City|Town|Village) of /, "");
+  };
+  var dressing = null;
+  var queue = [];
+  var outfitFor = /* @__PURE__ */ new WeakMap();
+  var up = /* @__PURE__ */ new WeakSet();
+  var tell = (frame, change) => frame.contentWindow?.postMessage(change, location.origin);
+  var frames = () => [...men.querySelectorAll("iframe")];
+  var restAll = (resting) => {
+    for (const f of frames()) tell(f, { resting });
+  };
+  var dressNext = () => {
+    dressing = queue.shift() ?? null;
+    if (!dressing) return;
+    if (up.has(dressing)) tell(dressing, { outfit: outfitFor.get(dressing) });
+    else dressing.src = dressing.dataset.src;
+  };
   var starter = new IntersectionObserver((seen) => {
     for (const { target, isIntersecting } of seen) if (isIntersecting) {
-      const f = target;
-      f.src = f.dataset.src;
-      starter.unobserve(f);
+      queue.push(target);
+      starter.unobserve(target);
     }
+    if (!dressing) dressNext();
   }, { root: men, rootMargin: "0px 60%" });
-  var busy = (on) => men.setAttribute("aria-busy", String(on));
-  var reveal = () => {
+  var busy = (on) => {
+    men.setAttribute("aria-busy", String(on));
+    if (!on) globe.progress(1);
+    restAll(on);
+  };
+  var onScreen = () => {
     const { left, right } = men.getBoundingClientRect();
-    if ([...men.children].every((a) => {
+    return [...men.children].filter((a) => {
       const at = a.getBoundingClientRect();
-      return a.classList.contains("dressed") || at.right <= left || at.left >= right;
-    })) busy(false);
+      return at.right > left && at.left < right;
+    });
+  };
+  var along2 = /* @__PURE__ */ new WeakMap();
+  var PLACE_SHARE = 0.04;
+  var FORECAST_SHARE = 0.08;
+  var showProgress = () => {
+    if (men.ariaBusy !== "true") return;
+    const waiting = onScreen();
+    globe.progress(FORECAST_SHARE + (1 - FORECAST_SHARE) * waiting.reduce((sum, a) => sum + (along2.get(a) ?? 0), 0) / waiting.length);
+  };
+  var reveal = () => {
+    if (onScreen().every((a) => a.classList.contains("dressed"))) busy(false);
   };
   addEventListener("message", (e) => {
-    if (e.origin !== location.origin || e.data !== DRESSED) return;
-    [...men.querySelectorAll("iframe")].find((f) => f.contentWindow === e.source)?.parentElement.classList.add("dressed");
-    reveal();
+    if (e.origin !== location.origin) return;
+    const frame = frames().find((f) => f.contentWindow === e.source), { dressing: done, turn: turn2 } = e.data ?? {};
+    if (!frame || done === void 0) return;
+    if (done === 1) up.add(frame);
+    if (turn2 !== asked) return;
+    const man = frame.parentElement;
+    along2.set(man, Math.max(done, along2.get(man) ?? 0));
+    showProgress();
+    if (done >= NEARLY && frame === dressing) dressNext();
+    if (done < 1) return;
+    man.classList.add("dressed");
+    if (men.ariaBusy === "true") reveal();
+    else tell(frame, { resting: false });
   });
   var LONGEST_WAIT_MS = 2e4;
   var asked = 0;
-  var show = async (place) => {
-    const turn = ++asked, NEARBY = 1;
-    city.value = place.name;
-    temp.textContent = "";
-    men.replaceChildren();
-    busy(true);
-    const { current, hourly } = await getJson(`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude.toFixed(NEARBY)}&longitude=${place.longitude.toFixed(NEARBY)}&current=temperature_2m&hourly=apparent_temperature,precipitation_probability,precipitation,snowfall,cloud_cover,is_day&temperature_unit=fahrenheit&forecast_hours=${HOURS}&timezone=auto`);
-    if (turn !== asked) return;
-    temp.textContent = degrees(current.temperature_2m);
-    men.replaceChildren(...several(POSES.length, dayFrom(hourly, /* @__PURE__ */ new Date(), place.latitude)).map((o, i) => {
-      const query = handOver(String(i), { wear: stateOf(o), pose: POSES[i] }), link = document.createElement("a"), frame = document.createElement("iframe"), grip = document.createElement("span");
-      link.href = `./${query}`;
-      link.setAttribute("aria-label", `Outfit ${i + 1}`);
-      frame.dataset.src = `mini.html${query}`;
-      frame.tabIndex = -1;
-      frame.title = `Outfit ${i + 1}`;
-      frame.inert = true;
-      link.draggable = false;
-      link.append(frame, grip);
+  var makeMan = (i, query) => {
+    const link = document.createElement("a"), frame = document.createElement("iframe"), grip = document.createElement("span");
+    link.href = `./${query}`;
+    link.setAttribute("aria-label", `Outfit ${i + 1}`);
+    frame.dataset.src = `mini.html${query}`;
+    frame.tabIndex = -1;
+    frame.title = `Outfit ${i + 1}`;
+    frame.inert = true;
+    link.draggable = false;
+    link.append(frame, grip);
+    return link;
+  };
+  var bringIn = (outfits) => {
+    starter.disconnect();
+    queue = [];
+    dressing = null;
+    const turn2 = asked;
+    outfits.forEach((outfit, i) => {
+      const query = handOver(String(i), outfit), old = men.children[i];
+      if (!old || !up.has(old.querySelector("iframe"))) {
+        const man = makeMan(i, query);
+        if (old) old.replaceWith(man);
+        else men.append(man);
+      }
+      const frame = men.children[i].querySelector("iframe");
+      outfitFor.set(frame, outfit);
       starter.observe(frame);
-      return link;
-    }));
+    });
     setTimeout(() => {
-      if (turn === asked) {
+      if (turn2 === asked && men.ariaBusy === "true") {
         busy(false);
         for (const a of men.children) a.classList.add("dressed");
       }
     }, LONGEST_WAIT_MS);
+  };
+  var inRow = (outfits) => {
+    const OPEN_SKY_FIRST = [2, 3, 4, 1, 0], carries = (o) => o.bag === "umbrella", row = [];
+    [...outfits.filter(carries), ...outfits.filter((o) => !carries(o))].forEach((o, i) => {
+      row[OPEN_SKY_FIRST[i]] = o;
+    });
+    men.classList.toggle("umbrella", row.some(carries));
+    men.classList.toggle("under-name", row.slice(0, 2).some(carries));
+    return row;
+  };
+  var show = async (place) => {
+    const turn2 = ++asked, NEARBY = 1;
+    SHORTCUTS.forEach(({ name }, i) => shortcuts.children[i].setAttribute("aria-pressed", String(name === place.name)));
+    globe.turnTo(place);
+    globe.progress(PLACE_SHARE);
+    if (!temp.textContent) city.value = place.name;
+    nameClothes(null);
+    for (const a of men.children) {
+      a.classList.remove("dressed");
+      along2.delete(a);
+    }
+    men.scrollLeft = 0;
+    busy(true);
+    const { current, hourly, timezone } = await getJson(`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude.toFixed(NEARBY)}&longitude=${place.longitude.toFixed(NEARBY)}&current=temperature_2m,weather_code,is_day&hourly=apparent_temperature,precipitation_probability,precipitation,snowfall,cloud_cover,is_day&temperature_unit=fahrenheit&forecast_hours=${HOURS}&timezone=auto`).catch((e) => {
+      if (turn2 === asked) {
+        city.value = place.name;
+        sky.textContent = time.textContent = "";
+        there = void 0;
+      }
+      throw e;
+    });
+    if (turn2 !== asked) return;
+    globe.progress(FORECAST_SHARE);
+    city.value = place.name;
+    temp.textContent = degrees(current.temperature_2m);
+    there = { place, sky: skyOf(current.weather_code, true).sky, zone: timezone };
+    const light = lightNow();
+    lit = performance.now();
+    sky.textContent = skyOf(current.weather_code, light.sun.height > RISES_AT).name;
+    tick();
+    lightUp(light);
+    clearTimeout(brewing);
+    if (light.sky === "storm" && !air.calm.matches) brew();
+    const outfits = inRow(several(POSES.length, dayFrom(hourly, /* @__PURE__ */ new Date(), place.latitude)));
+    bringIn(outfits.map((o, i) => ({ wear: stateOf(o), pose: POSES[i], facing: -ARC * (i / (POSES.length - 1) - 0.5), light, turn: turn2 })));
   };
   var TAP_WOBBLE = 6;
   var KEY_DRAG = 27;
@@ -681,6 +1239,20 @@ small{padding:0 20px 12px;font-size:12px}small a{color:inherit}
       e.preventDefault();
     }
   });
+  var named = null;
+  var nameClothes = (frame) => {
+    if (frame === named) return;
+    const { color: ink, backgroundColor: paper } = getComputedStyle(document.body), tell2 = (f, labels) => f?.contentWindow?.postMessage({ labels }, location.origin);
+    tell2(named, null);
+    const { left = 0, right = 0 } = frame?.getBoundingClientRect() ?? {};
+    tell2(named = frame, { ink, paper, cut: [Math.max(0, -left), Math.max(0, right - innerWidth)] });
+  };
+  men.addEventListener("pointerover", (e) => nameClothes(manAt(e) ?? null));
+  men.addEventListener("pointerleave", () => nameClothes(null));
+  men.addEventListener("focusin", (e) => {
+    if (e.target.matches(":focus-visible")) nameClothes(manAt(e) ?? null);
+  });
+  men.addEventListener("focusout", () => nameClothes(null));
   var keep = (place) => {
     localStorage.setItem(PLACE_KEY, JSON.stringify(place));
     return show(place);
@@ -688,8 +1260,17 @@ small{padding:0 20px 12px;font-size:12px}small a{color:inherit}
   var trying = (work) => work.catch((e) => {
     console.error(e);
     temp.textContent = "–";
+    if (men.ariaBusy === "true") men.replaceChildren();
     busy(false);
   });
+  shortcuts.prepend(...SHORTCUTS.map(({ short, ...place }) => {
+    const b = document.createElement("button");
+    b.textContent = short ?? place.name;
+    b.addEventListener("click", () => {
+      trying(keep(place));
+    });
+    return b;
+  }));
   $("where").addEventListener("submit", (e) => {
     e.preventDefault();
     city.blur();
@@ -703,13 +1284,15 @@ small{padding:0 20px 12px;font-size:12px}small a{color:inherit}
   city.addEventListener("input", () => city.setCustomValidity(""));
   city.addEventListener("focus", () => city.select());
   $("here").addEventListener("click", () => navigator.geolocation.getCurrentPosition(({ coords }) => {
-    trying(keep({ name: "Here", latitude: coords.latitude, longitude: coords.longitude }));
+    trying(townAt(coords).catch((e) => {
+      console.error(e);
+      return "Here";
+    }).then((name) => keep({ name, latitude: coords.latitude, longitude: coords.longitude })));
   }, (e) => console.error(e)));
   var guess = () => {
     const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
     return find(timeZone.split("/").pop().replaceAll("_", " "), timeZone);
   };
-  var saved = localStorage.getItem(PLACE_KEY);
   trying(saved ? show(JSON.parse(saved)) : guess().then((p) => {
     if (p) return show(p);
     busy(false);

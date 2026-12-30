@@ -63,7 +63,8 @@ const POSES: Record<string, (t: number) => Partial<Pose>> = {
 };
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const BLEND_SECONDS = 0.35, FIRST_IDLE = 3, IDLE_GAP_MIN = 5, IDLE_GAP_SPREAD = 5;
-export let clip: Clip | null = null, clipT = 0, nextIdle = FIRST_IDLE, lastIdle = '', yaw = -0.42, yawGoal = -0.42, time = 0;
+const FACING = -0.42; // radians: turned a little to one side
+export let clip: Clip | null = null, clipT = 0, nextIdle = FIRST_IDLE, lastIdle = '', yaw = FACING, yawGoal = FACING, time = 0;
 export const turnTo = (angle: number) => { yawGoal = angle; };
 /** The pose picked with a button, which he keeps until another is picked, and one he has drifted into by himself for a while. */
 let chosen = '', drifted = '', driftLeft = 0;
@@ -83,7 +84,7 @@ const wander = () => {
   if (name in CLIPS) { clip = CLIPS[name]; clipT = 0; } else { drifted = name; driftLeft = STAY_MIN + Math.random() * STAY_SPREAD; }
 };
 /** Starts him partway through his breathing and in a pose, which he later drifts out of. So several of him side by side don't move as one. */
-export const startIn = (name: string) => { const ANY_MOMENT = 100, STAY_MIN = 4, STAY_SPREAD = 8; time = Math.random() * ANY_MOMENT; if (name in POSES) { drifted = lastIdle = name; driftLeft = STAY_MIN + Math.random() * STAY_SPREAD; } else scheduleIdle(); };
+export const startIn = (name: string, facing = FACING) => { const ANY_MOMENT = 100, STAY_MIN = 4, STAY_SPREAD = 8; clip = null; drifted = ''; yaw = yawGoal = facing; time = Math.random() * ANY_MOMENT; if (name in POSES) { drifted = lastIdle = name; driftLeft = STAY_MIN + Math.random() * STAY_SPREAD; } else scheduleIdle(); };
 
 // ---------- Moving from pose to pose ----------
 type Channel = keyof Pose;
