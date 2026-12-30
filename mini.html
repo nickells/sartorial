@@ -4488,7 +4488,7 @@ main{display:block;height:100%}
   });
 
   // src/scene/tops/shapes.ts
-  var WRAPPED_OVER, SCARF_NUDGE, SCARF_NUDGE_OVER, SCARF_ROOM, COLLAR_BASE_Y, SHIRT_TOP_Y, BODY_ROWS, BODY_COLS, ARM_ROWS, ARM_COLS, ridge, armpitFan, bodyFolds, armFolds, buttonTrim, SLUNG, slungBag, CROSSES_AT, strapPlane, pressedBy, pressedByStrap, bodyPiece, SLEEVE_RADIUS, RIM_ROWS, rimAt, rowAt, slack, setSlack, shoulderSlope, setShoulderSlope, PUFF, PUFF_Y, armPiece;
+  var WRAPPED_OVER, SCARF_NUDGE, SCARF_NUDGE_OVER, SCARF_ROOM, COLLAR_BASE_Y, SHIRT_TOP_Y, BODY_ROWS, BODY_COLS, ARM_ROWS, ARM_COLS, ridge, armpitFan, bodyFolds, armFolds, buttonTrim, SLUNG, slungBag, CROSSES_AT, OFF_NECK, NECK_Y2, strapPlane, pressedBy, pressedByStrap, bodyPiece, SLEEVE_RADIUS, RIM_ROWS, rimAt, rowAt, slack, setSlack, shoulderSlope, setShoulderSlope, PUFF, PUFF_Y, armPiece;
   var init_shapes2 = __esm({
     "src/scene/tops/shapes.ts"() {
       init_math();
@@ -4560,15 +4560,17 @@ main{display:block;height:100%}
       };
       slungBag = () => S.bag === "crossbody" || S.bag === "sling" || S.bag === "messenger" ? S.bag : null;
       CROSSES_AT = 5.1;
+      OFF_NECK = 0.9;
+      NECK_Y2 = 59;
       strapPlane = (size, bag) => {
-        const { slope, lowest } = SLUNG[bag];
-        let low = 53, high = 59;
+        const { slope, lowest } = SLUNG[bag], crossesAt = Math.max(CROSSES_AT, size(NECK_Y2).rx + OFF_NECK);
+        let low = 53, high = NECK_Y2;
         for (let i = 0; i < 20; i++) {
           const y = (low + high) / 2;
-          if (size(y).rx > CROSSES_AT) low = y;
+          if (size(y).rx > crossesAt) low = y;
           else high = y;
         }
-        const middle = low + slope * CROSSES_AT * Math.cos(lowest);
+        const middle = low + slope * crossesAt * Math.cos(lowest);
         return (x, y, z) => y - middle + slope * (x * Math.cos(lowest) + z * Math.sin(lowest));
       };
       pressedBy = (size) => {

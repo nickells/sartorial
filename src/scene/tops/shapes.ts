@@ -70,10 +70,11 @@ export const SLUNG = {
 };
 const slungBag = () => S.bag === 'crossbody' || S.bag === 'sling' || S.bag === 'messenger' ? S.bag : null;
 const CROSSES_AT = 5.1; // inches from the middle to where a strap goes over the shoulder
-/** How far above or below a slung strap a point is. The strap always crosses the top of the shoulder at the same place, however thick the clothes are. */
+const OFF_NECK = 0.9, NECK_Y = 59; // a slung strap stays at least this far out from the neck of his clothes, measured at this height, so it lies on the shoulder and doesn't climb a thick coat's collar
+/** How far above or below a slung strap a point is. The strap crosses the top of the shoulder at the same place in all but his thickest clothes. */
 export const strapPlane = (size: Size, bag: keyof typeof SLUNG) => {
-  const { slope, lowest } = SLUNG[bag]; let low = 53, high = 59; for (let i = 0; i < 20; i++) { const y = (low + high) / 2; if (size(y).rx > CROSSES_AT) low = y; else high = y; }
-  const middle = low + slope * CROSSES_AT * Math.cos(lowest); return (x: number, y: number, z: number) => y - middle + slope * (x * Math.cos(lowest) + z * Math.sin(lowest));
+  const { slope, lowest } = SLUNG[bag], crossesAt = Math.max(CROSSES_AT, size(NECK_Y).rx + OFF_NECK); let low = 53, high = NECK_Y; for (let i = 0; i < 20; i++) { const y = (low + high) / 2; if (size(y).rx > crossesAt) low = y; else high = y; }
+  const middle = low + slope * crossesAt * Math.cos(lowest); return (x: number, y: number, z: number) => y - middle + slope * (x * Math.cos(lowest) + z * Math.sin(lowest));
 };
 /** Straps press the clothes flat: 1 right under one, fading to 0 a couple of inches away. */
 export const pressedBy = (size: Size) => {
