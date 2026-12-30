@@ -1,5 +1,5 @@
 // Bundles src/main.ts and everything it imports, and places the script in src/page.template -> index.html
-// src/weather/main.ts goes into src/weather.template the same way -> weather.html
+// src/weather/main.ts goes into src/weather.template with it -> weather.html
 // The same page with src/ps2.css added on top -> ps2.html, and with src/mini.css -> mini.html
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -16,4 +16,6 @@ const version = look => writeFileSync(new URL(`${look}.html`, import.meta.url), 
   .replace('</head>', () => `<style>\n${read(`src/${look}.css`)}</style>\n</head>`));
 version('ps2');
 version('mini');
-writeFileSync(new URL('weather.html', import.meta.url), fill('src/weather.template', 'src/weather/main.ts'));
+// The weather page has several men in one scene, so the whole fitting room script goes in it as a function, to run once for each, along with the markup that script expects
+const room = read('src/page.template').match(/<main>.*<\/main>/s)[0], crew = `const ROOM = ${JSON.stringify(room)};\nconst play = cast => {\n${bundle('src/main.ts')}\n};\n`;
+writeFileSync(new URL('weather.html', import.meta.url), read('src/weather.template').replace('/*SCRIPT*/', () => crew + bundle('src/weather/main.ts')));

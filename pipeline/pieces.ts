@@ -31,6 +31,7 @@ export const KINDS: Record<string, Kind> = {
   trucker: { words: "denim trucker jacket", must: /trucker|denim jacket|jean jacket|type i/i, not: /\bhat\b|\bcap\b/i, wide: 27 },
   chore: { words: "chore coat", must: /chore|work ?jacket|french jacket|shop coat/i, wide: 27 },
   barn: { words: "waxed barn coat", must: /barn|waxed|field|coat|cruiser/i, not: /pant|hat|cap|bag|vest/i, wide: 27 },
+  mackinaw: { words: "wool mackinaw cruiser jacket", must: /mackinaw|cruiser|wool.*(jacket|coat)/i, not: /pant|hat|cap|bag|vest|overcoat/i, wide: 27 },
   field: { words: "M-65 field jacket", must: /field|m-?65|m-?43|military/i, not: /pant|hat|cap|bag|vest/i, wide: 27 },
   bomber: { words: "MA-1 nylon bomber jacket", must: /bomber|ma-?1|flight/i, not: /vest|hat/i, wide: 27 },
   leather: { words: "leather jacket", must: /leather.*(jacket|racer|blouson)|(jacket|racer|blouson).*leather|cafe racer/i, not: /vest/i, wide: 27 },

@@ -1,7 +1,8 @@
-// Lights him for the weather and the time of day. The weather page says what the sky is like and where the sun is; anywhere else the lights stay as stage.ts sets them.
+// Lights him for the weather and the time of day. The weather page says what the sky is like and where the sun is; on any other page the lights stay as stage.ts sets them.
 import { clamp, lerp, smooth } from '../shared/math.ts';
+import { CAST } from '../shared/cast.ts';
 import { type Light, type Sky } from '../shared/handoff.ts';
-import { ground, key, onlyShadow, rim } from './stage.ts';
+import { ground, key, rim } from './stage.ts';
 
 /** The sun or moon: its color, strength and how soft its shadows are. Then the light from the sky all round, with its color from above and below. Then the light from behind that picks out his edge. */
 interface Look { key: [color: string, strength: number, soft: number]; sky: [above: string, below: string, strength: number]; rim: [color: string, strength: number] }
@@ -30,7 +31,7 @@ export const setLight = (to: Light | undefined) => {
   key.color.copy(sunUp ? mix(look.key[0], LOW_SUN, low) : new THREE.Color(MOON.key[0])); key.shadow.radius = sunUp ? look.key[2] : MOON.key[2];
   const [x, y, z] = sunUp ? [way[0], Math.max(LOWEST, way[1]), way[2]] : MOON_WAY; key.position.copy(key.target.position).add(new THREE.Vector3(x, y, z).setLength(FAR));
   ground.color.copy(mix(MOON.sky[0], look.sky[0], day)).lerp(new THREE.Color(LOW_SKY), dusk * 0.6); ground.groundColor.copy(mix(MOON.sky[1], look.sky[1], day)).lerp(new THREE.Color(BOUNCED), bounce); ground.intensity = lerp(MOON.sky[2], look.sky[2], day) + bounce * 0.22;
-  rim.color.copy(mix(MOON.rim[0], look.rim[0], day)).lerp(new THREE.Color(LOW_RIM), dusk); rim.intensity = lerp(MOON.rim[1], look.rim[1], day) + dusk * 0.3; onlyShadow.opacity = 0.12 + 0.34 * clamp(strength); moveLight(0, 0);
+  rim.color.copy(mix(MOON.rim[0], look.rim[0], day)).lerp(new THREE.Color(LOW_RIM), dusk); rim.intensity = lerp(MOON.rim[1], look.rim[1], day) + dusk * 0.3; if (CAST) CAST.shade.opacity = 0.12 + 0.34 * clamp(strength); moveLight(0, 0);
 };
 /** Lightning. */
 export const strike = () => { flash = 1; };

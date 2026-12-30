@@ -1,25 +1,24 @@
 // Camera framing and the silhouette view.
 import { PS2 } from '../shared/version.ts';
-import { waits } from '../shared/handoff.ts';
 import { rgb } from '../shared/color.ts';
 import { type TabId } from '../wardrobe/types.ts';
-import { S } from '../wardrobe/state.ts';
+import { S, umbrellaUp } from '../wardrobe/state.ts';
 import { PS2_WRITE } from './ps2/chip.ts';
 import { camera, floor, renderer, root, scene } from './stage.ts';
 import { type Mat, solid } from './shapes.ts';
 import { ghostMat } from './pants/fades.ts';
 import { ghosts } from './pants/pants.ts';
 import { hatGroups } from './extras/hats.ts';
-import { briefcase, heldBag, tote, umbrella } from './extras/bags.ts';
+import { briefcase, furled, heldBag, tote, umbrella } from './extras/bags.ts';
 import { glasses } from './extras/glasses.ts';
 import { watches } from './extras/watches.ts';
 import { garments } from './cloth/simulate.ts';
 
-/** Camera framing in inches: [camera height, height it looks at, height in view, width in view]. The row on the weather page is seen from lower down, always at one scale, with space for an umbrella. weather.template goes by the same numbers. */
-const FRAMES: Record<TabId | 'all' | 'allWithHat' | 'allWithUmbrella' | 'row', number[]> = { row: [24, 42, 92, 62], all: [44, 35, 86, 46], allWithHat: [44, 36.5, 91, 46], allWithUmbrella: [44, 39, 97, 46], hat: [66, 64, 19, 19], tee: [52, 47, 32, 26], shirt: [52, 47, 32, 26], mid: [52, 47, 32, 26], vest: [52, 47, 32, 26], outer: [50, 45, 36, 28], coat: [44, 38, 56, 34], scarf: [54, 50, 26, 22], pants: [30, 22, 52, 26], shoe: [16, 5.5, 17, 20], bag: [44, 40, 48, 40], glasses: [66.5, 65.5, 14, 14], chain: [56, 55, 18, 20], watch: [39, 36, 18, 25] };
-export let frame = FRAMES[waits ? 'row' : 'all'], frameGoal = frame;
+/** Camera framing in inches: [camera height, height it looks at, height in view, width in view]. */
+const FRAMES: Record<TabId | 'all' | 'allWithHat' | 'allWithUmbrella', number[]> = { all: [44, 35, 86, 46], allWithHat: [44, 36.5, 91, 46], allWithUmbrella: [44, 39, 97, 46], hat: [66, 64, 19, 19], tee: [52, 47, 32, 26], shirt: [52, 47, 32, 26], mid: [52, 47, 32, 26], vest: [52, 47, 32, 26], outer: [50, 45, 36, 28], coat: [44, 38, 56, 34], scarf: [54, 50, 26, 22], pants: [30, 22, 52, 26], shoe: [16, 5.5, 17, 20], bag: [44, 40, 48, 40], glasses: [66.5, 65.5, 14, 14], chain: [56, 55, 18, 20], watch: [39, 36, 18, 25] };
+export let frame = FRAMES.all, frameGoal = FRAMES.all;
 export const moveFrame = (to: number[]) => { frame = to; };
-export const setFrame = () => { frameGoal = FRAMES[waits ? 'row' : S.close && !(S.tab === 'bag' && (heldBag() || S.bag === 'umbrella')) ? S.tab : S.bag === 'umbrella' ? 'allWithUmbrella' : S.hat === 'none' ? 'all' : 'allWithHat']; };
+export const setFrame = () => { frameGoal = FRAMES[S.close && !(S.tab === 'bag' && (heldBag() || umbrellaUp())) ? S.tab : umbrellaUp() ? 'allWithUmbrella' : S.hat === 'none' ? 'all' : 'allWithHat']; };
 // Silhouette view paints every solid material one flat colour.
 root.traverse(o => { const m = o as InstanceType<typeof THREE.Mesh>; if (m.isMesh && m.material !== ghostMat) solid.set(m, m.material as Mat); });
 const SILHOUETTE = PS2 ? '#a4d4fc' : '#1c0710', flat = new THREE.MeshBasicMaterial({ color: SILHOUETTE, side: THREE.DoubleSide });
@@ -27,7 +26,7 @@ const SILHOUETTE = PS2 ? '#a4d4fc' : '#1c0710', flat = new THREE.MeshBasicMateri
 // Thin things such as brims, glasses and bag handles would be lost in the blur, so they are drawn again on top.
 const GHOST_LAYER = 1, FINE_LAYER = 2;
 camera.layers.enable(GHOST_LAYER); ghosts.forEach(g => g.layers.set(GHOST_LAYER));
-for (const g of [...Object.values(hatGroups), ...Object.values(glasses), ...Object.values(watches), tote, briefcase, umbrella]) g.traverse(o => o.layers.enable(FINE_LAYER));
+for (const g of [...Object.values(hatGroups), ...Object.values(glasses), ...Object.values(watches), tote, briefcase, umbrella, furled]) g.traverse(o => o.layers.enable(FINE_LAYER));
 export const drawSilhouette = (() => {
   const BLUR_INCHES = 0.27, BLUR_PIXELS = 4; // how far the blur reaches, and how many mask pixels cover that distance
   const target = (samples: number) => new THREE.WebGLRenderTarget(1, 1, { samples, depthBuffer: samples > 0 }), mask = target(4), half = target(0), soft = target(0);

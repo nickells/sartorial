@@ -1,10 +1,11 @@
 // Controls: one tab per piece of clothing.
+import { CAST } from '../shared/cast.ts';
 import { type Cut, type PieceId, type TabId } from '../wardrobe/types.ts';
 import { type Item, ITEMS, PRESETS, SLIDER_STEP, SLIDERS, STYLES } from '../wardrobe/items.ts';
 import { FASTENS, PRINTS, S, TOPS } from '../wardrobe/state.ts';
 import { cutIcon, SHORTS_MAX, SHORTS_MIN, SHORTS_STEP } from '../wardrobe/fit.ts';
 
-export const $ = <T extends Element = HTMLElement>(id: string) => document.getElementById(id) as unknown as T;
+export const $ = <T extends Element = HTMLElement>(id: string) => (CAST?.page ?? document).getElementById(id) as unknown as T;
 export let onWear: () => void = () => {}; // the 3D scene plugs in here once it starts
 export let onLook: () => void = () => {};
 export let onAge: () => void = () => {};

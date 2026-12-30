@@ -21,6 +21,8 @@ export const wrapOf = (): WrapId => S.looks.scarf?.wrap ?? (S.outer in HIGH_COLL
 export const printOf = (id: string): PrintId => { const print = S.looks[id]?.print; return print && print in PRINTS ? print : 'none'; }; // a saved outfit may have a print that has since been removed
 export const fitOf = (id: string): FitId => S.looks[id]?.fit ?? 'regular';
 export const materialOf = (id: string) => { const all = Object.keys(ITEMS[id].materials ?? { '': '' }), chosen = S.looks[id]?.material; return chosen && all.includes(chosen) ? chosen : all[0]; }; // a saved material may no longer exist
+/** Whether he holds an open umbrella over his head. A closed one hangs from his hand like a bag. */
+export const umbrellaUp = () => S.bag === 'umbrella' && materialOf('umbrella') === 'open';
 /** Extra room each fit adds, in inches: at the waist, through the sleeve, and how straight the sides hang (0 to 1). */
 export const FITS: Record<FitId, { waist: number; arm: number; hang: number }> = { slim: { waist: -0.55, arm: -0.14, hang: 0 }, regular: { waist: 0, arm: 0, hang: 0.25 }, boxy: { waist: 0.3, arm: 0.32, hang: 0.8 } };
 export const TOPS: Record<TopId, string> = { tucked: 'Tucked in', cropped: 'Cropped', regular: 'Regular', long: 'Long' };

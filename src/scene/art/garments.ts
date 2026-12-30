@@ -1,11 +1,11 @@
 // The artwork of each top.
-import { BOMBER_HEM_Y, CARDIGAN_HEM_Y, CHORE_HEM_Y, COAT_HEM_Y, DUSTER_HEM_Y, FISHERMAN_HEM_Y, FISHING_HEM_Y, LONG_HEM_Y, PARKA_HEM_Y, RAIN_HEM_Y, TRUCKER_HEM_Y, TURTLENECK_HEM_Y, VEST_HEM_Y } from '../../shared/body.ts';
+import { BOMBER_HEM_Y, CARDIGAN_HEM_Y, CHORE_HEM_Y, COAT_HEM_Y, DUSTER_HEM_Y, FISHERMAN_HEM_Y, FISHING_HEM_Y, LONG_HEM_Y, MACKINAW_HEM_Y, PARKA_HEM_Y, RAIN_HEM_Y, TRUCKER_HEM_Y, TURTLENECK_HEM_Y, VEST_HEM_Y } from '../../shared/body.ts';
 import { type PrintId } from '../../wardrobe/types.ts';
 import { MIDS, OUTERS, SHIRTS } from '../../wardrobe/items.ts';
 import { area, type Art, BACK, clouds, crinkle, edgeWear, fillWeave, FRONT, line, rub, seam, type Stage, TURN, weaveTiles } from './brushes.ts';
 import { alongEdge, box, fadedIn, ring, SEAM_SIDES } from './sheet.ts';
-import { BOMBER_END_Y, bomberGap, buttonedEdge, choreGap, coatGap, COPPER, FISHING_POCKETS, fishingGap, knitGap, PANEL_PULL, PARKA_POCKET, quiltedGap, RIB_HEIGHT, SHIRT_BUTTON_GAP, STORM_FLAP, TRUCKER_CUFF_Y, TRUCKER_FLAPS, TRUCKER_SEAMS, vestGap, WOOL_CUFF_Y, WOOL_HEM_Y, zippedEdge } from './fronts.ts';
-import { aran, armRib, CHORE_POCKETS, CUFFED_SLEEVE_Y, cutTank, drape, dyeTee, FIELD_WAIST_Y, FLAP_POCKETS, fleeceColors, fluff, frontZip, hide, melton, nylonOn, parkaPanel, parkaCloth, patch, pileFleece, pilling, printOn, quilt, QUILT, quiltRows, REF, ribAndZip, ROLL_HIGH, scuffs, SHELL_SHUT, SHELL_ZIPS, shetland, shirting, SHORT_SLEEVE_Y, slitPocket, splash, suede, suedeWear, suiting, sweatCloth, TEE_CUFF_Y, truckerThread, wool } from './patterns.ts';
+import { BOMBER_END_Y, bomberGap, buttonedEdge, CAPE_Y, choreGap, coatGap, COPPER, FISHING_POCKETS, fishingGap, knitGap, PANEL_PULL, PARKA_POCKET, quiltedGap, RIB_HEIGHT, SHIRT_BUTTON_GAP, STORM_FLAP, TRUCKER_CUFF_Y, TRUCKER_FLAPS, TRUCKER_SEAMS, vestGap, WOOL_CUFF_Y, WOOL_HEM_Y, zippedEdge } from './fronts.ts';
+import { aran, armRib, CHORE_POCKETS, CUFFED_SLEEVE_Y, cutTank, drape, dyeTee, FIELD_WAIST_Y, FLAP_POCKETS, fleeceColors, fluff, frontZip, hide, mackinawWool, melton, nylonOn, parkaPanel, parkaCloth, patch, pileFleece, pilling, printOn, quilt, QUILT, quiltRows, REF, ribAndZip, ROLL_HIGH, scuffs, SHELL_SHUT, SHELL_ZIPS, shetland, shirting, SHORT_SLEEVE_Y, slitPocket, splash, suede, suedeWear, suiting, sweatCloth, TEE_CUFF_Y, truckerThread, wool } from './patterns.ts';
 
 /** Wide strips of darker leather sewn over the seams of a shearling, which is too thick to fold under. */
 const BINDING_WIDE = 30, binding = (art: Art, path: number[][]) => { line(art, art.c, path, 'rgba(0,0,0,.35)', BINDING_WIDE + 5); line(art, art.c, path, art.tint('#2c160e'), BINDING_WIDE); line(art, art.k, path, '#b4b4b4', BINDING_WIDE); for (const off of [-0.04, 0.04]) seam(art, path.map(([a, y]) => [a + off * (path[0][0] === path[1][0] ? 1 : 0), y + off * 6 * (path[0][0] === path[1][0] ? 0 : 1)]), '#6b4a31', 1, 0.2); };
@@ -295,6 +295,22 @@ export const ART: Record<string, { body: Stage[]; arm: Stage[] }> = {
     art => { const thread = '#c9a878'; fillWeave(art, 'twill', OUTERS.barn.color); clouds(art, ['#9d7a4f', '#7a5a36'], 20, 5, 0.14); seam(art, ring(54, 0.5), thread, 2, 0.45); seam(art, [[Math.PI, 33], [Math.PI, 55]], thread, 2, 0.3); seam(art, ring(38.6), thread, 2, 0.4); },
     art => { const pale = '#c4a578'; clouds(art, ['#b08e60', '#7d5e3a'], 50, 4, 0.24); rub(art, BACK, 45, 1.4, 4, pale, 0.6); edgeWear(art, ring(36.15), '#d8bf96', 1); edgeWear(art, ring(38.6), pale, 0.6); crinkle(art, FRONT, 45.2, 3, 6, 40, 0.5, pale, 0.55); },
     art => { rub(art, BACK, 45, 1, 2.6, '#d8bf96', 0.6); scuffs(art, 60, '#dcc7a2'); },
+  ] },
+  mackinaw: { body: [
+    art => {
+      const thread = '#8a1d22', dark = 'rgba(12,6,8,.6)'; mackinawWool(art);
+      for (const a of SEAM_SIDES) seam(art, [[a, 28], [a, CAPE_Y]], thread, 1, 0.2);
+      seam(art, ring(MACKINAW_HEM_Y + 0.9), thread, 1, 0.25); line(art, art.c, ring(CAPE_Y - 0.15), 'rgba(12,6,8,.5)', 9); seam(art, ring(CAPE_Y + 0.7), thread, 1, 0.2); // the cape's shadow, and the stitching along its edge
+      for (const s of [1, -1]) {
+        seam(art, alongEdge(choreGap, s, 0.2, 28, 58), thread, 1, 0.25);
+        // Big hand pockets and smaller chest pockets, each with a flap as thick as the jacket
+        for (const [from, to, low, top, flap] of [[0.62, 1.34, 31, 37.8, 2.3], [0.64, 1.14, 43.6, 48.3, 1.7]]) { const a = FRONT + s * from, b = FRONT + s * to; patch(art, box(a, b, low, top), thread, dark); patch(art, box(a - s * 0.02, b + s * 0.02, top - flap, top + 0.3), thread, dark); }
+      }
+    },
+    art => { clouds(art, ['#c25250', '#7a1a1f'], 60, 4, 0.12); for (const s of [1, -1]) edgeWear(art, alongEdge(choreGap, s, 0.02, 28, 58), '#c9605e', 0.35); edgeWear(art, ring(MACKINAW_HEM_Y + 0.15), '#c9605e', 0.45); edgeWear(art, ring(CAPE_Y + 0.1), '#c9605e', 0.35); pilling(art, box(0, TURN, 32, 52), 700); },
+  ], arm: [
+    art => { const thread = '#8a1d22'; mackinawWool(art); seam(art, ring(54, 0.5), thread, 1, 0.3); seam(art, [[Math.PI, 33], [Math.PI, 55]], thread, 1, 0.2); seam(art, ring(38.4), thread, 1, 0.25); },
+    art => { rub(art, BACK, 45, 1.2, 3, '#c9605e', 0.3); edgeWear(art, ring(36.15), '#c9605e', 0.5); pilling(art, box(0, TURN, 35, 48), 320); },
   ] },
   field: { body: [
     art => {

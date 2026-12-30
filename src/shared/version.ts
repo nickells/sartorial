@@ -1,6 +1,7 @@
 // Which version of the page this is, and how much detail it draws.
+import { CAST } from './cast.ts';
 type Version = 'full' | 'ps2' | 'mini';
-const VERSION = (document.documentElement.dataset.look ?? 'full') as Version;
+const VERSION = CAST ? 'mini' : (document.documentElement.dataset.look ?? 'full') as Version;
 /** True in ps2.html, the version of this page drawn like a PlayStation 2 game. */
 export const PS2 = VERSION === 'ps2';
 
@@ -28,14 +29,12 @@ const DETAILS: Record<'full' | 'ps2' | 'small', Detail> = {
 /** How tall he is drawn, in pixels, in the space the page gives him. A narrow space makes him smaller too. */
 const drawnTall = () => { const TALL_FOR_WIDTH = 86 / 46 /* the inches in view when all of him shows */, { clientWidth: w, clientHeight: h } = document.getElementById('view')!; return Math.min(h, w * TALL_FOR_WIDTH); };
 const SMALL_BELOW = 480; // drawn any taller, the smaller cloth sheets start to look soft on a sharp screen
-/** In a frame on another page, he stays hidden until he is dressed, so he can be built a little at a time without holding that page up. */
-export const FRAMED = VERSION === 'mini' && parent !== window;
-/** The mini page can be placed at any size, so it goes by the size it gets, or draws less when there may be several in frames. The others always have the same detail. */
-const small = VERSION === 'mini' && (FRAMED || drawnTall() < SMALL_BELOW);
+/** The mini page can be placed at any size, so it goes by the size it gets, and with others in the scene he always gets less. The others always have the same detail. */
+const small = VERSION === 'mini' && (!!CAST || drawnTall() < SMALL_BELOW);
 export const DETAIL = DETAILS[small ? 'small' : PS2 ? 'ps2' : 'full'];
 /** Starts the mini page again with the other detail once it has been resized past the limit and has settled. */
 export const watchSize = () => {
-  if (VERSION !== 'mini' || FRAMED) return;
+  if (VERSION !== 'mini' || CAST) return;
   const SETTLED_MS = 300, SLACK = 40; let waiting = 0; // the slack, in pixels, stops it switching back and forth around the limit
   new ResizeObserver(() => {
     clearTimeout(waiting);

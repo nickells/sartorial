@@ -1,6 +1,6 @@
 // Bags.
 import { clamp, lerp, smooth } from '../../shared/math.ts';
-import { S } from '../../wardrobe/state.ts';
+import { S, umbrellaUp } from '../../wardrobe/state.ts';
 import { B, J, root, V, type Vec } from '../stage.ts';
 import { mat, type Mat, skin, tube, type Weights } from '../shapes.ts';
 import { torsoWeights } from '../figure/body.ts';
@@ -96,8 +96,6 @@ export const caseMetal = mat('#c2a162', 0.35), caseHandle = mat('#4a2817', 0.6),
   for (const s of [1, -1]) { add(new THREE.BoxGeometry(1.1, 0.22, 1.3), caseMetal, 0, top + 0.05, s * 5.2); add(new THREE.BoxGeometry(0.7, 0.5, 0.6), caseMetal, 0, top + 0.15, s * 2.3); }
   add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-2.3, 0.2], [-2.15, 1.2], [-1.4, 1.75], [0, 1.85], [1.4, 1.75], [2.15, 1.2], [2.3, 0.2]].map(([z, h]) => V(0, top + h, z))), 40, 0.33, 10), caseHandle);
 }
-/** Bags carried in his right hand: their size, how far below the hand they start, how far out he holds them, and how much they may tilt. */
-export const HELD = { tote: { bag: tote, ...TOTE, reach: 2.4, tilt: 0.6 }, briefcase: { bag: briefcase, ...CASE, reach: 0 /* set in dress(), to just clear his clothes */, tilt: 0.12 } };
 /** An open umbrella, measured from where he grips it. His right hand carries it, so it is moved every frame like the held bags. */
 export const umbrella = new THREE.Group(), umbrellaMetal = mat('#b9bcc4', 0.35); umbrella.visible = false; root.add(umbrella); {
   const PANELS = 8, WIDE = 19, TOP = 35, DEEP = 7, SCALLOP = 0.075, ROWS = 14, add = (g: Geo, m: Mat, shades = true) => { const o = new THREE.Mesh(g, m); o.castShadow = shades; o.receiveShadow = shades; umbrella.add(o); };
@@ -109,6 +107,18 @@ export const umbrella = new THREE.Group(), umbrellaMetal = mat('#b9bcc4', 0.35);
   for (let n = 0; n < PANELS; n++) { const a = (n / PANELS) * TURN, at = (t: number) => { const p = canopy(t, a); return V(p.x, p.y - 0.14, p.z); }; path([0.02, 0.25, 0.5, 0.75, 1].map(at), 0.09, umbrellaMetal, 12); path([V(0, TOP - 9, 0), at(0.42)], 0.08, umbrellaMetal, 1); }
   path([[0, 1.6], [0, -1], [0, -4], [0.3, -5.6], [1.5, -6.5], [2.7, -5.7], [2.9, -4.6]].map(([z, y]) => V(0, y, z)), 0.42, caseHandle);
 }
+/** The same umbrella rolled up, measured from his palm: the hook of its handle above, and the cloth wound round the shaft below. */
+export const furled = new THREE.Group(), FURLED = { w: 3, h: 23.5, d: 3, drop: 3 }; furled.visible = false; root.add(furled); {
+  const ROWS = 40, FOLDS = 5, WOUND = 2.6 /* radians the folds turn on their way down */, CLOTH = 20.5, TIP = 3, STRAP_AT = 0.3, add = (g: Geo, m: Mat) => { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; furled.add(o); };
+  const wide = (t: number) => lerp(1.45, 0.38, t ** 1.15) * smooth(-0.04, 0.05, t) * (1 - 0.2 * Math.exp(-(((t - STRAP_AT) / 0.035) ** 2))); // pinched in where the strap goes round
+  add(tube(ROWS, 60, (i, a) => { const t = i / ROWS, fold = ((((a + WOUND * t) * FOLDS) / TURN) % 1 + 1) % 1, r = wide(t) * (0.84 + 0.2 * fold ** 1.5); return { x: Math.cos(a) * r, y: -FURLED.drop - t * CLOTH, z: Math.sin(a) * r }; }, false, true, true), bagSheets.umbrella.mat);
+  const strapY = -FURLED.drop - STRAP_AT * CLOTH, path = (points: Vec[], thick: number, m: Mat) => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 32, thick, 10), m);
+  { const band = new THREE.CylinderGeometry(wide(STRAP_AT) * 1.12, wide(STRAP_AT) * 1.08, 0.7, 28, 1, true); band.translate(0, strapY, 0); add(band, caseHandle); }
+  path([V(0, -FURLED.drop - CLOTH + 0.5, 0), V(0, -FURLED.drop - CLOTH - TIP, 0)], 0.2, umbrellaMetal);
+  path([[0, -4], [0, -1.5], [0, 1.4], [0.4, 2.9], [1.6, 3.7], [2.8, 2.9], [3, 1.9]].map(([z, y]) => V(0, y, z)), 0.42, caseHandle);
+}
+/** Bags carried in his right hand: their size, how far below the hand they start, how far out he holds them, and how much they may tilt. */
+export const HELD = { tote: { bag: tote, ...TOTE, reach: 2.4, tilt: 0.6 }, briefcase: { bag: briefcase, ...CASE, reach: 0 /* set in dress(), to just clear his clothes */, tilt: 0.12 }, umbrella: { bag: furled, ...FURLED, reach: 1.4, tilt: 0.6 } };
 /** How he holds the umbrella: where his wrist goes, which way his fist points, and which way the shaft leans, in towards his head. */
 export const UMBRELLA_HOLD = { wrist: V(-7.6, 46.5, 8), way: V(0, 0.15, 1), side: V(Math.cos(FIST_TURNED), Math.sin(FIST_TURNED), 0) };
 export const holdUmbrella = () => {
@@ -118,7 +128,7 @@ export const holdUmbrella = () => {
 /** How far his right hand moves out to rest over a messenger bag on that hip. Set in dress(). */
 export let overSatchel = 0;
 export const setOverSatchel = (to: typeof overSatchel) => { overSatchel = to; };
-export const heldBag = () => S.bag === 'tote' || S.bag === 'briefcase' ? HELD[S.bag] : null;
+export const heldBag = () => S.bag === 'tote' || S.bag === 'briefcase' || (S.bag === 'umbrella' && !umbrellaUp()) ? HELD[S.bag] : null;
 
 /** How far the clothes reach out sideways at each height a carried bag hangs at. Set whenever he is dressed. */
 export let besideTote: { side: Vec; withLeg: number }[] = [];

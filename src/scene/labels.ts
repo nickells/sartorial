@@ -2,16 +2,15 @@
 import { FABRICS, ITEMS, MIDS, OUTERS, STYLES } from '../wardrobe/items.ts';
 import { colorOf, materialOf, S } from '../wardrobe/state.ts';
 import { clamp, lerp } from '../shared/math.ts';
-import { type Labeled } from '../shared/handoff.ts';
-import { $ } from '../page/controls.ts';
-import { camera, canvas, renderer, root, scene } from './stage.ts';
+import { CAST } from '../shared/cast.ts';
+import { camera, renderer, root, scene } from './stage.ts';
 import { bandMat, legMats } from './pants/fades.ts';
 import { sockMat } from './pants/pants.ts';
 import { fringeMat, tieSheet, tops } from './tops/tops.ts';
 import { collarSheets } from './tops/collars.ts';
 import { cordMat } from './extras/hood.ts';
 import { beltMat, buckle } from './extras/belt.ts';
-import { bagSheets, briefcase, strapMat, tote, umbrella } from './extras/bags.ts';
+import { bagSheets, briefcase, furled, strapMat, tote, umbrella } from './extras/bags.ts';
 import { necklaces } from './extras/chain.ts';
 import { glasses } from './extras/glasses.ts';
 import { hatGroups } from './extras/hats.ts';
@@ -35,7 +34,7 @@ const worn = () => {
   if (S.scarf === 'scarf') top('scarf', 'Scarf', fringeMat); else if (S.scarf === 'tie') add('tie', 'Necktie', tieSheet.mat);
   if (S.chain !== 'none') add(S.chain, STYLES.chain[S.chain], necklaces[S.chain]);
   top(S.tee, STYLES.tee[S.tee]); top(S.shirt, STYLES.shirt[S.shirt]); top(S.mid, MIDS[S.mid].name, S.mid === 'hoodie' && cordMat); top(S.vest, STYLES.vest[S.vest]); top(S.outer, OUTERS[S.outer].name); top(S.coat, STYLES.coat[S.coat]);
-  if (S.bag !== 'none') add(S.bag, STYLES.bag[S.bag] + (['crossbody', 'sling', 'messenger', 'tote'].includes(S.bag) ? ' bag' : ''), bagSheets[S.bag].mat, strapMat, { tote, briefcase, umbrella }[S.bag as string]);
+  if (S.bag !== 'none') add(S.bag, STYLES.bag[S.bag] + (['crossbody', 'sling', 'messenger', 'tote'].includes(S.bag) ? ' bag' : ''), bagSheets[S.bag].mat, strapMat, { tote, briefcase, umbrella }[S.bag as string], S.bag === 'umbrella' && furled);
   if (S.watch !== 'none') add(S.watch, 'Watch', watches[S.watch]);
   if (S.belt !== 'none' && S.fabric !== 'gym') add(S.belt, `${STYLES.belt[S.belt]} belt`, beltMat, buckle);
   add(S.fabric, FABRICS[S.fabric].name + (S.fabric === 'gym' ? '' : S.cut.short ? ' shorts' : denim ? ' jeans' : ' pants'), ...legMats, bandMat);
@@ -52,14 +51,14 @@ const target = new THREE.WebGLRenderTarget(1, 1);
 interface Spot { x: number; y: number }
 /** A spot on each piece that shows, in pixels. Pieces on the side its label is on are looked for there first. */
 const look = (pieces: ReturnType<typeof worn>, sideOf: (name: string) => number) => {
-  const w = canvas.clientWidth, h = canvas.clientHeight, before: [Mesh, Mesh['material']][] = [], pixels = new Uint8Array(w * h * 4), clear = renderer.getClearAlpha();
+  const { clientWidth: w, clientHeight: h } = CAST!.box, before: [Mesh, Mesh['material']][] = [], pixels = new Uint8Array(w * h * 4), clear = renderer.getClearAlpha();
   root.updateMatrixWorld(); scene.traverseVisible(o => {
     const m = o as Mesh; if (!m.isMesh) return;
     const n = pieces.findIndex(({ of }) => { if (of.has(m.material)) return true; for (let at: typeof o | null = o; at; at = at.parent) if (of.has(at)) return true; return false; });
     before.push([m, m.material]); m.material = paint(n + 1);
   });
   target.setSize(w, h); renderer.shadowMap.autoUpdate = false; renderer.setClearAlpha(0); renderer.setRenderTarget(target);
-  try { renderer.render(scene, camera); renderer.readRenderTargetPixels(target, 0, 0, w, h, pixels); } finally { renderer.setRenderTarget(null); renderer.setClearAlpha(clear); renderer.shadowMap.autoUpdate = true; for (const [m, material] of before) m.material = material; }
+  try { CAST!.cropped(() => renderer.render(scene, camera)); renderer.readRenderTargetPixels(target, 0, 0, w, h, pixels); } finally { renderer.setRenderTarget(null); renderer.setClearAlpha(clear); renderer.shadowMap.autoUpdate = true; for (const [m, material] of before) m.material = material; }
   const at = (x: number, y: number) => pixels[((h - 1 - y) * w + x) * 4], sums = pieces.map(() => ({ n: 0, x: 0, y: 0, xx: 0 }));
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const s = sums[at(x, y) - 1]; if (s) { s.n++; s.x += x; s.y += y; s.xx += x * x; } }
   const ENOUGH = 14 /* pixels. Any less is a sliver nobody would notice */, TO_SIDE = 0.8, EDGE = 25, INSIDE = 2, CLEAR = 0.28 /* of the width, at each side, is left to the names */, found = new Map<string, Spot>();
@@ -73,7 +72,7 @@ const look = (pieces: ReturnType<typeof worn>, sideOf: (name: string) => number)
   return found;
 };
 
-const SVG = 'http://www.w3.org/2000/svg', layer = document.createElement('div'), lines = document.createElementNS(SVG, 'svg'); layer.id = 'labels'; layer.append(lines); $('stage').append(layer);
+const SVG = 'http://www.w3.org/2000/svg', layer = document.createElement('div'), lines = document.createElementNS(SVG, 'svg'); layer.className = 'labels'; layer.append(lines); CAST?.box.append(layer);
 interface Label { side: number; text: HTMLElement; line: SVGGElement; /** Where the line points. */ to: Spot; /** How high the name sits. */ y: number; goal: Spot; goalY: number }
 const labels = new Map<string, Label>();
 let on = false, looked = 0, only = 0; // the side every name goes on, when the page has no space on the other
@@ -86,12 +85,12 @@ const makeLabel = (name: string, side: number, goal: Spot): Label => {
 /** Shares the names out between his two sides, and spaces each side out so none touch. */
 const arrange = (found: Map<string, Spot>) => {
   for (const [name, l] of labels) if (!found.has(name)) { l.text.remove(); l.line.remove(); labels.delete(name); }
-  const middle = canvas.clientWidth / 2, OFF_CENTER = 22, sideCount = (side: number) => [...labels.values()].filter(l => l.side === side).length; // further out than this, in pixels, a piece is named on its own side
+  const middle = CAST!.box.clientWidth / 2, OFF_CENTER = 22, sideCount = (side: number) => [...labels.values()].filter(l => l.side === side).length; // further out than this, in pixels, a piece is named on its own side
   for (const [name, spot] of [...found].sort((a, b) => a[1].y - b[1].y)) {
     const old = labels.get(name); if (old) { old.goal = spot; continue; }
     const off = spot.x - middle, crowded = sideCount(-1) - sideCount(1); labels.set(name, makeLabel(name, only || (Math.abs(off) > OFF_CENTER && Math.abs(crowded) < 2 ? Math.sign(off) : crowded > 0 ? 1 : -1), spot));
   }
-  const GAP = 9, MARGIN = 6, tall = canvas.clientHeight - MARGIN;
+  const GAP = 9, MARGIN = 6, tall = CAST!.box.clientHeight - MARGIN;
   for (const side of [-1, 1]) {
     const all = [...labels.values()].filter(l => l.side === side).sort((a, b) => a.goal.y - b.goal.y), high = all.map(l => l.text.offsetHeight + GAP); let low = MARGIN;
     all.forEach((l, i) => { l.goalY = Math.max(l.goal.y, low + high[i] / 2); low = l.goalY + high[i] / 2; });
@@ -102,16 +101,15 @@ const arrange = (found: Map<string, Spot>) => {
 export const drawLabels = (now: number, dt: number) => {
   if (!on) return;
   const LOOK_MS = 100, KEEP_UP = 12; if (now - looked > LOOK_MS) { looked = now; arrange(look(worn(), name => labels.get(name)?.side ?? 0)); }
-  const w = canvas.clientWidth, near = clamp(dt * KEEP_UP), SHOULDER = 7, AIR = 4, HEAD = 5, WING = 0.45; // the line's level start, its distance from the name, and the arrowhead's length and half angle
+  const w = CAST!.box.clientWidth, near = clamp(dt * KEEP_UP), SHOULDER = 7, AIR = 4, HEAD = 5, WING = 0.45; // the line's level start, its distance from the name, and the arrowhead's length and half angle
   for (const l of labels.values()) {
     l.to.x = lerp(l.to.x, l.goal.x, near); l.to.y = lerp(l.to.y, l.goal.y, near); l.y = lerp(l.y, l.goalY, near); l.text.style.top = `${l.y}px`;
     const from = l.side < 0 ? l.text.offsetLeft + l.text.offsetWidth + AIR : l.text.offsetLeft - AIR, bend = from - l.side * SHOULDER, { x, y } = l.to, back = Math.atan2(l.y - y, bend - x), wing = (turn: number) => `${x + HEAD * Math.cos(back + turn)} ${y + HEAD * Math.sin(back + turn)}`;
     for (const el of l.line.querySelectorAll('polyline')) el.setAttribute('points', `${from},${l.y} ${bend},${l.y} ${x},${y}`);
     for (const el of l.line.querySelectorAll('path')) el.setAttribute('d', `M${wing(WING)}L${x} ${y}L${wing(-WING)}Z`);
   }
-  lines.setAttribute('viewBox', `0 0 ${w} ${canvas.clientHeight}`);
+  lines.setAttribute('viewBox', `0 0 ${w} ${CAST!.box.clientHeight}`);
 };
-addEventListener('message', e => {
-  const asked = (e.data as Partial<Labeled> | null)?.labels; if (e.origin !== location.origin || e.source !== parent || asked === undefined) return;
+if (CAST) CAST.label = asked => {
   on = !!asked; looked = 0; if (asked) { const [left, right] = asked.cut, UNEVEN = 24; only = Math.abs(left - right) > UNEVEN ? Math.sign(left - right) : 0; layer.style.setProperty('--cut', `${only ? 0 : Math.max(left, right)}px`); layer.style.setProperty('--ink', asked.ink); layer.style.setProperty('--paper', asked.paper); } else clearAll();
-});
+};

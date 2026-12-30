@@ -2,7 +2,7 @@
 import { PS2 } from '../shared/version.ts';
 import { clamp, lerp, smooth } from '../shared/math.ts';
 import { ANKLE_Y, ELBOW_Y, HIP_X, HIP_Y, KNEE_Y, PELVIS_Y, SHOULDER_Y, SPINE_Y, WRIST_Y } from '../shared/body.ts';
-import { S } from '../wardrobe/state.ts';
+import { S, umbrellaUp } from '../wardrobe/state.ts';
 import { pick } from '../wardrobe/outfits.ts';
 import { B, floor, J, root, V, type Vec } from './stage.ts';
 import { mat } from './shapes.ts';
@@ -73,7 +73,7 @@ const mark = () => document.querySelectorAll<HTMLElement>('#bar [data-idle][aria
 const CROSS_REACH = 8, tooBulky = () => chestOut + sleeveThick * 0.75 > CROSS_REACH; let couldCross = true;
 const checkCrossing = () => {
   const can = !tooBulky(); if (can === couldCross) return; couldCross = can;
-  if (!can && chosen === 'crossed') { chosen = ''; mark(); } if (!can && drifted === 'crossed') drifted = '';
+  if (!can && chosen === 'crossed') { chosen = ''; mark(); }
   const button = document.querySelector<HTMLButtonElement>('#bar [data-idle="crossed"]'); if (button) { button.disabled = !can; button.title = can ? '' : 'Too many layers to cross his arms'; }
 };
 export const play = (name: string) => { lastIdle = name; drifted = ''; if (name in CLIPS) { clip = CLIPS[name]; clipT = 0; } else { clip = null; chosen = chosen === name ? '' : name; mark(); } };
@@ -188,7 +188,7 @@ const pose = (p: Pose, dt: number) => {
     put('cloth' + n, leg.mid, aim(shinDir.clone().add(lag), hipRight));
 
     const shoulder = attach('spine', J['arm' + n]);
-    const held = n === 1 ? heldBag() : null, satchel = n === 1 && S.bag === 'messenger', brolly = S.bag === 'umbrella', raised = brolly && n === 1, reach = held?.reach ?? (satchel ? overSatchel : 0); // holds a bag away from his side, so it can hang straighter
+    const held = n === 1 ? heldBag() : null, satchel = n === 1 && S.bag === 'messenger', brolly = S.bag === 'umbrella', raised = umbrellaUp() && n === 1, reach = held?.reach ?? (satchel ? overSatchel : 0); // holds a bag away from his side, so it can hang straighter
     const rest = V(s * (handRestX + p.armOut + reach), WRIST_Y + 0.25 + p.armOut * 0.35, 1.2 + s * p.armSwing);
     const onHip = held || satchel || raised ? 0 : p.hips; // the hand holding a bag stays down
     const hand = attach('spine', rest.lerp(V(s * hipHandX, HIP_HAND_Y, 0.6), onHip));
@@ -229,7 +229,7 @@ export const step = (dt: number) => {
   if (clip) { clipT += dt; if (clipT >= clip.length) { clip = null; scheduleIdle(); } }
   else if (drifted) { if ((driftLeft -= dt) < 0) { drifted = ''; scheduleIdle(); } }
   else if (!still && !PS2 && !chosen && (nextIdle -= dt) < 0) wander();
-  const name = clip ? lastIdle : chosen === 'lean' && wallUp < WALL_READY && !still ? (doing === 'lean' ? 'lean' : 'still') : chosen || drifted || 'still'; // the wall comes up before he leans on it
+  const name = clip ? lastIdle : chosen === 'lean' && wallUp < WALL_READY && !still ? (doing === 'lean' ? 'lean' : 'still') : chosen || (drifted === 'crossed' && !couldCross ? '' : drifted) || 'still'; // checked here, since he may be told to start with his arms crossed before he has his new clothes on. The wall comes up before he leans on it
   let goal: Pose = life;
   if (clip) goal = { ...REST, ...clip.pose(clipT) };
   else if (name !== 'still') goal = { ...life, armOut: 0, armSwing: 0, ...POSES[name](still ? 0 : time) };
@@ -242,5 +242,5 @@ export const step = (dt: number) => {
   root.rotation.y = yaw; moveWall(dt);
   const BLINK_EVERY = 3.7, BLINK_SECONDS = 0.13, open = !calm.matches && time % BLINK_EVERY < BLINK_SECONDS ? 0.06 : 0.5;
   for (const e of eyes) e.scale.y = open;
-  pose(p, dt); const held = heldBag(); if (held) holdBag(held); if (S.bag === 'umbrella') holdUmbrella();
+  pose(p, dt); const held = heldBag(); if (held) holdBag(held); if (umbrellaUp()) holdUmbrella();
 };

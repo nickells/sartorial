@@ -30,7 +30,7 @@ const makeTop = (id: string, relief: number, rough: number, wornRough: number, t
   const body = paintedSheet(sheet, ART[id].body, relief, rough, wornRough, !!lining, REF[id]), arm = paintedSheet(ARM_SHEET, ART[id].arm, relief, rough, wornRough, false, REF[id]);
   return { body, arm, key: '', cloth: makeGarment([{ cloth: body.mat, trim, lining }, { cloth: arm.mat, trim: id === 'oxford' ? trim : undefined }, { cloth: arm.mat, trim: id === 'oxford' ? trim : undefined }]) };
 };
-export const truckerLining = liningSheet('#dcdcdc', ''), fleeceLining = liningSheet('#dcdcdc', ''), choreLining = liningSheet('#dcdcdc', ''), dusterLining = liningSheet('#dcdcdc', ''), fieldLining = liningSheet('#dcdcdc', ''), fieldButtons = buttonFace('#ffffff', '#c4c4c4', '#dedede'), vestLining = liningSheet('#dcdcdc', ''), suitLining = liningSheet('#dcdcdc', ''), fishingLining = liningSheet('#dcdcdc', ''), suitButtons = buttonFace('#ffffff', '#b8b8b8', '#8a8a8a'), vestSnaps = buttonFace('#ffffff', '#c4c4c4', '#dedede'), coatLining = liningSheet('#dcdcdc', ''), blazerLining = liningSheet('#dcdcdc', ''), blazerButtons = buttonFace('#ffffff', '#b8b8b8', '#8a8a8a'), choreButtons = buttonFace('#ffffff', '#c4c4c4', '#dedede'), parkaLining = liningSheet('#dcdcdc', 'rgba(70,30,10,.5)'), coatButtons = buttonFace('#ffffff', '#b8b8b8', '#8a8a8a');
+export const truckerLining = liningSheet('#dcdcdc', ''), fleeceLining = liningSheet('#dcdcdc', ''), choreLining = liningSheet('#dcdcdc', ''), mackinawLining = liningSheet('#dcdcdc', ''), dusterLining = liningSheet('#dcdcdc', ''), fieldLining = liningSheet('#dcdcdc', ''), fieldButtons = buttonFace('#ffffff', '#c4c4c4', '#dedede'), vestLining = liningSheet('#dcdcdc', ''), suitLining = liningSheet('#dcdcdc', ''), fishingLining = liningSheet('#dcdcdc', ''), suitButtons = buttonFace('#ffffff', '#b8b8b8', '#8a8a8a'), vestSnaps = buttonFace('#ffffff', '#c4c4c4', '#dedede'), coatLining = liningSheet('#dcdcdc', ''), blazerLining = liningSheet('#dcdcdc', ''), blazerButtons = buttonFace('#ffffff', '#b8b8b8', '#8a8a8a'), choreButtons = buttonFace('#ffffff', '#c4c4c4', '#dedede'), parkaLining = liningSheet('#dcdcdc', 'rgba(70,30,10,.5)'), coatButtons = buttonFace('#ffffff', '#b8b8b8', '#8a8a8a');
 /** The scarf is painted lengthways, so the same sheet covers the loop and both hanging ends. */
 const scarfSheet = paintedSheet(SCARF_SHEET, [art => {
   const { w, h } = art.size; fillWeave(art, art.material === 'rib' ? 'rib' : 'jersey', REF.scarf);
@@ -77,6 +77,7 @@ export const tops: Record<Exclude<TopItem, 'none'>, ReturnType<typeof makeTop>> 
   blazer: makeTop('blazer', RELIEF_SOFT, 0.92, 0.96, blazerButtons, blazerLining),
   chore: makeTop('chore', RELIEF_SOFT, 0.9, 0.95, choreButtons, choreLining),
   barn: makeTop('barn', RELIEF_SOFT, 0.95, 0.95, buttonFace('#5b4029', '#8a6a48', '#2e1f14'), liningSheet('#6f3f34', 'rgba(20,35,60,.55)')),
+  mackinaw: makeTop('mackinaw', 0.1, 1, 1, buttonFace('#2b1d16', '#5a4030', '#120b08'), mackinawLining, COAT_SHEET),
   trucker: makeTop('trucker', RELIEF_SOFT, 0.88, 0.94, buttonFace('#c4804a', '#7d4a26', '#e0a56f'), truckerLining),
   field: makeTop('field', RELIEF_SOFT, 0.9, 0.95, fieldButtons, fieldLining),
   bomber: makeTop('bomber', 0.08, 0.4, 0.55, undefined, liningSheet('#e0662a', 'rgba(120,40,10,.55)')),

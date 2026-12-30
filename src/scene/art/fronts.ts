@@ -49,6 +49,8 @@ export const TRUCKER_SEAMS: number[][][] = [
 /** Where the turned-back wool on a shearling's hem and cuffs meets the leather. */
 export const WOOL_HEM_Y = BOMBER_HEM_Y + 0.5, WOOL_CUFF_Y = 38.2;
 /** Parka: the storm flap over the zip, as [how far it reaches past the front edge on its own side, and on the other], in radians. */
+/** Where the second layer of wool over a Double Mackinaw's shoulders ends, front and back. */
+export const CAPE_Y = 49.8;
 export const STORM_FLAP = 0.21, PARKA_POCKET = { from: 0.66, to: 1.3, low: 30.2, top: 37.4 };
 export const RIB_HEIGHT = 2.2, BOMBER_END_Y = BOMBER_HEM_Y - 1.7;
 

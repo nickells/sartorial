@@ -49,9 +49,9 @@ const isNeutral = (hex: string) => {
 };
 type Mood = 'warm' | 'cool';
 /** Patterns loud enough to fight with each other, by piece. For a T-shirt these are its prints. Fine ones, like a thin stripe or a dotted tie, go with anything. */
-const BOLD: Record<string, string[]> = { tee: ['stripe', 'sun', 'words', 'daisy', 'varsity', 'mushroom', 'wave'], oxford: ['flannel', 'wide', 'paisley', 'hawaiian'], tie: ['paisley'], scarf: ['check', 'paisley'], fleece: ['mountains', 'zigzag', 'nineties'] };
+const BOLD: Record<string, string[]> = { tee: ['stripe', 'sun', 'words', 'daisy', 'varsity', 'mushroom', 'wave'], oxford: ['flannel', 'wide', 'paisley', 'hawaiian'], tie: ['paisley'], scarf: ['check', 'paisley'], fleece: ['mountains', 'zigzag', 'nineties'], mackinaw: ['buffalo'] };
 /** What a piece wears instead when something else has the bold pattern. */
-const CALM: Record<string, Look> = { tee: { print: 'none' }, oxford: { material: 'oxford' }, tie: { material: 'silk' }, scarf: { material: 'lambswool' }, fleece: { material: 'plain' } };
+const CALM: Record<string, Look> = { tee: { print: 'none' }, oxford: { material: 'oxford' }, tie: { material: 'silk' }, scarf: { material: 'lambswool' }, fleece: { material: 'plain' }, mackinaw: { material: 'plain' } };
 /** Invents an outfit: picks pieces that make sense together for the weather, then colors them to a simple rule. Without a day to dress for, it makes the weather up. */
 export const invent = (day?: Day): Outfit => {
   const cold = day ? day.low < COLD || (day.low < WARM && chance(0.5)) : chance(0.6), wild = chance(0.35); // wild outfits mix more, and wear bigger shapes
@@ -73,7 +73,7 @@ export const invent = (day?: Day): Outfit => {
     if (o.outer === 'trucker' && chance(0.35)) set('trucker', { material: 'suede', color: tone('trucker', pick(['Tan', 'Chocolate'])) });
     if (o.outer === 'fleece') set('fleece', { material: pick(['mountains', 'zigzag', 'nineties']) });
     if (o.outer === 'blazer') set('blazer', { material: pick(['wool', 'wool', 'tweed', ...(fabric === 'corduroy' || o.looks.oxford?.material === 'corduroy' ? [] : ['corduroy'])]) });
-    if (layer === 'coat' || layer === 'both') { o.coat = pick(['overcoat', 'duster', 'parka'] as const); set('overcoat', { material: pick(['melton', 'melton', 'herringbone']) }); }
+    if (layer === 'coat' || layer === 'both') { o.coat = pick(['overcoat', 'duster', 'parka', 'mackinaw'] as const); set('overcoat', { material: pick(['melton', 'melton', 'herringbone']) }); }
     if (layer === 'vest') { o.vest = pick(['quilted', 'fishing', ...(tooChunky(o.mid) ? [] : tailored.slice(1).map(() => 'suit' as const))] as const); o.vestShut = o.vest === 'suit' || chance(0.4); }
     if (layer === 'jacket' && o.outer === 'blazer' && base === 'shirt' && !o.mid && chance(0.4)) { // a three-piece: the vest matches the blazer
       const cloth = { material: o.looks.blazer!.material, color: tone('blazer', pick(['Navy', 'Charcoal', 'Grey', 'Brown'])) }; o.vest = 'suit'; o.vestShut = true; set('suit', cloth); set('blazer', cloth);
@@ -82,19 +82,20 @@ export const invent = (day?: Day): Outfit => {
   }
   if (day) dressFor(day);
   if (o.coat === 'parka') set('parka', { material: day?.wet || day?.snow || fabric === 'corduroy' || o.looks.oxford?.material === 'corduroy' ? 'nylon' : pick(['nylon', 'corduroy']) });
+  if (o.coat === 'mackinaw' && chance(0.6)) set('mackinaw', { material: 'buffalo', color: tone('mackinaw', pick(['Red', 'Red', 'Forest', 'Cream'])) });
   /** Adds and takes off layers until they suit the day. */
   function dressFor({ low, wet, snow }: Day) {
     const jacket = (id: OuterId) => { if (o.vest === 'suit') { delete o.vest; delete o.looks.suit; } delete o.looks[o.outer!]; o.outer = id; if (id === 'fleece') set('fleece', { material: pick(['mountains', 'zigzag', 'nineties']) }); if (id === 'barn' && wet) set('barn', { material: 'waxed' }); };
     if (low >= HOT) { delete o.mid; delete o.outer; delete o.coat; delete o.vest; o.jacketShut = false; if (o.tee === 'tee') set('tee', { sleeves: 'short' }); if (o.shirt) set('oxford', { sleeves: pick(['cuffed', 'short'] as const) }); }
     else if (low >= WARM) { delete o.coat; if (o.outer && o.mid) delete o.mid; if (o.mid === 'fisherman') o.mid = 'cardigan'; }
     else if (low >= COLD) {
-      const TOO_WARM: Partial<Record<OuterId, true>> = { puffer: true, shearling: true }; if (o.coat === 'parka') o.coat = 'overcoat';
+      const TOO_WARM: Partial<Record<OuterId, true>> = { puffer: true, shearling: true }; if (o.coat === 'parka' || o.coat === 'mackinaw') o.coat = 'overcoat';
       if (o.outer && o.outer in TOO_WARM) jacket(pick(['bomber', 'leather', 'field'] as const));
       if (!o.mid && !o.outer && !o.coat && !o.vest) jacket(pick(['trucker', 'chore', 'bomber', 'field', 'leather', 'fleece'] as const));
     } else {
       const WARM_JACKETS: OuterId[] = ['puffer', 'shearling', 'barn', 'fleece'], freezing = low < FREEZING, warmOn = () => !!o.coat || WARM_JACKETS.includes(o.outer!);
       if (o.coat === 'duster' && freezing) o.coat = 'overcoat';
-      if (!warmOn() && (freezing || !o.outer)) { if (o.outer === 'blazer') o.coat = 'overcoat'; else if (chance(freezing ? 0.4 : 0.15)) o.coat = 'parka'; else jacket(pick(freezing ? ['puffer', 'shearling', 'barn'] as const : [...WARM_JACKETS, 'field', 'leather'])); }
+      if (!warmOn() && (freezing || !o.outer)) { if (o.outer === 'blazer') o.coat = 'overcoat'; else if (chance(freezing ? 0.4 : 0.15)) o.coat = pick(['parka', 'mackinaw'] as const); else jacket(pick(freezing ? ['puffer', 'shearling', 'barn'] as const : [...WARM_JACKETS, 'field', 'leather'])); }
       if (!o.mid && (freezing || !warmOn())) o.mid = pick(o.vest === 'suit' ? ['cardigan'] as const : o.shirt ? ['cardigan', 'crewneck', 'fisherman'] as const : ['hoodie', 'crewneck', 'fisherman'] as const);
       o.jacketShut = !o.coat && chance(freezing ? 0.75 : 0.4);
     }
@@ -108,7 +109,7 @@ export const invent = (day?: Day): Outfit => {
   for (const id of ['tee', 'tank', 'oxford', 'turtleneck']) set(id, { top: id === 'oxford' && o.front === 'open' ? pick(['regular', 'long'] as const) : length });
   if (length === 'tucked') o.belt = fabric === 'cargo' ? 'web' : chance(0.75) ? 'strap' : 'none';
   // Shoes to suit the legs
-  const rough = o.outer === 'rain' || o.outer === 'puffer' || o.coat === 'parka' || o.outer === 'barn';
+  const rough = o.outer === 'rain' || o.outer === 'puffer' || o.coat === 'parka' || o.outer === 'barn' || o.coat === 'mackinaw';
   o.shoe = fabric === 'gym' ? pick(['runner', 'runner', 'sneaker'] as const) : short ? pick(['sneaker', 'runner', 'loafer'] as const) : fabric === 'cargo' ? pick(['runner', 'runner', 'sneaker', 'boot'] as const) : fabric === 'wool' ? pick(['loafer', 'chelsea', 'sneaker', 'runner'] as const)
     : cut === 'Skinny' || cut === 'Flare' ? pick(['chelsea', 'chelsea', 'boot'] as const) : cold && rough && chance(0.3) ? 'snow' : pick(['sneaker', 'runner', 'loafer', 'boot', 'boot', 'chelsea'] as const);
   if (day?.snow) o.shoe = pick(['snow', 'snow', 'boot'] as const); else if (day && o.shoe === 'snow') o.shoe = 'boot';
@@ -137,7 +138,7 @@ export const invent = (day?: Day): Outfit => {
     // Something always keeps the rain or snow off his head: a hat that can get wet, or an umbrella. A felt hat is fine in snow
     const RAIN_HATS: HatId[] = low < COLD ? ['beanie', 'cap'] : ['bucket', 'bucket', 'cap'], HAT_IN_RAIN = 0.4, HAT_IN_SNOW = 0.75;
     if (wet && o.hat && FELT_HATS[o.hat]) { delete o.looks[o.hat]; o.hat = pick(RAIN_HATS); }
-    if ((wet || snow) && !o.hat) { if (chance(snow ? HAT_IN_SNOW : HAT_IN_RAIN)) o.hat = snow ? 'beanie' : pick(RAIN_HATS); else o.bag = 'umbrella'; }
+    if ((wet || snow) && !o.hat) { if (chance(snow ? HAT_IN_SNOW : HAT_IN_RAIN)) o.hat = snow ? 'beanie' : pick(RAIN_HATS); else { o.bag = 'umbrella'; set('umbrella', { material: day.falling ? 'open' : 'closed' }); } }
     if (o.scarf === 'scarf' && low >= SCARF_BELOW) delete o.scarf;
     if (!o.scarf && low < COLD && chance(low < FREEZING ? 0.65 : 0.35)) neckOn();
     // Dark lenses only when there is sun to keep out
@@ -148,7 +149,7 @@ export const invent = (day?: Day): Outfit => {
   if (chance(0.3)) o.watch = dressy ? 'dress' : pick(['dress', 'diver', 'digital'] as const);
 
   // One bold pattern is plenty. A patterned fleece always keeps its own, and once in a while he gets away with two
-  const MIX_ANYWAY = 0.07, teeHidden = o.mid === 'turtleneck' || tooChunky(o.mid), bold = [o.tee, o.shirt, o.scarf, o.outer].filter((id): id is NonNullable<typeof id> => !!id && id in BOLD && !(id === 'tee' && teeHidden) && BOLD[id].includes((id === 'tee' ? o.looks[id].print : o.looks[id].material) ?? ''));
+  const MIX_ANYWAY = 0.07, teeHidden = o.mid === 'turtleneck' || tooChunky(o.mid), bold = [o.tee, o.shirt, o.scarf, o.outer, o.coat].filter((id): id is NonNullable<typeof id> => !!id && id in BOLD && !(id === 'tee' && teeHidden) && BOLD[id].includes((id === 'tee' ? o.looks[id].print : o.looks[id].material) ?? ''));
   if (bold.length > 1 && !chance(MIX_ANYWAY)) { const star = bold.find(id => id === 'fleece') ?? pick(bold); for (const id of bold) if (id !== star) set(id, CALM[id]); }
   // Stripes on stripes always fight, even when the shirt's are thin
   if (o.tee && o.shirt && o.looks[o.tee].print === 'stripe' && ['stripe', 'wide'].includes(o.looks[o.shirt].material ?? '')) set(o.tee, CALM.tee);

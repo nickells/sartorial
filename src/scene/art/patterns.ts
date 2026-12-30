@@ -78,6 +78,15 @@ export const melton = (art: Art) => {
   }
   const FUZZ = 26000; for (let i = 0; i < FUZZ; i++) { art.c.fillStyle = i % 2 ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.08)'; art.c.fillRect(art.rnd() * w, art.rnd() * h, 4, 1.5); }
 };
+/** Thick, hairy wool, plain or in the big two-color squares of buffalo plaid. */
+export const mackinawWool = (art: Art) => {
+  const { w, h } = art.size, { c, k } = art; fillWeave(art, 'twill', REF.mackinaw); clouds(art, ['#b5383a', '#83191f'], 60, 4, 0.12);
+  if (art.material === 'buffalo') { // black bands both ways: one alone darkens the color, and where two cross it is nearly black
+    const SQUARE = 2.4 /* inches */, [round, tall] = inchesOf(art.size), pairs = Math.max(1, Math.round(round / SQUARE / 2)), wide = w / pairs / 2 /* a whole number of pairs, so they meet at the seam */, high = (h * SQUARE) / tall;
+    c.fillStyle = 'rgba(17,14,17,.64)'; for (let x = 0; x < w; x += wide * 2) c.fillRect(x, 0, wide, h); for (let y = 0; y < h; y += high * 2) c.fillRect(0, y, w, high);
+  }
+  const HAIRS = Math.round((w * h) / 70); for (let i = 0; i < HAIRS; i++) { const x = art.rnd() * w, y = art.rnd() * h, pale = i % 2; c.fillStyle = pale ? 'rgba(255,255,255,.085)' : 'rgba(0,0,0,.1)'; c.fillRect(x, y, 4, 2); k.fillStyle = pale ? 'rgba(255,255,255,.2)' : 'rgba(0,0,0,.2)'; k.fillRect(x, y, 5, 3); }
+};
 /** Dried paint, which stays white whatever colour the cloth is. */
 export const splash = (art: Art, a: number, y: number, ra: number, ry: number) => rub({ ...art, tint: c => c }, a, y, ra, ry, '#f3f1ea', 1);
 /** Shirt cloth in the chosen material. */

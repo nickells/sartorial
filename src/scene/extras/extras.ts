@@ -1,6 +1,6 @@
 // Everything that lies on top of the clothes.
 import { clamp, lerp, smooth } from '../../shared/math.ts';
-import { colorOf, isShut, materialOf, S } from '../../wardrobe/state.ts';
+import { colorOf, isShut, materialOf, S, umbrellaUp } from '../../wardrobe/state.ts';
 import { V } from '../stage.ts';
 import { solid, swap } from '../shapes.ts';
 import { torsoWeights } from '../figure/body.ts';
@@ -8,7 +8,7 @@ import { FRONT, TURN } from '../art/brushes.ts';
 import { SCARF_ROOM, type Size, SLUNG, strapPlane } from '../tops/shapes.ts';
 import { type CollarPlan, collarSheets } from '../tops/collars.ts';
 import { cords, hood, layCords, layHood, SCARF_HOOD } from './hood.ts';
-import { backpack, bagSheets, boxed, caseHandle, caseMetal, crossbody, FLAP_V, HELD, messenger, onCloth, pouch, sling, squared, strap, type StrapEnd, strapMat, straps, toteHandle, umbrella } from './bags.ts';
+import { backpack, bagSheets, boxed, caseHandle, caseMetal, crossbody, FLAP_V, HELD, heldBag, messenger, onCloth, pouch, sling, squared, strap, type StrapEnd, strapMat, straps, toteHandle, umbrella } from './bags.ts';
 import { fitGlasses, glasses } from './glasses.ts';
 import { type Front, layChain, metal, necklaces, pearlMat } from './chain.ts';
 
@@ -35,7 +35,7 @@ export const dressExtras = (outside: Size, slungOn: Size, innerRoom: number, out
   for (const [id, m] of Object.entries(necklaces)) m.visible = id === S.chain; if (S.chain !== 'none') layChain(S.chain, chainOn, chainCollar, overChain, chainOnKnit);
   const CLEAR = 0.17;
   const slung = { crossbody, sling, messenger }; for (const [id, m] of Object.entries(slung)) m.visible = id === S.bag;
-  backpack.visible = S.bag === 'backpack'; umbrella.visible = S.bag === 'umbrella'; for (const [id, h] of Object.entries(HELD)) h.bag.visible = id === S.bag; straps[0].visible = S.bag in slung || backpack.visible; straps[1].visible = backpack.visible;
+  backpack.visible = S.bag === 'backpack'; umbrella.visible = umbrellaUp(); for (const h of Object.values(HELD)) h.bag.visible = h === heldBag(); straps[0].visible = S.bag in slung || backpack.visible; straps[1].visible = backpack.visible;
   if (S.bag === 'crossbody' || S.bag === 'sling' || S.bag === 'messenger') {
     // The strap lies in one slanted plane, from his left shoulder down to his right hip. Each bag sits somewhere along it: a sling on the chest, a messenger flat against the hip.
     const wornAs = SLUNG[S.bag], { size: [W, H, D] } = wornAs, STEPS = 40, BAG_AT = FRONT + wornAs.at, plane = strapPlane(outside, S.bag), height = (a: number) => { let low = 30, high = 61; for (let i = 0; i < 24; i++) { const y = (low + high) / 2, at = onCloth(slungOn, a, y); if (plane(at.x, y, at.z) > 0) high = y; else low = y; } return low; };

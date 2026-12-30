@@ -1,9 +1,13 @@
 // The weather he dresses for, and how the time of year leans his colors.
 
-/** Feels-like temperatures in °F. Each names the coolest hour that still counts. */
+import { type Sky } from '../shared/handoff.ts';
+
+/** Feels-like temperatures in °F. Each names the coolest that still counts. */
 export const HOT = 75, SHORTS_FROM = 68, WARM = 60, COLD = 45, FREEZING = 32;
 export type Season = 'spring' | 'fall';
-export interface Day { /** The coolest it will feel over the next hours, in °F. */ low: number; wet: boolean; snow: boolean; sunny: boolean; /** Only in spring and fall. Strength runs from 0 to 1, at the season's height. */ lean?: { season: Season; strength: number } }
+export interface Day { /** The coldest it will feel, in °F. */ low: number; /** Rain, or snow, at some point. */ wet: boolean; snow: boolean; /** Whether it is coming down already. */ falling: boolean; sunny: boolean; /** Only in spring and fall. Strength runs from 0 to 1, at the season's height. */ lean?: { season: Season; strength: number } }
+/** One hour of a forecast, in °F. */
+export interface Hour { temp: number; feels: number; sky: Sky; sunUp: boolean }
 
 /** Colors that feel like the season, by the names they have in the wardrobe. */
 export const SEASON_COLORS: Record<Season, string[]> = {
@@ -19,11 +23,15 @@ export const seasonAt = (date: Date, latitude: number): Day['lean'] => {
   return strength ? { season: early > late === latitude > 0 ? 'spring' : 'fall', strength } : undefined;
 };
 
-export interface Hours { apparent_temperature: number[]; precipitation_probability: (number | null)[]; precipitation: number[]; snowfall: number[]; cloud_cover: number[]; is_day: number[] }
-/** Sums up the next hours of a forecast. */
-export const dayFrom = (h: Hours, date: Date, latitude: number): Day => {
-  const LIKELY = 50 /* percent */, SOME_RAIN = 0.5 /* mm in all */, SOME_SNOW = 0.3 /* cm in all */, CLEAR = 45 /* percent cloud */, SUNNY_HOURS = 2;
-  const sum = (all: number[]) => all.reduce((a, b) => a + b, 0), snow = sum(h.snowfall) >= SOME_SNOW;
-  const falls = sum(h.precipitation) >= SOME_RAIN && Math.max(...h.precipitation_probability.map(p => p ?? 100)) >= LIKELY;
-  return { low: Math.min(...h.apparent_temperature), snow, wet: falls && !snow, sunny: h.is_day.filter((up, i) => up && h.cloud_cover[i] < CLEAR).length >= SUNNY_HOURS, lean: seasonAt(date, latitude) };
+const RAINY: Sky[] = ['drizzle', 'rain', 'storm'];
+export const isFalling = (sky: Sky) => sky === 'snow' || RAINY.includes(sky);
+/** The weather to dress for, from now on. The first of the hours is now. */
+export const dayFrom = (hours: Hour[], date: Date, latitude: number): Day => {
+  const SUNNY_HOURS = 2, count = (is: (h: Hour) => boolean) => hours.filter(is).length, rainy = count(h => RAINY.includes(h.sky)), snowy = count(h => h.sky === 'snow'), snow = snowy > 0 && snowy >= rainy;
+  return { low: Math.min(...hours.map(h => h.feels)), snow, wet: rainy > 0 && !snow, falling: isFalling(hours[0].sky), sunny: count(h => h.sunUp && (h.sky === 'clear' || h.sky === 'partly')) >= SUNNY_HOURS, lean: seasonAt(date, latitude) };
+};
+/** Which hours his clothes are for, beyond how it is now: any with rain or snow, and the coldest if it calls for warmer clothes. */
+export const dressedFor = (hours: Hour[]) => {
+  const warmth = ({ feels }: Hour) => [HOT, SHORTS_FROM, WARM, COLD, FREEZING].filter(from => feels >= from).length, coldest = hours.reduce((a, b) => (b.feels < a.feels ? b : a));
+  return hours.filter(h => isFalling(h.sky) || (h === coldest && warmth(h) < warmth(hours[0])));
 };
