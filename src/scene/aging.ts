@@ -1,8 +1,9 @@
 // Colors, cloth and wear of what he has on.
+import { DETAIL } from '../shared/version.ts';
 import { ITEMS } from '../wardrobe/items.ts';
 import { campCollar, colorOf, isShut, materialOf, printOf, S, sleevesOf, topSnapUndone } from '../wardrobe/state.ts';
 import { isBoot } from '../wardrobe/fit.ts';
-import { paintedSheet, setShowing } from './art/sheet.ts';
+import { paintedSheet, releaseUnworn, setShowing } from './art/sheet.ts';
 import { lettering } from './art/patterns.ts';
 import { blazerButtons, blazerLining, choreButtons, choreLining, coatButtons, coatLining, dusterLining, fieldButtons, fieldLining, fishingLining, fleeceLining, fringeMat, mackinawLining, parkaLining, suitButtons, suitLining, tieSheet, tops, truckerLining, vestLining, vestSnaps } from './tops/tops.ts';
 import { collarSheets } from './tops/collars.ts';
@@ -32,7 +33,7 @@ export const sheetsWorn = () => {
 };
 /** Repaints whatever is being worn to match the wear slider. */
 export const ageAll = () => {
-  ageExtras(); const worn = sheetsWorn(); for (const sheet of worn) sheet.age(S.wear); setShowing(new Set(worn.map(b => b.mat)));
+  ageExtras(); const worn = sheetsWorn(); for (const sheet of worn) sheet.age(S.wear); setShowing(new Set(worn.map(b => b.mat))); if (!DETAIL.keepUnworn) releaseUnworn(worn);
   const white = new THREE.Color('#ffffff');
   truckerLining.color.set(materialOf('trucker') === 'suede' ? '#b79a78' : '#7d93b5'); fleeceLining.color.set(colorOf('fleece')).multiplyScalar(0.85); choreLining.color.set(colorOf('chore')).lerp(white, 0.25); vestLining.color.set(colorOf('quilted')).multiplyScalar(0.8); suitLining.color.set(colorOf('suit')).lerp(white, 0.12); suitButtons.color.set(colorOf('suit')).multiplyScalar(0.45); fishingLining.color.set(colorOf('fishing')).multiplyScalar(0.8); vestSnaps.color.set(colorOf('quilted')).multiplyScalar(0.45); coatLining.color.set(colorOf('overcoat')).multiplyScalar(0.55); dusterLining.color.set(colorOf('duster')).multiplyScalar(0.6);
   mackinawLining.color.set(colorOf('mackinaw')).multiplyScalar(0.5);

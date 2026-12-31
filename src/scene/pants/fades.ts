@@ -1,5 +1,5 @@
 // Whiskers, honeycombs and other wear on pants.
-import { copyOnto, keptBoard } from '../art/brushes.ts';
+import { copyOnto, emptied, keptBoard } from '../art/brushes.ts';
 import { DETAIL } from '../../shared/version.ts';
 import { clamp, lerp, smooth } from '../../shared/math.ts';
 import { KNEE_Y } from '../../shared/body.ts';
@@ -67,8 +67,8 @@ let fadesShown = '', fadesFresh = false;
 /** Paints the pants. In steps, it returns false while there is more to do, and leaves showing the result to showFades. */
 export const paintFades = (id: FabricId, f: ReturnType<typeof fit>, inSteps = false) => {
   const fabric = pantsFabric(), wanted = JSON.stringify([id, fabric.color, materialOf(id), S.cut, S.shoe, S.wear]); if (wanted === fadesShown) return true; fadesShown = wanted;
-  const textureKey = id + fabric.color + shrunk() + ((id === 'cargo' || id === 'gym') && materialOf(id)) + (id === 'gym' && (f.waistY - f.hemY).toFixed(1)), KEEP_TEXTURES = 6, g = colorSheet.getContext('2d')!, k = reliefSheet.getContext('2d')!;
-  if (!textures.has(textureKey)) { if (textures.size >= KEEP_TEXTURES) textures.clear(); textures.set(textureKey, fabricTexture(id)); if (inSteps) { fadesShown = ''; return false; } }
+  const textureKey = id + fabric.color + shrunk() + ((id === 'cargo' || id === 'gym') && materialOf(id)) + (id === 'gym' && (f.waistY - f.hemY).toFixed(1)), KEEP_TEXTURES = DETAIL.keepUnworn ? 6 : 1, g = colorSheet.getContext('2d')!, k = reliefSheet.getContext('2d')!;
+  if (!textures.has(textureKey)) { if (textures.size >= KEEP_TEXTURES) { textures.forEach(emptied); textures.clear(); } textures.set(textureKey, fabricTexture(id)); if (inSteps) { fadesShown = ''; return false; } }
   g.drawImage(textures.get(textureKey)!, 0, 0);
   k.fillStyle = '#808080'; k.fillRect(0, 0, TEX, TEX_TALL); if (id === 'corduroy') paintCords(k, '#000', '#808080');
   const [pale, dark, lift, area] = [paleLines, darkLines, raised, areas].map(c => { const x = c.getContext('2d')!; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); x.scale(1 / DRAW_SHRINK, 1 / DRAW_SHRINK); return x; });

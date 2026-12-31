@@ -14,16 +14,19 @@ interface Detail {
   /** Width of the little squares his hands are made of, in inches. */ hand: number;
   /** Null draws every polygon. */ polygons: Polygons | null;
   /** How many times smaller painted cloth is kept than it is painted. */ shrink: number;
+  /** Whether clothes he takes off stay painted, so they go back on quicker. That adds up to more than a gigabyte, and phones close a page that uses that much. */ keepUnworn: boolean;
   /** Whether cloth can wrinkle as he moves. Without it, he keeps the folds he was dressed with. */ wrinkles: boolean;
   /** Whether boots are painted before anyone asks for them. */ paintAhead: boolean;
   /** Whether to draw fewer pixels when the graphics card is slow. */ keepUp: boolean;
   /** The most pictures drawn each second. */ fps: number;
 }
-const DETAILS: Record<'full' | 'ps2' | 'small', Detail> = {
-  full: { antialias: true, shadow: 2048, arm: 48, floor: 72, ball: [32, 24], hand: 0.1, polygons: null, shrink: 1, wrinkles: true, paintAhead: true, keepUp: true, fps: Infinity },
-  ps2: { antialias: false, shadow: 256, arm: 20, floor: 24, ball: [12, 8], hand: 0.1, polygons: { even: 4, limb: [9, 8], body: [14, 16] }, shrink: 1, wrinkles: true, paintAhead: true, keepUp: false, fps: Infinity },
+const DETAILS: Record<'full' | 'phone' | 'ps2' | 'small', Detail> = {
+  full: { antialias: true, shadow: 2048, arm: 48, floor: 72, ball: [32, 24], hand: 0.1, polygons: null, shrink: 1, keepUnworn: true, wrinkles: true, paintAhead: true, keepUp: true, fps: Infinity },
+  // The full page on phones and tablets, which have far less memory to give it
+  phone: { antialias: true, shadow: 2048, arm: 48, floor: 72, ball: [32, 24], hand: 0.1, polygons: null, shrink: 2, keepUnworn: false, wrinkles: true, paintAhead: true, keepUp: true, fps: Infinity },
+  ps2: { antialias: false, shadow: 256, arm: 20, floor: 24, ball: [12, 8], hand: 0.1, polygons: { even: 4, limb: [9, 8], body: [14, 16] }, shrink: 1, keepUnworn: true, wrinkles: true, paintAhead: true, keepUp: false, fps: Infinity },
   // For drawing him a few hundred pixels tall, where finer detail can't be seen
-  small: { antialias: true, shadow: 512, arm: 16, floor: 40, ball: [12, 8], hand: 0.22, polygons: { even: 18, limb: [22, 14], body: [28, 26] }, shrink: 4, wrinkles: false, paintAhead: false, keepUp: false, fps: 30 },
+  small: { antialias: true, shadow: 512, arm: 16, floor: 40, ball: [12, 8], hand: 0.22, polygons: { even: 18, limb: [22, 14], body: [28, 26] }, shrink: 4, keepUnworn: true, wrinkles: false, paintAhead: false, keepUp: false, fps: 30 },
 };
 
 /** How tall he is drawn, in pixels, in the space the page gives him. A narrow space makes him smaller too. */
@@ -31,7 +34,8 @@ const drawnTall = () => { const TALL_FOR_WIDTH = 86 / 46 /* the inches in view w
 const SMALL_BELOW = 480; // drawn any taller, the smaller cloth sheets start to look soft on a sharp screen
 /** The mini page can be placed at any size, so it goes by the size it gets, and with others in the scene he always gets less. The others always have the same detail. */
 const small = VERSION === 'mini' && (!!CAST || drawnTall() < SMALL_BELOW);
-export const DETAIL = DETAILS[small ? 'small' : PS2 ? 'ps2' : 'full'];
+const touch = matchMedia('(pointer: coarse)').matches;
+export const DETAIL = DETAILS[small ? 'small' : PS2 ? 'ps2' : touch ? 'phone' : 'full'];
 /** Starts the mini page again with the other detail once it has been resized past the limit and has settled. */
 export const watchSize = () => {
   if (VERSION !== 'mini' || CAST) return;

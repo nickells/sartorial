@@ -11,6 +11,8 @@ export type SheetSize = typeof BODY_SHEET;
 /** Repeatable random numbers, so a garment looks the same every time it is painted. */
 export const dice = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 export const board = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+/** Gives a canvas's memory back right away. Safari can otherwise hold on to it long after the canvas is dropped. */
+export const emptied = (c: HTMLCanvasElement) => { c.width = c.height = 0; };
 /** An empty copy of a sheet's size, as small as this version of the page keeps it. */
 export const keptBoard = (w: number, h: number) => board(w / DETAIL.shrink, h / DETAIL.shrink);
 export const copyOnto = (to: HTMLCanvasElement, from: HTMLCanvasElement) => { const g = to.getContext('2d')!; g.imageSmoothingQuality = 'high'; g.drawImage(from, 0, 0, to.width, to.height); return to; };
