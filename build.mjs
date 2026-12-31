@@ -36,6 +36,8 @@ const POST_SOURCE = {
   'scene/motion.ts': [ // so that several of him on screen don't move in step
     ['yawGoal = FACING, time = 0', 'yawGoal = FACING, time = (window.frameElement as any)?.startAt ?? 0'],
     ['nextIdle = FIRST_IDLE,', 'nextIdle = FIRST_IDLE + Math.random() * IDLE_GAP_SPREAD,'],
+    // and so that he appears already in his pose, instead of stepping into it. Only before his first pose is he doing just 'still'
+    ['if (name !== doing) {', "if (doing === 'still') { doing = name; now = { ...goal }; feet.forEach((foot, n) => { const i = n ? 1 as const : 0 as const; Object.assign(foot, { x: goal[`f${i}x`], z: goal[`f${i}z`], yaw: goal[`f${i}yaw`] }); }); } if (name !== doing) {"],
   ],
   // Leather painted ahead of time by style-guide/leather.ts, which says how the picture is laid out
   'scene/shoes/leather.ts': [
