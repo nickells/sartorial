@@ -273,8 +273,9 @@ const inches=v=>v.toFixed(1)+' in';
 {
   const box=at('shape'),side=box.querySelector('.side'),black='#29282c';
   const LOOKS={Slim:{cut:CUTS.Slim,looks:{oxford:{color:black,fit:'slim',top:'tucked'},wool:{color:'#75777b'}}},Relaxed:{cut:CUTS.Straight,looks:{oxford:{color:'#d8ccb4',fit:'regular',top:'regular',material:'linen'},wool:{color:'#cfc6b6'}}},Baggy:{cut:{...CUTS.Baggy,thigh:16,knee:14,hem:12.5},looks:{oxford:{color:black,fit:'boxy',top:'long'},wool:{color:'#29282c'}}}};
-  const man=new Man(box,wear({shirt:'oxford',cut:LOOKS.Baggy.cut},{...base,...LOOKS.Baggy.looks}));
-  row(side,Object.entries(LOOKS),v=>man.put(v),'Baggy');lights(side,man);
+  const man=new Man(box,wear({shirt:'oxford',jacketShut:true,cut:LOOKS.Baggy.cut},{...base,...LOOKS.Baggy.looks,bomber:{color:'#59614a'},chore:{color:'#3f5f8a'},overcoat:{color:'#a98556'}}));
+  row(side,Object.entries(LOOKS),v=>man.put(v),'Baggy');
+  const none={outer:'none',coat:'none'};row(side,[['No jacket',none],['Bomber',{...none,outer:'bomber'}],['Chore coat',{...none,outer:'chore'}],['Overcoat',{...none,coat:'overcoat'}]],v=>man.put(v),'No jacket');lights(side,man);
 }
 {
   const box=at('pants'),side=box.querySelector('.side'),man=new Man(box,wear({tee:'tee',fabric:'washed',shoe:'sneaker',sockless:false},{...base,washed:{color:'#6f93bd'}}));
